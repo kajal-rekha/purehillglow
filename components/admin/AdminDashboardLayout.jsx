@@ -16,6 +16,7 @@ import {
   Image as ImageIcon,
   Leaf,
   LogOut,
+  Mail,
   Menu,
   Package,
   RefreshCw,
@@ -143,6 +144,7 @@ export const SECTION_ROUTES = {
   categories: "/adminDashboard/categories",
   heros: "/adminDashboard/heros",
   users: "/adminDashboard/customers",
+  messages: "/adminDashboard/messages",
   profile: "/adminDashboard/profile",
 };
 
@@ -155,9 +157,11 @@ const adminStoreCache = {
   subcategories: [],
   heroes: [],
   users: [],
+  messages: [],
 };
 
 const SEEN_ORDERS_STORAGE_KEY = "phg_admin_seen_order_ids";
+const SEEN_MESSAGES_STORAGE_KEY = "phg_admin_seen_message_ids";
 const AdminDashboardContext = createContext(null);
 
 export const useAdminDashboard = () => {
@@ -183,11 +187,13 @@ export default function AdminDashboardLayout({ activeSection = "overview", child
   const [loading, setLoading] = useState(false);
   const [updatingOrderId, setUpdatingOrderId] = useState("");
 
-  /* ============ Order Notification State ============ */
+  /* ============ Order & Message Notification State ============ */
   const [seenOrderIds, setSeenOrderIds] = useState(null);
+  const [seenMessageIds, setSeenMessageIds] = useState(null);
   const [showNotifDropdown, setShowNotifDropdown] = useState(false);
   const [checkedSnapshot, setCheckedSnapshot] = useState([]);
   const knownOrderIdsRef = useRef(null);
+  const knownMessageIdsRef = useRef(null);
 
   /* ============ Shared Data Stores (Initialized from Cache) ============ */
   const [orders, setOrdersState] = useState(adminStoreCache.orders);
@@ -196,6 +202,7 @@ export default function AdminDashboardLayout({ activeSection = "overview", child
   const [subcategories, setSubcategoriesState] = useState(adminStoreCache.subcategories);
   const [heroes, setHeroesState] = useState(adminStoreCache.heroes);
   const [users, setUsersState] = useState(adminStoreCache.users);
+  const [messages, setMessagesState] = useState(adminStoreCache.messages);
 
   /* ============ Cache-Synced Setters ============ */
   const setOrders = useCallback((updater) => {
@@ -246,20 +253,31 @@ export default function AdminDashboardLayout({ activeSection = "overview", child
     });
   }, []);
 
-  /* ============ Load Seen Order IDs from LocalStorage ============ */
+  const setMessages = useCallback((updater) => {
+    setMessagesState((prev) => {
+      const next = typeof updater === "function" ? updater(prev) : updater;
+      adminStoreCache.messages = next;
+      return next;
+    });
+  }, []);
+
+  /* ============ Load Seen Order & Message IDs from LocalStorage ============ */
   useEffect(() => {
     if (typeof window === "undefined") return;
     try {
-      const raw = localStorage.getItem(SEEN_ORDERS_STORAGE_KEY);
-      const parsed = raw ? JSON.parse(raw) : null;
-      if (Array.isArray(parsed)) {
-        setSeenOrderIds(parsed);
-        return;
-      }
+      const rawOrders = localStorage.getItem(SEEN_ORDERS_STORAGE_KEY);
+      const parsedOrders = rawOrders ? JSON.parse(rawOrders) : null;
+      setSeenOrderIds(Array.isArray(parsedOrders) ? parsedOrders : []);
     } catch {
-      /* ignore storage errors */
+      setSeenOrderIds([]);
     }
-    setSeenOrderIds([]);
+    try {
+      const rawMsgs = localStorage.getItem(SEEN_MESSAGES_STORAGE_KEY);
+      const parsedMsgs = rawMsgs ? JSON.parse(rawMsgs) : null;
+      setSeenMessageIds(Array.isArray(parsedMsgs) ? parsedMsgs : []);
+    } catch {
+      setSeenMessageIds([]);
+    }
   }, []);
 
   /* ============ Close Notification Dropdown on Outside Click ============ */
@@ -287,6 +305,18 @@ export default function AdminDashboardLayout({ activeSection = "overview", child
     }
   }, []);
 
+  const persistSeenMessageIds = useCallback((ids) => {
+    const uniqueIds = Array.from(new Set(ids));
+    setSeenMessageIds(uniqueIds);
+    if (typeof window !== "undefined") {
+      try {
+        localStorage.setItem(SEEN_MESSAGES_STORAGE_KEY, JSON.stringify(uniqueIds));
+      } catch {
+        /* ignore storage errors */
+      }
+    }
+  }, []);
+
   useEffect(() => {
     if (orders.length === 0 || seenOrderIds === null) return;
     if (typeof window !== "undefined" && localStorage.getItem(SEEN_ORDERS_STORAGE_KEY) === null) {
@@ -294,11 +324,34 @@ export default function AdminDashboardLayout({ activeSection = "overview", child
     }
   }, [orders, seenOrderIds, persistSeenOrderIds]);
 
+  useEffect(() => {
+    if (messages.length === 0 || seenMessageIds === null) return;
+    if (typeof window !== "undefined" && localStorage.getItem(SEEN_MESSAGES_STORAGE_KEY) === null) {
+      persistSeenMessageIds(messages.filter((m) => m.status !== "unread").map((m) => m._id));
+    }
+  }, [messages, seenMessageIds, persistSeenMessageIds]);
+
   const unreadOrders = useMemo(() => {
     if (!seenOrderIds) return [];
     const seenSet = new Set(seenOrderIds);
     return orders.filter((o) => !seenSet.has(o._id));
   }, [orders, seenOrderIds]);
+
+  const unreadMessages = useMemo(() => {
+    if (!seenMessageIds) return [];
+    const seenSet = new Set(seenMessageIds);
+    return messages.filter((m) => m.status === "unread" && !seenSet.has(m._id));
+  }, [messages, seenMessageIds]);
+
+  const unreadNotifications = useMemo(() => {
+    const combined = [
+      ...unreadOrders.map((o) => ({ type: "order", ...o })),
+      ...unreadMessages.map((m) => ({ type: "message", ...m })),
+    ];
+    return combined.sort(
+      (a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0)
+    );
+  }, [unreadOrders, unreadMessages]);
 
   const handleToggleNotifications = () => {
     if (showNotifDropdown) {
@@ -306,15 +359,19 @@ export default function AdminDashboardLayout({ activeSection = "overview", child
       setCheckedSnapshot([]);
       return;
     }
-    setCheckedSnapshot(unreadOrders);
+    setCheckedSnapshot(unreadNotifications);
     setShowNotifDropdown(true);
     if (unreadOrders.length > 0) {
       persistSeenOrderIds([...(seenOrderIds || []), ...orders.map((o) => o._id)]);
+    }
+    if (unreadMessages.length > 0) {
+      persistSeenMessageIds([...(seenMessageIds || []), ...messages.map((m) => m._id)]);
     }
   };
 
   const handleClearNotifications = () => {
     persistSeenOrderIds([...(seenOrderIds || []), ...orders.map((o) => o._id)]);
+    persistSeenMessageIds([...(seenMessageIds || []), ...messages.map((m) => m._id)]);
     setCheckedSnapshot([]);
     setShowNotifDropdown(false);
   };
@@ -342,7 +399,7 @@ export default function AdminDashboardLayout({ activeSection = "overview", child
     setLoading(true);
     try {
       const headers = { Authorization: `Bearer ${token}` };
-      const [ordersRes, prodsRes, catsRes, subsRes, herosRes, usersRes] =
+      const [ordersRes, prodsRes, catsRes, subsRes, herosRes, usersRes, msgsRes] =
         await Promise.allSettled([
           axios.get("/api/orders", { headers }),
           axios.get("/api/products"),
@@ -350,6 +407,7 @@ export default function AdminDashboardLayout({ activeSection = "overview", child
           axios.get("/api/subcategories"),
           axios.get("/api/heros"),
           axios.get("/api/users", { headers }),
+          axios.get("/api/messages", { headers }),
         ]);
 
       const extract = (res) =>
@@ -374,48 +432,75 @@ export default function AdminDashboardLayout({ activeSection = "overview", child
       const usrs = extract(usersRes);
       if (usrs) setUsers(usrs);
 
+      const msgs = extract(msgsRes);
+      if (msgs) {
+        knownMessageIdsRef.current = new Set(msgs.map((m) => m._id));
+        setMessages(msgs);
+      }
+
       adminStoreCache.hydrated = true;
     } finally {
       setLoading(false);
     }
-  }, [token, isAdmin, setOrders, setProducts, setCategories, setSubcategories, setHeroes, setUsers]);
+  }, [token, isAdmin, setOrders, setProducts, setCategories, setSubcategories, setHeroes, setUsers, setMessages]);
 
   useEffect(() => {
     if (!adminStoreCache.hydrated) {
       fetchAdminData();
     } else {
       knownOrderIdsRef.current = new Set(adminStoreCache.orders.map((o) => o._id));
+      knownMessageIdsRef.current = new Set(adminStoreCache.messages.map((m) => m._id));
     }
   }, [fetchAdminData]);
 
-  /* ============ Background Polling for New Orders ============ */
+  /* ============ Background Polling for New Orders & Messages ============ */
   useEffect(() => {
     if (!token || !isAdmin) return;
     const interval = setInterval(async () => {
       try {
-        const { data } = await axios.get("/api/orders", {
-          headers: { Authorization: `Bearer ${token}` },
-        });
-        if (!Array.isArray(data)) return;
+        const headers = { Authorization: `Bearer ${token}` };
+        const [ordersRes, msgsRes] = await Promise.allSettled([
+          axios.get("/api/orders", { headers }),
+          axios.get("/api/messages", { headers }),
+        ]);
 
-        if (knownOrderIdsRef.current) {
-          const newlyArrived = data.filter((o) => !knownOrderIdsRef.current.has(o._id));
-          if (newlyArrived.length > 0) {
-            toast.success(
-              isBangla
-                ? `নতুন ${newlyArrived.length}টি অর্ডার এসেছে!`
-                : `${newlyArrived.length} new order${newlyArrived.length > 1 ? "s" : ""} received!`
-            );
+        if (ordersRes.status === "fulfilled" && Array.isArray(ordersRes.value.data)) {
+          const data = ordersRes.value.data;
+          if (knownOrderIdsRef.current) {
+            const newlyArrived = data.filter((o) => !knownOrderIdsRef.current.has(o._id));
+            if (newlyArrived.length > 0) {
+              toast.success(
+                isBangla
+                  ? `নতুন ${newlyArrived.length}টি অর্ডার এসেছে!`
+                  : `${newlyArrived.length} new order${newlyArrived.length > 1 ? "s" : ""} received!`
+              );
+            }
           }
+          knownOrderIdsRef.current = new Set(data.map((o) => o._id));
+          setOrders(data);
         }
-        knownOrderIdsRef.current = new Set(data.map((o) => o._id));
-        setOrders(data);
+
+        if (msgsRes.status === "fulfilled" && Array.isArray(msgsRes.value.data)) {
+          const msgData = msgsRes.value.data;
+          if (knownMessageIdsRef.current) {
+            const newlyArrivedMsgs = msgData.filter((m) => !knownMessageIdsRef.current.has(m._id));
+            if (newlyArrivedMsgs.length > 0) {
+              toast.success(
+                isBangla
+                  ? `নতুন ${newlyArrivedMsgs.length}টি কাস্টমার মেসেজ এসেছে!`
+                  : `${newlyArrivedMsgs.length} new customer message${newlyArrivedMsgs.length > 1 ? "s" : ""} received!`
+              );
+            }
+          }
+          knownMessageIdsRef.current = new Set(msgData.map((m) => m._id));
+          setMessages(msgData);
+        }
       } catch {
         /* ignore background polling failures */
       }
     }, 15000);
     return () => clearInterval(interval);
-  }, [token, isAdmin, isBangla, setOrders]);
+  }, [token, isAdmin, isBangla, setOrders, setMessages]);
 
   /* ============ Order Helpers & Actions ============ */
   const formatPrice = useCallback(
@@ -467,6 +552,11 @@ export default function AdminDashboardLayout({ activeSection = "overview", child
     return counts;
   }, [orders]);
 
+  const unreadMessageCount = useMemo(
+    () => messages.filter((m) => m.status === "unread").length,
+    [messages]
+  );
+
   const contextValue = useMemo(
     () => ({
       user,
@@ -488,6 +578,9 @@ export default function AdminDashboardLayout({ activeSection = "overview", child
       setHeroes,
       users,
       setUsers,
+      messages,
+      setMessages,
+      unreadMessageCount,
       orderCounts,
       formatPrice,
       updatingOrderId,
@@ -515,6 +608,9 @@ export default function AdminDashboardLayout({ activeSection = "overview", child
       setHeroes,
       users,
       setUsers,
+      messages,
+      setMessages,
+      unreadMessageCount,
       orderCounts,
       formatPrice,
       updatingOrderId,
@@ -610,6 +706,15 @@ export default function AdminDashboardLayout({ activeSection = "overview", child
       groupBn: "গ্রাহক ও ব্যবহারকারী",
       items: [
         { key: "users", href: "/adminDashboard/customers", icon: Users, en: "Customers", bn: "কাস্টমার ও রোল", badge: users.length },
+        {
+          key: "messages",
+          href: "/adminDashboard/messages",
+          icon: Mail,
+          en: "Messages",
+          bn: "কাস্টমার মেসেজ",
+          badge: unreadMessageCount || messages.length || null,
+          badgeColor: unreadMessageCount ? "bg-emerald-500 text-slate-950" : undefined,
+        },
       ],
     },
     {
@@ -832,23 +937,23 @@ export default function AdminDashboardLayout({ activeSection = "overview", child
                 <ExternalLink size={12} />
               </Link>
 
-              {/* ============ Order Notifications Bell ============ */}
+              {/* ============ Order & Message Notifications Bell ============ */}
               <div className="relative" data-notif-dropdown>
                 <button
                   type="button"
                   onClick={handleToggleNotifications}
-                  aria-label={isBangla ? "অর্ডার নোটিফিকেশন" : "Order Notifications"}
+                  aria-label={isBangla ? "নোটিফিকেশন" : "Notifications"}
                   className={`relative flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl border transition ${showNotifDropdown
                     ? "border-emerald-500/50 bg-emerald-500/15 text-emerald-400"
-                    : unreadOrders.length > 0
+                    : unreadNotifications.length > 0
                       ? "border-amber-500/40 bg-amber-500/10 text-amber-400 hover:border-amber-400"
                       : "border-white/10 bg-[#11181f] text-slate-300 hover:border-emerald-500/40 hover:text-emerald-400"
                     }`}
                 >
-                  <Bell size={16} className={unreadOrders.length > 0 ? "animate-pulse" : ""} />
-                  {unreadOrders.length > 0 && (
+                  <Bell size={16} className={unreadNotifications.length > 0 ? "animate-pulse" : ""} />
+                  {unreadNotifications.length > 0 && (
                     <span className="absolute -right-1.5 -top-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-rose-500 px-1 text-[10px] font-extrabold text-white shadow-md shadow-rose-500/40">
-                      {unreadOrders.length > 99 ? "99+" : unreadOrders.length}
+                      {unreadNotifications.length > 99 ? "99+" : unreadNotifications.length}
                     </span>
                   )}
                 </button>
@@ -859,7 +964,7 @@ export default function AdminDashboardLayout({ activeSection = "overview", child
                       <div className="flex items-center gap-2">
                         <Bell size={14} className="text-emerald-400" />
                         <h3 className="text-xs font-bold text-white">
-                          {isBangla ? "নতুন অর্ডার নোটিফিকেশন" : "New Order Notifications"}
+                          {isBangla ? "নোটিফিকেশন (অর্ডার ও মেসেজ)" : "Notifications (Orders & Messages)"}
                         </h3>
                       </div>
                       {checkedSnapshot.length > 0 && (
@@ -879,48 +984,96 @@ export default function AdminDashboardLayout({ activeSection = "overview", child
                           <Bell size={20} />
                         </span>
                         <p className="text-xs font-semibold text-slate-300">
-                          {isBangla ? "কোনো নতুন অর্ডার নোটিফিকেশন নেই" : "No new order notifications"}
+                          {isBangla ? "কোনো নতুন নোটিফিকেশন নেই" : "No new notifications"}
                         </p>
                         <p className="text-[11px] text-slate-500">
                           {isBangla
-                            ? "নতুন অর্ডার এলে এখানে দেখা যাবে"
-                            : "You are all caught up! New orders will appear here."}
+                            ? "নতুন অর্ডার বা মেসেজ এলে এখানে দেখা যাবে"
+                            : "You are all caught up! New orders and messages will appear here."}
                         </p>
                       </div>
                     ) : (
                       <div className="max-h-80 divide-y divide-white/6 overflow-y-auto">
-                        {checkedSnapshot.map((ord) => (
-                          <button
-                            key={ord._id}
-                            type="button"
-                            onClick={() => {
-                              setShowNotifDropdown(false);
-                              setCheckedSnapshot([]);
-                              router.push("/adminDashboard/orders");
-                            }}
-                            className="flex w-full cursor-pointer items-start justify-between gap-3 px-4 py-3 text-left transition hover:bg-white/[0.04]"
-                          >
-                            <div className="min-w-0">
-                              <p className="truncate text-xs font-bold text-white">
-                                {ord.deliveryDetails?.name || "Customer"}{" "}
-                                <span className="font-normal text-slate-400">placed a new order</span>
-                              </p>
-                              <p className="mt-0.5 font-mono text-[11px] text-emerald-400">{ord.tran_id}</p>
-                              <p className="mt-0.5 text-[10px] text-slate-400">
-                                {ord.orderItems?.length || 0} item(s) •{" "}
-                                {new Date(ord.createdAt).toLocaleString(isBangla ? "bn-BD" : "en-US", {
-                                  month: "short",
-                                  day: "numeric",
-                                  hour: "2-digit",
-                                  minute: "2-digit",
-                                })}
-                              </p>
-                            </div>
-                            <span className="shrink-0 rounded-lg bg-emerald-500/15 px-2 py-1 text-xs font-extrabold text-emerald-400">
-                              {formatPrice(ord.totalAmount)}
-                            </span>
-                          </button>
-                        ))}
+                        {checkedSnapshot.map((item) =>
+                          item.type === "message" ? (
+                            <button
+                              key={`msg-${item._id}`}
+                              type="button"
+                              onClick={() => {
+                                setShowNotifDropdown(false);
+                                setCheckedSnapshot([]);
+                                router.push("/adminDashboard/messages");
+                              }}
+                              className="flex w-full cursor-pointer items-start justify-between gap-3 px-4 py-3 text-left transition hover:bg-white/[0.04]"
+                            >
+                              <div className="flex min-w-0 items-start gap-2.5">
+                                <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-sky-500/15 text-sky-400">
+                                  <Mail size={13} />
+                                </span>
+                                <div className="min-w-0">
+                                  <p className="truncate text-xs font-bold text-white">
+                                    {item.name || "Visitor"}{" "}
+                                    <span className="font-normal text-slate-400">
+                                      {isBangla ? "নতুন মেসেজ পাঠিয়েছেন" : "sent a message"}
+                                    </span>
+                                  </p>
+                                  <p className="mt-0.5 truncate text-[11px] text-sky-300">
+                                    {item.subject || item.message}
+                                  </p>
+                                  <p className="mt-0.5 text-[10px] text-slate-400">
+                                    {new Date(item.createdAt).toLocaleString(isBangla ? "bn-BD" : "en-US", {
+                                      month: "short",
+                                      day: "numeric",
+                                      hour: "2-digit",
+                                      minute: "2-digit",
+                                    })}
+                                  </p>
+                                </div>
+                              </div>
+                              <span className="shrink-0 rounded-lg bg-sky-500/15 px-2 py-1 text-[10px] font-bold text-sky-300">
+                                {isBangla ? "মেসেজ" : "Message"}
+                              </span>
+                            </button>
+                          ) : (
+                            <button
+                              key={`ord-${item._id}`}
+                              type="button"
+                              onClick={() => {
+                                setShowNotifDropdown(false);
+                                setCheckedSnapshot([]);
+                                router.push("/adminDashboard/orders");
+                              }}
+                              className="flex w-full cursor-pointer items-start justify-between gap-3 px-4 py-3 text-left transition hover:bg-white/[0.04]"
+                            >
+                              <div className="flex min-w-0 items-start gap-2.5">
+                                <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-emerald-500/15 text-emerald-400">
+                                  <Package size={13} />
+                                </span>
+                                <div className="min-w-0">
+                                  <p className="truncate text-xs font-bold text-white">
+                                    {item.deliveryDetails?.name || "Customer"}{" "}
+                                    <span className="font-normal text-slate-400">
+                                      {isBangla ? "নতুন অর্ডার করেছেন" : "placed a new order"}
+                                    </span>
+                                  </p>
+                                  <p className="mt-0.5 font-mono text-[11px] text-emerald-400">{item.tran_id}</p>
+                                  <p className="mt-0.5 text-[10px] text-slate-400">
+                                    {item.orderItems?.length || 0} item(s) •{" "}
+                                    {new Date(item.createdAt).toLocaleString(isBangla ? "bn-BD" : "en-US", {
+                                      month: "short",
+                                      day: "numeric",
+                                      hour: "2-digit",
+                                      minute: "2-digit",
+                                    })}
+                                  </p>
+                                </div>
+                              </div>
+                              <span className="shrink-0 rounded-lg bg-emerald-500/15 px-2 py-1 text-xs font-extrabold text-emerald-400">
+                                {formatPrice(item.totalAmount)}
+                              </span>
+                            </button>
+                          )
+                        )}
                       </div>
                     )}
                   </div>

@@ -1,13 +1,19 @@
 "use client";
 
+import axios from "axios";
 import Link from "next/link";
 import { useState } from "react";
 import { useSelector } from "react-redux";
 import toast from "react-hot-toast";
 import {
+  Check,
+  CheckCircle2,
   ChevronRight,
   Clock,
+  Copy,
+  ExternalLink,
   Leaf,
+  Loader2,
   Mail,
   MapPin,
   MessageCircle,
@@ -15,18 +21,40 @@ import {
   Send,
 } from "lucide-react";
 
+const SUPPORT_EMAIL = "purehillglow@gmail.com";
+const GMAIL_COMPOSE_URL = `https://mail.google.com/mail/?view=cm&fs=1&to=${SUPPORT_EMAIL}`;
+
 const ContactPage = () => {
   const language = useSelector((state) => state.language?.language);
   const isBangla = language === "bn";
 
   const [form, setForm] = useState({
     name: "",
+    email: "",
     phone: "",
     subject: "",
     message: "",
   });
+  const [submitting, setSubmitting] = useState(false);
+  const [submittedSuccess, setSubmittedSuccess] = useState(false);
+  const [copiedEmail, setCopiedEmail] = useState(false);
 
-  const handleSubmit = (e) => {
+  const handleCopyEmail = async (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    try {
+      await navigator.clipboard.writeText(SUPPORT_EMAIL);
+      setCopiedEmail(true);
+      toast.success(
+        isBangla ? "ইমেইল কপি করা হয়েছে!" : "Email copied to clipboard!"
+      );
+      setTimeout(() => setCopiedEmail(false), 2000);
+    } catch {
+      toast.error(isBangla ? "কপি করা যায়নি" : "Could not copy email");
+    }
+  };
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
     if (!form.name.trim() || !form.message.trim()) {
       toast.error(
@@ -37,11 +65,54 @@ const ContactPage = () => {
       return;
     }
 
+    setSubmitting(true);
+    setSubmittedSuccess(false);
+    try {
+      await axios.post("/api/messages", {
+        name: form.name.trim(),
+        email: form.email.trim(),
+        phone: form.phone.trim(),
+        subject: form.subject.trim(),
+        message: form.message.trim(),
+      });
+
+      toast.success(
+        isBangla
+          ? "আপনার বার্তা সফলভাবে পাঠানো হয়েছে! আমরা শীঘ্রই যোগাযোগ করব।"
+          : "Message sent successfully! Our team will get back to you soon."
+      );
+      setSubmittedSuccess(true);
+      setForm({ name: "", email: "", phone: "", subject: "", message: "" });
+    } catch (err) {
+      toast.error(
+        err?.response?.data?.error ||
+        (isBangla
+          ? "বার্তা পাঠানো যায়নি। অনুগ্রহ করে আবার চেষ্টা করুন।"
+          : "Failed to send message. Please try again.")
+      );
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleWhatsAppSend = () => {
+    if (!form.name.trim() || !form.message.trim()) {
+      toast.error(
+        isBangla
+          ? "WhatsApp-এ পাঠাতে আগে আপনার নাম ও বার্তা লিখুন।"
+          : "Please enter your name and message first."
+      );
+      return;
+    }
+
     const text = [
       isBangla ? "নতুন বার্তা — Pure Hill Glow" : "New Inquiry — Pure Hill Glow",
       `${isBangla ? "নাম" : "Name"}: ${form.name.trim()}`,
       ...(form.phone.trim()
         ? [`${isBangla ? "ফোন" : "Phone"}: ${form.phone.trim()}`]
+        : []),
+      ...(form.email.trim()
+        ? [`${isBangla ? "ইমেইল" : "Email"}: ${form.email.trim()}`]
         : []),
       ...(form.subject.trim()
         ? [`${isBangla ? "বিষয়" : "Subject"}: ${form.subject.trim()}`]
@@ -54,14 +125,7 @@ const ContactPage = () => {
     const whatsappUrl = `https://wa.me/8801762144200?text=${encodeURIComponent(
       text
     )}`;
-
-    toast.success(
-      isBangla
-        ? "WhatsApp-এ আপনার বার্তা পাঠানো হচ্ছে..."
-        : "Opening WhatsApp with your message..."
-    );
     window.open(whatsappUrl, "_blank", "noopener,noreferrer");
-    setForm({ name: "", phone: "", subject: "", message: "" });
   };
 
   const inputClass =
@@ -119,8 +183,8 @@ const ContactPage = () => {
               </h2>
               <p className="mt-1 !text-xs text-[#646e5f]">
                 {isBangla
-                  ? "দ্রুত উত্তরের জন্য কল বা WhatsApp করুন।"
-                  : "Call or message us directly for the fastest response."}
+                  ? "দ্রুত উত্তরের জন্য কল, WhatsApp অথবা ইমেইল করুন।"
+                  : "Call, WhatsApp, or email us directly for quick support."}
               </p>
 
               <div className="mt-5 space-y-3.5">
@@ -150,7 +214,7 @@ const ContactPage = () => {
                   <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#eaf3e4] text-[#1e4326]">
                     <MessageCircle size={18} />
                   </span>
-                  <div>
+                  <div className="min-w-0 flex-1">
                     <p className="!text-xs font-semibold text-[#646e5f]">
                       WhatsApp & Messenger
                     </p>
@@ -158,24 +222,54 @@ const ContactPage = () => {
                       {isBangla ? "সরাসরি চ্যাট করুন" : "Chat with Pure Hill Glow"}
                     </p>
                   </div>
+                  <ExternalLink size={14} className="shrink-0 text-[#646e5f]" />
                 </a>
 
-                <a
-                  href="mailto:hello@purehillglow.com"
-                  className="flex items-center gap-3.5 rounded-2xl border border-[#efe8da] bg-[#faf7f0] p-3.5 transition hover:border-[#24452c]/35"
-                >
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#eaf3e4] text-[#1e4326]">
-                    <Mail size={18} />
-                  </span>
-                  <div>
-                    <p className="!text-xs font-semibold text-[#646e5f]">
-                      {isBangla ? "ইমেইল" : "Email"}
-                    </p>
-                    <p className="!text-sm font-bold text-[#162d1b]">
-                      hello@purehillglow.com
-                    </p>
-                  </div>
-                </a>
+                {/* ============ Email Card (Opens Gmail Compose + Copy Button) ============ */}
+                <div className="flex items-center justify-between gap-2 rounded-2xl border border-[#efe8da] bg-[#faf7f0] p-3.5 transition hover:border-[#24452c]/35">
+                  <a
+                    href={GMAIL_COMPOSE_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    title={
+                      isBangla
+                        ? "Gmail-এ ইমেইল পাঠান"
+                        : "Compose email in Gmail"
+                    }
+                    className="flex min-w-0 flex-1 items-center gap-3.5"
+                  >
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#eaf3e4] text-[#1e4326]">
+                      <Mail size={18} />
+                    </span>
+                    <div className="min-w-0">
+                      <p className="!text-xs font-semibold text-[#646e5f]">
+                        {isBangla ? "ইমেইল (ক্লিক করে মেইল পাঠান)" : "Email "}
+                      </p>
+                      <p className="truncate !text-sm font-bold text-[#162d1b] underline-offset-2 hover:underline">
+                        {SUPPORT_EMAIL}
+                      </p>
+                    </div>
+                  </a>
+
+                  <button
+                    type="button"
+                    onClick={handleCopyEmail}
+                    title={isBangla ? "ইমেইল কপি করুন" : "Copy email address"}
+                    className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-xl border border-[#24452c]/15 bg-white px-2.5 py-1.5 text-[11px] font-semibold text-[#1e4326] shadow-2xs transition hover:border-[#24452c]/40 hover:bg-[#eaf3e4]"
+                  >
+                    {copiedEmail ? (
+                      <>
+                        <Check size={13} className="text-emerald-600" />
+                        <span>{isBangla ? "কপি হয়েছে" : "Copied"}</span>
+                      </>
+                    ) : (
+                      <>
+                        <Copy size={13} />
+                        <span>{isBangla ? "কপি" : "Copy"}</span>
+                      </>
+                    )}
+                  </button>
+                </div>
 
                 <div className="flex items-center gap-3.5 rounded-2xl border border-[#efe8da] bg-[#faf7f0] p-3.5">
                   <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#eaf3e4] text-[#1e4326]">
@@ -222,9 +316,30 @@ const ContactPage = () => {
             </h2>
             <p className="mt-1 !text-xs text-[#646e5f] sm:!text-sm">
               {isBangla
-                ? "নিচের ফর্মটি পূরণ করে সাবমিট করলে সরাসরি আমাদের WhatsApp-এ বার্তাটি পৌঁছে যাবে।"
-                : "Fill out the form below and your inquiry will open directly in our official WhatsApp chat."}
+                ? "নিচের ফর্মটি পূরণ করে সরাসরি বার্তা পাঠান—আমাদের টিম দ্রুত আপনার সাথে যোগাযোগ করবে।"
+                : "Fill out the form below to message us directly—our team will get back to you promptly."}
             </p>
+
+            {submittedSuccess && (
+              <div className="mt-5 flex items-start gap-3 rounded-2xl border border-emerald-200 bg-emerald-50/90 p-4 text-emerald-900">
+                <CheckCircle2
+                  size={18}
+                  className="mt-0.5 shrink-0 text-emerald-600"
+                />
+                <div className="text-xs sm:text-sm">
+                  <p className="font-bold">
+                    {isBangla
+                      ? "ধন্যবাদ! আপনার বার্তাটি আমাদের কাছে পৌঁছেছে।"
+                      : "Thank you! Your message has been received."}
+                  </p>
+                  <p className="mt-0.5 text-emerald-800/80">
+                    {isBangla
+                      ? "আমাদের সাপোর্ট টিম খুব শীঘ্রই আপনার সাথে যোগাযোগ করবে।"
+                      : "Our support team will review your inquiry and reply shortly."}
+                  </p>
+                </div>
+              </div>
+            )}
 
             <div className="mt-6 grid gap-4 sm:grid-cols-2">
               <label className="text-xs font-semibold text-[#1e3f25]">
@@ -250,7 +365,18 @@ const ContactPage = () => {
                 />
               </label>
 
-              <label className="text-xs font-semibold text-[#1e3f25] sm:col-span-2">
+              <label className="text-xs font-semibold text-[#1e3f25]">
+                {isBangla ? "ইমেইল (ঐচ্ছিক)" : "Email Address (Optional)"}
+                <input
+                  type="email"
+                  value={form.email}
+                  onChange={(e) => setForm({ ...form, email: e.target.value })}
+                  placeholder="you@example.com"
+                  className={inputClass}
+                />
+              </label>
+
+              <label className="text-xs font-semibold text-[#1e3f25]">
                 {isBangla ? "বিষয়" : "Subject"}
                 <input
                   type="text"
@@ -260,7 +386,7 @@ const ContactPage = () => {
                   }
                   placeholder={
                     isBangla
-                      ? "যেমন: পণ্য সম্পর্কে জানতে চাই / অর্ডার সহায়তা"
+                      ? "যেমন: পণ্য পরামর্শ / অর্ডার সহায়তা"
                       : "e.g. Product advice, Order inquiry"
                   }
                   className={inputClass}
@@ -286,15 +412,39 @@ const ContactPage = () => {
               </label>
             </div>
 
-            <button
-              type="submit"
-              className="mt-6 inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[#1e3f25] px-6 py-3.5 text-sm font-bold text-white shadow-md transition hover:bg-[#142d1a] sm:w-auto"
-            >
-              <Send size={15} />
-              <span>
-                {isBangla ? "WhatsApp-এ বার্তা পাঠান" : "Send via WhatsApp"}
-              </span>
-            </button>
+            <div className="mt-6 flex flex-wrap items-center gap-3">
+              <button
+                type="submit"
+                disabled={submitting}
+                className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[#1e3f25] px-6 py-3.5 text-sm font-bold text-white shadow-md transition hover:bg-[#142d1a] disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
+              >
+                {submitting ? (
+                  <Loader2 size={15} className="animate-spin" />
+                ) : (
+                  <Send size={15} />
+                )}
+                <span>
+                  {submitting
+                    ? isBangla
+                      ? "পাঠানো হচ্ছে..."
+                      : "Sending..."
+                    : isBangla
+                      ? "বার্তা পাঠান"
+                      : "Send Message"}
+                </span>
+              </button>
+
+              <button
+                type="button"
+                onClick={handleWhatsAppSend}
+                className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-full border border-[#24452c]/25 bg-[#f4f8f1] px-5 py-3.5 text-sm font-semibold text-[#1e3f25] transition hover:border-[#24452c] hover:bg-[#e7f1e1] sm:w-auto"
+              >
+                <MessageCircle size={15} />
+                <span>
+                  {isBangla ? "WhatsApp-এ পাঠান" : "Send via WhatsApp"}
+                </span>
+              </button>
+            </div>
           </form>
         </div>
       </div>

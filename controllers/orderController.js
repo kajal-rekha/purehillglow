@@ -216,6 +216,34 @@ export const placeOrder = async (req, res) => {
             orderStatus: "pending",
         });
 
+        // Optional background WhatsApp alert via CallMeBot if configured in .env
+        const waPhone = process.env.WHATSAPP_NOTIFY_PHONE;
+        const waApiKey = process.env.CALLMEBOT_API_KEY;
+        if (waPhone && waApiKey) {
+            const itemsSummary = normalizedOrderItems
+                .map((it) => `${it.name} x${it.cartQuantity}`)
+                .join(", ");
+            const alertText = [
+                "New Order — Pure Hill Glow",
+                `Order ID: ${order.tran_id}`,
+                `Name: ${order.deliveryDetails.name}`,
+                `Phone: ${order.deliveryDetails.phone}`,
+                `Address: ${order.deliveryDetails.address}, ${order.deliveryDetails.thana}, ${order.deliveryDetails.district}`,
+                `Items: ${itemsSummary}`,
+                `Total: BDT ${order.totalAmount} (COD)`,
+            ].join("\n");
+
+            fetch(
+                `https://api.callmebot.com/whatsapp.php?phone=${encodeURIComponent(
+                    waPhone
+                )}&text=${encodeURIComponent(alertText)}&apikey=${encodeURIComponent(
+                    waApiKey
+                )}`
+            ).catch((err) => {
+                console.error("Background WhatsApp alert failed:", err.message);
+            });
+        }
+
         res.status(201).json({
             message: "Order placed successfully",
             order,

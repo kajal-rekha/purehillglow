@@ -123,11 +123,11 @@ const AuthenticityPromise = () => {
             {/* ============ Left Framed Landscape Image ============ */}
             <div className="group relative min-h-[240px] overflow-hidden rounded-2xl sm:min-h-[300px]">
               <Image
-                src="https://images.unsplash.com/photo-1470770841072-f978cf4d019e?auto=format&fit=crop&w=1200&q=85"
+                src="/assets/bandarban-hills.jpg"
                 alt={
                   isBangla
-                    ? "সবুজ পাহাড় ও প্রকৃতি"
-                    : "Green hills and natural landscape"
+                    ? "বান্দরবানের সবুজ পাহাড় ও প্রকৃতি"
+                    : "Bandarban misty hills at sunrise"
                 }
                 fill
                 sizes="(max-width: 1024px) 100vw, 50vw"
