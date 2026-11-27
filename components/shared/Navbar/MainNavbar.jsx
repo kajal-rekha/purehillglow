@@ -19,7 +19,6 @@ import {
   LogOut,
   LayoutDashboard,
   ShoppingBag,
-  Sparkles,
   Flame,
   Phone,
   MessageCircle,
@@ -57,7 +56,6 @@ const Navbar = () => {
     0
   );
 
-  // Sync fresh user role
   useEffect(() => {
     if (!userId || !token) return;
     let isMounted = true;
@@ -76,7 +74,7 @@ const Navbar = () => {
     };
   }, [userId, userRole, token, dispatch]);
 
-  // Fetch categories for mobile drawer
+
   useEffect(() => {
     const fetchCats = async () => {
       try {
@@ -94,7 +92,6 @@ const Navbar = () => {
     fetchCats();
   }, []);
 
-  // Close dropdown on click outside
   useEffect(() => {
     const handleClickOutside = (event) => {
       if (
@@ -108,7 +105,7 @@ const Navbar = () => {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  // Lock body scroll when mobile drawer is open
+
   useEffect(() => {
     if (isOpen) {
       document.body.style.overflow = "hidden";
@@ -176,36 +173,46 @@ const Navbar = () => {
             {/* ============ Brand Logo ============ */}
             <Link
               href="/"
-              className="group relative flex h-11 w-[130px] shrink-0 items-center transition-opacity hover:opacity-95 xs:w-[150px] sm:h-13 sm:w-[175px] md:w-[195px]"
+              className="group flex shrink-0 items-center gap-2 transition-opacity hover:opacity-95 sm:gap-2.5"
               aria-label="Pure Hill Glow Home"
             >
-              <Image
-                src="/assets/purehillglowweblogo.png"
-                alt="Pure Hill Glow"
-                fill
-                priority
-                sizes="(max-width: 640px) 140px, 195px"
-                className="object-contain object-left"
-              />
+              <span className="relative h-10 w-12 shrink-0 sm:h-12 sm:w-14">
+                <Image
+                  src="/assets/phg-monogram.png"
+                  alt="Pure Hill Glow Monogram"
+                  fill
+                  priority
+                  sizes="56px"
+                  className="object-contain"
+                />
+              </span>
+              <span className="flex flex-col leading-none">
+                <span className="font-playfair text-[15px] font-bold tracking-[0.04em] text-[#16331b] sm:text-[19px] md:text-[21px]">
+                  PURE HILL GLOW
+                </span>
+                <span className="mt-0.5 text-[8.5px] font-medium italic tracking-[0.04em] text-[#6d7a64] sm:text-[10px]">
+                  Authentic Products from Bandarban
+                </span>
+              </span>
             </Link>
           </div>
 
-          {/* ============ CENTER SEARCH (DESKTOP) ============ */}
-          <div className="hidden flex-1 justify-center px-4 md:flex lg:px-8">
+          {/* ============ CENTER SEARCH (DESKTOP lg+) ============ */}
+          <div className="hidden min-w-0 flex-1 justify-center px-4 lg:flex xl:px-8">
             <div className="w-full max-w-lg">
               <ProductSearch />
             </div>
           </div>
 
           {/* ============ RIGHT (ACTIONS) ============ */}
-          <div className="flex items-center gap-1 sm:gap-2">
-            {/* ============ Mobile Search Toggle ============ */}
+          <div className="flex shrink-0 items-center gap-1 sm:gap-2">
+            {/* ============ Mobile & Tablet Search Toggle (< lg) ============ */}
             <button
               type="button"
               onClick={() => {
                 setIsSearchOpen(!isSearchOpen);
               }}
-              className={`flex h-8 w-8 items-center justify-center rounded-full text-dark transition-colors md:hidden ${isSearchOpen ? "bg-primary text-white" : "hover:bg-primary/10"
+              className={`flex h-9 w-9 cursor-pointer items-center justify-center rounded-full text-dark transition-colors lg:hidden ${isSearchOpen ? "bg-primary text-white" : "hover:bg-primary/10"
                 }`}
               aria-label={isBangla ? "অনুসন্ধান" : "Search"}
             >
@@ -218,8 +225,8 @@ const Navbar = () => {
                 type="button"
                 onClick={() => dispatch(setLanguage("en"))}
                 className={`rounded-full px-2 py-0.5 text-[11px] font-bold transition-all sm:px-2.5 sm:text-xs ${language === "en"
-                    ? "bg-[#2d4e35] text-white shadow-xs"
-                    : "text-[#2d4e35] hover:bg-primary/10"
+                  ? "bg-[#2d4e35] text-white shadow-xs"
+                  : "text-[#2d4e35] hover:bg-primary/10"
                   }`}
               >
                 EN
@@ -228,8 +235,8 @@ const Navbar = () => {
                 type="button"
                 onClick={() => dispatch(setLanguage("bn"))}
                 className={`rounded-full px-2 py-0.5 text-[11px] font-bold transition-all sm:px-2.5 sm:text-xs ${language === "bn"
-                    ? "bg-[#2d4e35] text-white shadow-xs"
-                    : "text-[#2d4e35] hover:bg-primary/10"
+                  ? "bg-[#2d4e35] text-white shadow-xs"
+                  : "text-[#2d4e35] hover:bg-primary/10"
                   }`}
               >
                 বাংলা
@@ -387,9 +394,9 @@ const Navbar = () => {
           </div>
         </nav>
 
-        {/* ============ MOBILE COLLAPSIBLE SEARCH BAR ============ */}
+        {/* ============ MOBILE & TABLET COLLAPSIBLE SEARCH BAR ============ */}
         {isSearchOpen && (
-          <div className="border-b border-[#e6decb] bg-[#fffdfa] px-4 py-3 shadow-md md:hidden">
+          <div className="border-b border-[#e6decb] bg-[#fffdfa] px-4 py-3 shadow-md lg:hidden">
             <ProductSearch onSearchComplete={() => setIsSearchOpen(false)} />
           </div>
         )}
@@ -399,8 +406,8 @@ const Navbar = () => {
       {/* ============ Backdrop ============ */}
       <div
         className={`fixed inset-0 z-[1199] bg-black/50 backdrop-blur-xs transition-opacity duration-300 md:hidden ${isOpen
-            ? "pointer-events-auto opacity-100"
-            : "pointer-events-none opacity-0"
+          ? "pointer-events-auto opacity-100"
+          : "pointer-events-none opacity-0"
           }`}
         onClick={() => setIsOpen(false)}
       />
@@ -415,14 +422,25 @@ const Navbar = () => {
           <Link
             href="/"
             onClick={() => setIsOpen(false)}
-            className="relative h-10 w-36"
+            className="flex items-center gap-2"
           >
-            <Image
-              src="/assets/purehillglowweblogo.png"
-              alt="Pure Hill Glow"
-              fill
-              className="object-contain object-left"
-            />
+            <span className="relative h-9 w-11 shrink-0">
+              <Image
+                src="/assets/phg-monogram.png"
+                alt="Pure Hill Glow"
+                fill
+                sizes="44px"
+                className="object-contain"
+              />
+            </span>
+            <span className="flex flex-col leading-none">
+              <span className="font-playfair text-sm font-bold tracking-[0.04em] text-[#16331b]">
+                PURE HILL GLOW
+              </span>
+              <span className="mt-0.5 text-[8.5px] italic text-[#6d7a64]">
+                Authentic Products from Bandarban
+              </span>
+            </span>
           </Link>
 
           <button
@@ -452,8 +470,8 @@ const Navbar = () => {
                   href={link.href}
                   onClick={() => setIsOpen(false)}
                   className={`flex items-center justify-between rounded-xl px-3 py-2.5 text-xs font-semibold transition-colors ${link.highlight
-                      ? "bg-red-50 text-red-600 hover:bg-red-100"
-                      : "text-[#223926] hover:bg-primary/10 hover:text-primary"
+                    ? "bg-red-50 text-red-600 hover:bg-red-100"
+                    : "text-[#223926] hover:bg-primary/10 hover:text-primary"
                     }`}
                 >
                   <span className="flex items-center gap-2.5">

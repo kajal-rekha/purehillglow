@@ -5,14 +5,13 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import {
+  Award,
   Check,
   ChevronLeft,
   ChevronRight,
   Heart,
   Leaf,
   ShoppingBag,
-  Sparkles,
-  Star,
 } from "lucide-react";
 import { Swiper, SwiperSlide } from "swiper/react";
 import { addToCart } from "@/redux/features/cart/cartSlice";
@@ -75,7 +74,7 @@ const BestSeller = () => {
       {/* ============ Editorial Skincare Header ============ */}
       <div className="mb-8 px-4 text-center sm:mb-10">
         <div className="inline-flex items-center gap-1.5 rounded-full border border-[#55713e]/20 bg-[#55713e]/10 px-3.5 py-1 text-xs font-semibold text-[#3d562a]">
-          <Sparkles className="h-3.5 w-3.5 text-[#55713e]" />
+          <Award className="h-3.5 w-3.5 text-[#55713e]" />
           <span>{isBangla ? "সেরা পছন্দ ও প্রমাণিত ফলাফল" : "Most Loved Formulations"}</span>
         </div>
 
@@ -200,7 +199,7 @@ const BestSeller = () => {
                           alt={name || "Product"}
                           fill
                           sizes="(max-width: 480px) 45vw, (max-width: 768px) 30vw, (max-width: 1200px) 22vw, 18vw"
-                          className="object-contain p-2 transition-transform duration-500 ease-out group-hover:scale-108 sm:p-3"
+                          className="object-cover object-center transition-transform duration-500 ease-out group-hover:scale-105"
                         />
                       ) : (
                         <div className="flex h-full items-center justify-center text-xs text-dark/50">
@@ -216,7 +215,7 @@ const BestSeller = () => {
                           </span>
                         ) : (
                           <span className="inline-flex items-center gap-1 rounded-full bg-[#2d4e35]/90 px-2 py-0.5 text-[9px] font-semibold text-white shadow-sm backdrop-blur-xs sm:text-[10px]">
-                            <Sparkles size={10} className="text-[#a2cf95]" />
+                            <Award size={10} className="text-[#a2cf95]" />
                             {isBangla ? "সেরা বিক্রিত" : "Best Seller"}
                           </span>
                         )}
@@ -270,30 +269,19 @@ const BestSeller = () => {
 
                     {/* ============ Product Information ============ */}
                     <div className="flex flex-1 flex-col pt-2.5">
-                      {/* ============ Rating & Unit ============ */}
-                      <div className="flex items-center justify-between text-[11px]">
-                        <div
-                          className="flex items-center gap-1 text-amber-500"
-                          aria-label={isBangla ? "৫ তারকার রেটিং" : "5 star rating"}
-                        >
-                          <div className="flex items-center">
-                            {Array.from({ length: 5 }, (_, index) => (
-                              <Star
-                                key={index}
-                                size={11}
-                                className="fill-amber-400 text-amber-400"
-                              />
-                            ))}
-                          </div>
-                          <span className="text-[10px] font-bold text-dark/70">5.0</span>
-                        </div>
-
-                        {unit && (
-                          <span className="rounded-sm bg-[#f2efe8] px-1.5 py-0.5 text-[9px] font-medium text-[#5f6c5f]">
-                            {unit}
+                      {/* ============ Origin & Unit Micro-Metadata ============ */}
+                      {(unit || origin) && (
+                        <div className="flex items-center justify-between gap-2 text-[10px]">
+                          <span className="truncate font-semibold uppercase tracking-[0.06em] text-[#7a8675]">
+                            {origin || (isBangla ? "খাঁটি পণ্য" : "Authentic")}
                           </span>
-                        )}
-                      </div>
+                          {unit && (
+                            <span className="shrink-0 rounded-full bg-[#f4f2ea] px-2 py-0.5 text-[10px] font-medium text-[#526051]">
+                              {unit}
+                            </span>
+                          )}
+                        </div>
+                      )}
 
                       {/* ============ Product Name ============ */}
                       <h3 className="mt-1.5 line-clamp-2 min-h-[2.2rem] text-xs font-semibold leading-tight text-[#1b2b1d] transition-colors group-hover:text-[#2d4e35] sm:min-h-9.5 sm:text-[13px]">

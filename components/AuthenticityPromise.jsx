@@ -10,7 +10,6 @@ import {
   HeartHandshake,
   Leaf,
   ShieldCheck,
-  Sparkles,
   UsersRound,
 } from "lucide-react";
 
@@ -79,7 +78,7 @@ const AuthenticityPromise = () => {
         {/* ============ SECTION HEADER ============ */}
         <div className="mx-auto mb-8 max-w-xl text-center sm:mb-10">
           <span className="mb-2.5 inline-flex items-center gap-1.5 rounded-full border border-[#55713e]/20 bg-[#eef3e3] px-3.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-[#3d5a2b]">
-            <Sparkles size={13} />
+            <ShieldCheck size={13} />
             <span>
               {isBangla ? "আমাদের অঙ্গীকার" : "Why Choose Pure Hill Glow"}
             </span>

@@ -29,9 +29,18 @@ const heroSchema = new Schema(
       type: String,
       required: true,
     },
+
+    order: {
+      type: Number,
+      default: 0,
+    },
   },
   { timestamps: true },
 );
+
+if (mongoose.models.Hero && !mongoose.models.Hero.schema.path("order")) {
+  delete mongoose.models.Hero;
+}
 
 const Hero = mongoose.models.Hero || mongoose.model("Hero", heroSchema);
 

@@ -55,15 +55,25 @@ const Footer = () => {
                         <Link
                             href="/"
                             aria-label="Pure Hill Glow home"
-                            className="relative mb-3 block h-10 w-36"
+                            className="mb-3 inline-flex items-center gap-2.5"
                         >
-                            <Image
-                                src="/assets/purehillglowweblogo.png"
-                                alt="Pure Hill Glow"
-                                fill
-                                sizes="144px"
-                                className="object-contain object-left"
-                            />
+                            <span className="relative flex h-11 w-12 shrink-0 items-center justify-center rounded-xl bg-[#faf6ee] p-1 shadow-xs">
+                                <Image
+                                    src="/assets/phg-monogram.png"
+                                    alt="Pure Hill Glow"
+                                    fill
+                                    sizes="48px"
+                                    className="object-contain p-1"
+                                />
+                            </span>
+                            <span className="flex flex-col leading-none">
+                                <span className="font-playfair text-base font-bold tracking-[0.04em] text-white sm:text-lg">
+                                    PURE HILL GLOW
+                                </span>
+                                <span className="mt-1 text-[9.5px] italic tracking-[0.03em] text-[#efc477]">
+                                    Authentic Products from Bandarban
+                                </span>
+                            </span>
                         </Link>
                         <p className="max-w-[260px] !text-[11px] leading-5 text-white/70 sm:!text-xs">
                             {isBangla

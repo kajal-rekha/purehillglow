@@ -1,3 +1,4 @@
+import mongoose from "mongoose";
 import Category from "@/models/Category";
 import Order from "@/models/Order";
 import Product from "@/models/Product";
@@ -123,12 +124,52 @@ export const getAllProducts = async (req, res) => {
 
         if (sort === "newest") {
             productsQuery = productsQuery.sort({ createdAt: -1 }).limit(6);
+        } else {
+            productsQuery = productsQuery.sort({ order: 1, createdAt: -1 });
         }
 
         const products = await productsQuery;
         res.status(200).json(products);
     } catch (error) {
         res.status(500).json({ error: error.message });
+    }
+};
+
+//==================== Reorder Products ===================//
+export const reorderProducts = async (req, res) => {
+    try {
+        const { orderedIds } = req.body;
+        if (!Array.isArray(orderedIds) || orderedIds.length === 0) {
+            return res
+                .status(400)
+                .json({ error: "orderedIds array is required" });
+        }
+
+        const operations = orderedIds
+            .filter((id) => mongoose.Types.ObjectId.isValid(id))
+            .map((id, index) => ({
+                updateOne: {
+                    filter: { _id: new mongoose.Types.ObjectId(id) },
+                    update: { $set: { order: index } },
+                },
+            }));
+
+        if (operations.length > 0) {
+            await Product.collection.bulkWrite(operations);
+        }
+
+        const products = await Product.find({})
+            .populate("category_id", "name")
+            .populate("subcategory_id", "name")
+            .sort({ order: 1, createdAt: -1 });
+
+        return res.status(200).json({
+            message: "Products reordered successfully",
+            products,
+        });
+    } catch (error) {
+        console.error("Product Reorder Error:", error.message);
+        return res.status(500).json({ error: "Failed to reorder products" });
     }
 };
 

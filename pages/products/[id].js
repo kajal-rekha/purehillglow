@@ -6,6 +6,7 @@ import { useRouter } from "next/router";
 import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import {
+  Award,
   Check,
   ChevronRight,
   Clock,
@@ -19,7 +20,6 @@ import {
   RotateCcw,
   ShieldCheck,
   ShoppingBag,
-  Sparkles,
   Truck,
   Zap,
 } from "lucide-react";
@@ -306,7 +306,7 @@ const ProductDetailsPage = () => {
               <div className="mt-1 flex flex-wrap items-center gap-2.5 text-xs text-white/80">
                 {categoryName && (
                   <span className="inline-flex items-center gap-1 font-semibold text-[#efc477]">
-                    <Sparkles size={12} />
+                    <Leaf size={12} />
                     {categoryName}
                   </span>
                 )}
@@ -358,7 +358,7 @@ const ProductDetailsPage = () => {
                 )}
                 {product.featured && (
                   <span className="inline-flex items-center gap-1 rounded-full bg-[#2d4e35] px-3 py-1 text-[11px] font-semibold text-white shadow-sm">
-                    <Sparkles size={11} className="text-[#a2cf95]" />
+                    <Award size={11} className="text-[#a2cf95]" />
                     {isBangla ? "জনপ্রিয় পছন্দ" : "Best Seller"}
                   </span>
                 )}
@@ -383,8 +383,8 @@ const ProductDetailsPage = () => {
                       : "Add to favorites"
                 }
                 className={`absolute right-3 top-3 z-10 flex h-10 w-10 items-center justify-center rounded-full shadow-md transition-all duration-200 hover:scale-110 active:scale-95 ${isFavorite
-                    ? "border border-red-200 bg-red-50 text-red-600"
-                    : "bg-white/90 text-dark/60 backdrop-blur-xs hover:bg-white hover:text-red-500"
+                  ? "border border-red-200 bg-red-50 text-red-600"
+                  : "bg-white/90 text-dark/60 backdrop-blur-xs hover:bg-white hover:text-red-500"
                   }`}
               >
                 <Heart
@@ -405,8 +405,8 @@ const ProductDetailsPage = () => {
                     onClick={() => setSelectedImage(index)}
                     aria-label={`View image ${index + 1}`}
                     className={`relative h-18 w-18 shrink-0 cursor-pointer overflow-hidden rounded-xl border bg-[#f9f7f2] transition-all sm:h-20 sm:w-20 ${selectedImage === index
-                        ? "border-[#2d4e35] ring-2 ring-[#2d4e35]/25 shadow-xs"
-                        : "border-[#e5ded1] opacity-80 hover:border-[#2d4e35]/50 hover:opacity-100"
+                      ? "border-[#2d4e35] ring-2 ring-[#2d4e35]/25 shadow-xs"
+                      : "border-[#e5ded1] opacity-80 hover:border-[#2d4e35]/50 hover:opacity-100"
                       }`}
                   >
                     <Image
@@ -546,8 +546,8 @@ const ProductDetailsPage = () => {
                 onClick={() => addProductToCart()}
                 disabled={stockCount <= 0}
                 className={`flex h-12 flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl px-4 text-xs font-bold uppercase tracking-wider text-white shadow-sm transition-all duration-200 active:scale-[0.98] disabled:cursor-not-allowed disabled:border-gray-200 disabled:bg-gray-200 disabled:text-gray-400 sm:text-sm ${isMainInCart
-                    ? "bg-[#1f542c] ring-2 ring-emerald-400/40 hover:bg-[#184623]"
-                    : "bg-[#234d2c] hover:bg-[#183920] hover:shadow-md"
+                  ? "bg-[#1f542c] ring-2 ring-emerald-400/40 hover:bg-[#184623]"
+                  : "bg-[#234d2c] hover:bg-[#183920] hover:shadow-md"
                   }`}
               >
                 {isMainInCart ? (
@@ -680,7 +680,7 @@ const ProductDetailsPage = () => {
                 <div className="p-5 sm:p-7">
                   <div className="mb-4 flex items-center gap-3">
                     <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[#eaf3e4] text-[#1e4326]">
-                      <Sparkles size={18} />
+                      <Leaf size={18} />
                     </span>
                     <div>
                       <h3 className="font-playfair text-lg font-bold text-[#162d1b]">
@@ -972,7 +972,7 @@ const ProductDetailsPage = () => {
             <div className="mb-7 flex flex-col items-start justify-between gap-2 sm:flex-row sm:items-end">
               <div>
                 <span className="inline-flex items-center gap-1.5 rounded-full border border-[#24452c]/15 bg-white px-3 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-[#24452c] shadow-2xs">
-                  <Sparkles size={11} className="text-[#b8893b]" />
+                  <Leaf size={11} className="text-[#3d6833]" />
                   {isBangla ? "আপনার পছন্দের হতে পারে" : "You May Also Like"}
                 </span>
                 <h2 className="mt-2 font-playfair text-2xl font-bold tracking-tight text-[#162d1b] sm:text-3xl">
@@ -1053,8 +1053,8 @@ const ProductDetailsPage = () => {
                         }}
                         aria-label="Wishlist"
                         className={`absolute right-2.5 top-2.5 z-10 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-white/90 shadow-xs backdrop-blur-sm transition-all duration-200 hover:scale-105 ${itemIsFavorite
-                            ? "text-[#c0483e]"
-                            : "text-[#6d7669] hover:text-[#c0483e]"
+                          ? "text-[#c0483e]"
+                          : "text-[#6d7669] hover:text-[#c0483e]"
                           }`}
                       >
                         <Heart
@@ -1097,8 +1097,8 @@ const ProductDetailsPage = () => {
                           }}
                           disabled={item.stock <= 0}
                           className={`relative z-[2] flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-full py-2.5 text-xs font-semibold transition-all duration-200 active:scale-[0.98] disabled:cursor-not-allowed disabled:bg-[#f5f5f5] disabled:text-[#9a9a9a] ${isItemInCart
-                              ? "bg-[#1e3f25] text-white shadow-xs hover:bg-[#142d1a]"
-                              : "border border-[#d5e1ce] bg-[#f3f7ef] text-[#1e4025] hover:border-[#1e3f25] hover:bg-[#1e3f25] hover:text-white"
+                            ? "bg-[#1e3f25] text-white shadow-xs hover:bg-[#142d1a]"
+                            : "border border-[#d5e1ce] bg-[#f3f7ef] text-[#1e4025] hover:border-[#1e3f25] hover:bg-[#1e3f25] hover:text-white"
                             }`}
                         >
                           {isItemInCart ? (

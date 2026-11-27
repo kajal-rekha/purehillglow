@@ -9,7 +9,7 @@ import {
   CheckCircle2,
   Gift,
   Leaf,
-  Sparkles,
+  SunMedium,
   Wallet,
 } from "lucide-react";
 
@@ -42,45 +42,45 @@ const ComboOffer = () => {
 
   const highlights = isBangla
     ? [
-        {
-          icon: Leaf,
-          title: "মৃদু ও প্রাকৃতিক",
-          detail: "সব ধরনের ত্বকের জন্য নিরাপদ ও কার্যকরী যত্ন",
-          badge: "১০০% ন্যাচারাল",
-        },
-        {
-          icon: Sparkles,
-          title: "ত্বকের উজ্জ্বলতা",
-          detail: "প্রাকৃতিকভাবে সতেজ ও প্রাণবন্ত ত্বক",
-          badge: "ডেইলি গ্লো",
-        },
-        {
-          icon: Wallet,
-          title: "সাশ্রয়ী কম্বো",
-          detail: "একসাথে কিনলে পাচ্ছেন বিশেষ মূল্য ছাড়",
-          badge: "সেরা ভ্যালু",
-        },
-      ]
+      {
+        icon: Leaf,
+        title: "মৃদু ও প্রাকৃতিক",
+        detail: "সব ধরনের ত্বকের জন্য নিরাপদ ও কার্যকরী যত্ন",
+        badge: "১০০% ন্যাচারাল",
+      },
+      {
+        icon: SunMedium,
+        title: "ত্বকের উজ্জ্বলতা",
+        detail: "প্রাকৃতিকভাবে সতেজ ও প্রাণবন্ত ত্বক",
+        badge: "ডেইলি গ্লো",
+      },
+      {
+        icon: Wallet,
+        title: "সাশ্রয়ী কম্বো",
+        detail: "একসাথে কিনলে পাচ্ছেন বিশেষ মূল্য ছাড়",
+        badge: "সেরা ভ্যালু",
+      },
+    ]
     : [
-        {
-          icon: Leaf,
-          title: "Gentle & Natural",
-          detail: "Safe and soothing care for all skin types",
-          badge: "100% Natural",
-        },
-        {
-          icon: Sparkles,
-          title: "Brighten Skin",
-          detail: "Restores your natural, healthy everyday glow",
-          badge: "Daily Glow",
-        },
-        {
-          icon: Wallet,
-          title: "Save More",
-          detail: "Unlock special bundle savings on essentials",
-          badge: "Special Price",
-        },
-      ];
+      {
+        icon: Leaf,
+        title: "Gentle & Natural",
+        detail: "Safe and soothing care for all skin types",
+        badge: "100% Natural",
+      },
+      {
+        icon: SunMedium,
+        title: "Brighten Skin",
+        detail: "Restores your natural, healthy everyday glow",
+        badge: "Daily Glow",
+      },
+      {
+        icon: Wallet,
+        title: "Save More",
+        detail: "Unlock special bundle savings on essentials",
+        badge: "Special Price",
+      },
+    ];
 
   return (
     <section className="w-full py-7 sm:py-9">

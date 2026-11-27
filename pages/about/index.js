@@ -11,7 +11,6 @@ import {
   MapPin,
   PackageCheck,
   ShieldCheck,
-  Sparkles,
   Truck,
 } from "lucide-react";
 
@@ -106,7 +105,7 @@ const AboutPage = () => {
         <section className="relative z-10 -mt-6 grid gap-6 overflow-hidden rounded-3xl border border-[#e9e0cf] bg-white p-6 shadow-[0_14px_40px_rgba(24,52,30,0.06)] sm:p-9 lg:grid-cols-12 lg:items-center lg:gap-10">
           <div className="lg:col-span-7">
             <span className="inline-flex items-center gap-1.5 rounded-full border border-[#24452c]/15 bg-[#f4f8f1] px-3 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-[#24452c]">
-              <Sparkles size={11} className="text-[#b8893b]" />
+              <Leaf size={11} className="text-[#3d6833]" />
               {isBangla ? "পিওর হিল গ্লো" : "Pure Hill Glow"}
             </span>
             <h2 className="mt-3 font-playfair !text-2xl !font-bold leading-snug text-[#162d1b] sm:!text-3xl">

@@ -1,3 +1,4 @@
+import Head from "next/head";
 import Footer from "@/components/shared/Footer";
 import Navbar from "@/components/shared/Navbar/MainNavbar";
 import ReduxProvider from "@/providers/ReduxProvider";
@@ -14,6 +15,11 @@ export default function App({ Component, pageProps }) {
 
   return (
     <ReduxProvider>
+      <Head>
+        <title>Pure Hill Glow — Authentic Hill Skincare from Bandarban</title>
+        <link rel="icon" href="/favicon.png" type="image/png" />
+        <link rel="apple-touch-icon" href="/favicon.png" />
+      </Head>
       {!isStandaloneAdmin && <TopNavbar />}
       {!isStandaloneAdmin && <Navbar />}
       {router.pathname === "/" && <CategoryNavbar />}

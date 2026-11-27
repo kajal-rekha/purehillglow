@@ -1,6 +1,7 @@
 import {
     createProduct,
     getAllProducts,
+    reorderProducts,
     searchProducts,
 } from "@/controllers/productController";
 import { dbConnect } from "@/lib/db";
@@ -22,6 +23,12 @@ export default async function handler(req, res) {
         await isAuthenticated(req, res, async () => {
             await isAdmin(req, res, async () => {
                 return createProduct(req, res);
+            });
+        });
+    } else if (req.method === "PUT") {
+        await isAuthenticated(req, res, async () => {
+            await isAdmin(req, res, async () => {
+                return reorderProducts(req, res);
             });
         });
     } else {

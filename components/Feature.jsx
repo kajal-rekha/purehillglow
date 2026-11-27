@@ -1,6 +1,6 @@
 import { useSelector } from "react-redux";
 import featureData from "@/data/featureData";
-import { Sparkles } from "lucide-react";
+import { Leaf } from "lucide-react";
 
 const Feature = () => {
   const language = useSelector((state) => state.language.language);
@@ -26,7 +26,7 @@ const Feature = () => {
                     {feature.title}
                   </h3>
                   {i === 0 && (
-                    <Sparkles size={12} className="text-[#a06822]" />
+                    <Leaf size={12} className="text-[#2c5224]" />
                   )}
                 </div>
                 <p className="mt-0.5 !text-[11px] leading-4 text-[#666f5f] sm:!text-xs">

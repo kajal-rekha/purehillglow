@@ -717,13 +717,13 @@ function AdminOrdersContent() {
                                             )}
                                     </div>
 
-                                    <div className="border-t border-white/8 pt-3">
-                                        <p className="mb-2 text-[11px] font-bold uppercase tracking-wider text-emerald-400">
+                                    <div className="border-t border-white/8 pt-4">
+                                        <p className="mb-3 text-[11px] font-bold uppercase tracking-wider text-emerald-400">
                                             {isBangla
                                                 ? "অর্ডার স্ট্যাটাস পরিবর্তন করুন:"
                                                 : "Update Order Status:"}
                                         </p>
-                                        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                                        <div className="grid grid-cols-2 gap-2.5">
                                             {ORDER_STATUS_OPTIONS.map((opt) => {
                                                 const Icon = opt.icon;
                                                 const isCurrent =
@@ -749,12 +749,12 @@ function AdminOrdersContent() {
                                                                 }
                                                             )
                                                         }
-                                                        className={`inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-xl border px-2.5 py-2 text-xs font-bold transition ${isCurrent
+                                                        className={`inline-flex cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-xl border px-3.5 py-2.5 text-xs font-bold transition ${isCurrent
                                                             ? opt.activeClass
                                                             : "border-white/10 bg-[#121a22] text-slate-300 hover:border-emerald-500/40 hover:text-white"
                                                             } disabled:cursor-default`}
                                                     >
-                                                        <Icon size={13} />
+                                                        <Icon size={14} className="shrink-0" />
                                                         <span>
                                                             {isBangla
                                                                 ? opt.bn

@@ -4,9 +4,9 @@ import {
   ChevronDown,
   ChevronRight,
   Flame,
+  LayoutGrid,
   Leaf,
   Menu,
-  Sparkles,
   X,
 } from "lucide-react";
 import Image from "next/image";
@@ -137,11 +137,10 @@ const CategoryNavbar = () => {
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={`shrink-0 rounded-lg px-3 py-2 text-xs font-semibold tracking-wide transition-all duration-200 lg:px-3.5 lg:text-[13px] ${
-                    isActive
+                  className={`shrink-0 rounded-lg px-3 py-2 text-xs font-semibold tracking-wide transition-all duration-200 lg:px-3.5 lg:text-[13px] ${isActive
                       ? "bg-white/12 text-[#efc477]"
                       : "text-white/90 hover:bg-white/10 hover:text-white"
-                  }`}
+                    }`}
                 >
                   {isBangla ? item.bn : item.en}
                 </Link>
@@ -336,7 +335,7 @@ const CategoryNavbar = () => {
             tabIndex={isDrawerOpen ? 0 : -1}
             className="flex items-center justify-center gap-1.5 rounded-xl border border-primary/20 bg-white py-2.5 text-xs font-semibold text-primary shadow-2xs transition hover:bg-primary hover:text-white"
           >
-            <Sparkles size={14} />
+            <LayoutGrid size={14} />
             <span>{isBangla ? "সব পণ্য" : "All Products"}</span>
           </Link>
 

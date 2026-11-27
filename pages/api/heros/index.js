@@ -1,4 +1,4 @@
-import {  createHero, getAllHeros } from "@/controllers/heroController";
+import { createHero, getAllHeros, reorderHeros } from "@/controllers/heroController";
 import dbConnect from "@/lib/db";
 
 import isAuthenticated from "@/middlewares/auth";
@@ -14,6 +14,12 @@ export default async function handler(req, res) {
         await isAuthenticated(req, res, async () => {
             await isAdmin(req, res, async () => {
                 return createHero(req, res);
+            });
+        });
+    } else if (req.method === "PUT") {
+        await isAuthenticated(req, res, async () => {
+            await isAdmin(req, res, async () => {
+                return reorderHeros(req, res);
             });
         });
     } else {

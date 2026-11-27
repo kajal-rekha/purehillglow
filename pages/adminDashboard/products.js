@@ -10,10 +10,13 @@ import AdminDashboardLayout, {
 } from "@/components/admin/AdminDashboardLayout";
 import axios from "axios";
 import {
+    ArrowDown,
+    ArrowUp,
     Box,
     ChevronLeft,
     ChevronRight,
     Edit3,
+    GripVertical,
     ImagePlus,
     Plus,
     Search,
@@ -66,6 +69,56 @@ function AdminProductsContent() {
     const [showProductModal, setShowProductModal] = useState(false);
     const [editingProductId, setEditingProductId] = useState(null);
     const [isSubmittingProduct, setIsSubmittingProduct] = useState(false);
+    const [isReorderingProducts, setIsReorderingProducts] = useState(false);
+    const [draggedProdIdx, setDraggedProdIdx] = useState(null);
+    const [dragOverProdIdx, setDragOverProdIdx] = useState(null);
+
+    const persistProductOrder = async (nextList) => {
+        const prevList = products;
+        setProducts(nextList);
+        setIsReorderingProducts(true);
+        try {
+            const orderedIds = nextList.map((p) => p._id);
+            const { data } = await axios.put(
+                "/api/products",
+                { orderedIds },
+                { headers: { Authorization: `Bearer ${token}` } }
+            );
+            if (Array.isArray(data?.products)) {
+                setProducts(data.products);
+            }
+            toast.success(
+                isBangla
+                    ? "পণ্যের ক্রম আপডেট হয়েছে!"
+                    : "Product order updated!"
+            );
+        } catch {
+            setProducts(prevList);
+            toast.error(
+                isBangla
+                    ? "পণ্যের ক্রম আপডেট করা যায়নি।"
+                    : "Failed to update product order"
+            );
+        } finally {
+            setIsReorderingProducts(false);
+        }
+    };
+
+    const moveProduct = (fromIndex, toIndex) => {
+        if (
+            isReorderingProducts ||
+            productSearch.trim() ||
+            toIndex < 0 ||
+            toIndex >= products.length ||
+            fromIndex === toIndex
+        ) {
+            return;
+        }
+        const nextList = [...products];
+        const [moved] = nextList.splice(fromIndex, 1);
+        nextList.splice(toIndex, 0, moved);
+        persistProductOrder(nextList);
+    };
     const [productForm, setProductForm] = useState(INITIAL_PRODUCT_FORM);
     const [dragImageIdx, setDragImageIdx] = useState(null);
 
@@ -1106,66 +1159,192 @@ function AdminProductsContent() {
                 </form>
             )}
 
-            {/* ============ Products Grid ============ */}
-            <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 xl:grid-cols-3">
-                {filteredProducts.map((product) => (
-                    <div
-                        key={product._id}
-                        className="flex items-center justify-between gap-3 rounded-2xl border border-white/8 bg-[#10171e] p-4 transition hover:border-white/15"
-                    >
-                        <div className="flex items-center gap-3.5 overflow-hidden">
-                            {product.images?.[0] ? (
-                                <Image
-                                    src={product.images[0]}
-                                    alt=""
-                                    width={52}
-                                    height={52}
-                                    className="h-13 w-13 shrink-0 rounded-xl border border-white/10 object-cover"
-                                />
-                            ) : (
-                                <div className="flex h-13 w-13 shrink-0 items-center justify-center rounded-xl bg-white/5 text-slate-400">
-                                    <Box size={20} />
-                                </div>
-                            )}
-                            <div className="overflow-hidden">
-                                <p className="truncate text-xs font-bold text-white sm:text-sm">
-                                    {localized(product.name, language)}
-                                </p>
-                                <p className="mt-0.5 text-xs font-semibold text-emerald-400">
-                                    {formatPrice(product.price)}{" "}
-                                    {product.discount > 0 && (
-                                        <span className="text-[10px] text-amber-400">
-                                            (-{product.discount}%)
-                                        </span>
-                                    )}
-                                </p>
-                                <p className="mt-0.5 text-[11px] text-slate-400">
-                                    Stock: {product.stock} •{" "}
-                                    {localized(product.unit, language)}
-                                </p>
-                            </div>
-                        </div>
+            {/* ============ Products Ordered Grid ============ */}
+            <div className="space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2 px-1">
+                    <p className="text-xs font-semibold text-slate-300">
+                        {productSearch.trim()
+                            ? isBangla
+                                ? "ক্রম পরিবর্তন করতে সার্চ বক্স খালি করুন।"
+                                : "Clear search to reorder products."
+                            : isBangla
+                              ? "উপরে/নিচে (↑↓) বা ড্র্যাগ করে পণ্যের সিরিয়াল পরিবর্তন করুন।"
+                              : "Use ↑↓ arrows or Drag & Drop to reorder products."}
+                    </p>
+                    <span className="text-[11px] text-slate-500">
+                        {filteredProducts.length}{" "}
+                        {isBangla
+                            ? "টি পণ্য"
+                            : filteredProducts.length === 1
+                              ? "product"
+                              : "products"}
+                    </span>
+                </div>
 
-                        <div className="flex shrink-0 items-center gap-1.5">
-                            <button
-                                type="button"
-                                onClick={() => openEditProduct(product)}
-                                className="cursor-pointer rounded-xl border border-white/10 bg-white/5 p-2 text-slate-300 hover:border-emerald-500/40 hover:text-emerald-400"
-                                title="Edit Product"
+                <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 xl:grid-cols-3">
+                    {filteredProducts.map((product, index) => {
+                        const canReorder =
+                            !productSearch.trim() && !isReorderingProducts;
+                        const isDragTarget =
+                            dragOverProdIdx === index &&
+                            draggedProdIdx !== index;
+
+                        return (
+                            <div
+                                key={product._id}
+                                draggable={canReorder}
+                                onDragStart={() =>
+                                    canReorder && setDraggedProdIdx(index)
+                                }
+                                onDragOver={(e) => {
+                                    if (!canReorder) return;
+                                    e.preventDefault();
+                                    setDragOverProdIdx(index);
+                                }}
+                                onDragLeave={() => setDragOverProdIdx(null)}
+                                onDrop={(e) => {
+                                    e.preventDefault();
+                                    if (
+                                        canReorder &&
+                                        draggedProdIdx !== null &&
+                                        draggedProdIdx !== index
+                                    ) {
+                                        moveProduct(draggedProdIdx, index);
+                                    }
+                                    setDraggedProdIdx(null);
+                                    setDragOverProdIdx(null);
+                                }}
+                                onDragEnd={() => {
+                                    setDraggedProdIdx(null);
+                                    setDragOverProdIdx(null);
+                                }}
+                                className={`flex items-center justify-between gap-3 rounded-2xl border p-4 transition ${
+                                    isDragTarget
+                                        ? "border-emerald-400 bg-emerald-500/10"
+                                        : "border-white/8 bg-[#10171e] hover:border-white/15"
+                                }`}
                             >
-                                <Edit3 size={15} />
-                            </button>
-                            <button
-                                type="button"
-                                onClick={() => handleDeleteProduct(product._id)}
-                                className="cursor-pointer rounded-xl border border-rose-500/20 bg-rose-500/10 p-2 text-rose-400 hover:bg-rose-500 hover:text-white"
-                                title="Delete Product"
-                            >
-                                <Trash2 size={15} />
-                            </button>
-                        </div>
-                    </div>
-                ))}
+                                <div className="flex min-w-0 items-center gap-2.5 overflow-hidden">
+                                    {!productSearch.trim() && (
+                                        <div className="flex shrink-0 flex-col items-center gap-1">
+                                            <span
+                                                className="cursor-grab text-slate-500 hover:text-slate-300 active:cursor-grabbing"
+                                                title={
+                                                    isBangla
+                                                        ? "ড্র্যাগ করে সরান"
+                                                        : "Drag to reorder"
+                                                }
+                                            >
+                                                <GripVertical size={14} />
+                                            </span>
+                                            <span className="font-mono text-[10px] font-bold text-emerald-400">
+                                                #{index + 1}
+                                            </span>
+                                        </div>
+                                    )}
+                                    {product.images?.[0] ? (
+                                        <Image
+                                            src={product.images[0]}
+                                            alt=""
+                                            width={52}
+                                            height={52}
+                                            className="h-13 w-13 shrink-0 rounded-xl border border-white/10 object-cover"
+                                        />
+                                    ) : (
+                                        <div className="flex h-13 w-13 shrink-0 items-center justify-center rounded-xl bg-white/5 text-slate-400">
+                                            <Box size={20} />
+                                        </div>
+                                    )}
+                                    <div className="min-w-0 overflow-hidden">
+                                        <p className="truncate text-xs font-bold text-white sm:text-sm">
+                                            {localized(product.name, language)}
+                                        </p>
+                                        <p className="mt-0.5 text-xs font-semibold text-emerald-400">
+                                            {formatPrice(product.price)}{" "}
+                                            {product.discount > 0 && (
+                                                <span className="text-[10px] text-amber-400">
+                                                    (-{product.discount}%)
+                                                </span>
+                                            )}
+                                        </p>
+                                        <p className="mt-0.5 text-[11px] text-slate-400">
+                                            Stock: {product.stock} •{" "}
+                                            {localized(product.unit, language)}
+                                        </p>
+                                    </div>
+                                </div>
+
+                                <div className="flex shrink-0 items-center gap-1">
+                                    {!productSearch.trim() && (
+                                        <div className="flex flex-col gap-1">
+                                            <button
+                                                type="button"
+                                                disabled={
+                                                    isReorderingProducts ||
+                                                    index === 0
+                                                }
+                                                onClick={() =>
+                                                    moveProduct(
+                                                        index,
+                                                        index - 1
+                                                    )
+                                                }
+                                                className="cursor-pointer rounded-lg border border-white/10 bg-white/5 p-1 text-slate-300 hover:border-emerald-500/40 hover:text-emerald-400 disabled:cursor-not-allowed disabled:opacity-25"
+                                                title={
+                                                    isBangla
+                                                        ? "উপরে নিন"
+                                                        : "Move Up"
+                                                }
+                                            >
+                                                <ArrowUp size={12} />
+                                            </button>
+                                            <button
+                                                type="button"
+                                                disabled={
+                                                    isReorderingProducts ||
+                                                    index ===
+                                                        products.length - 1
+                                                }
+                                                onClick={() =>
+                                                    moveProduct(
+                                                        index,
+                                                        index + 1
+                                                    )
+                                                }
+                                                className="cursor-pointer rounded-lg border border-white/10 bg-white/5 p-1 text-slate-300 hover:border-emerald-500/40 hover:text-emerald-400 disabled:cursor-not-allowed disabled:opacity-25"
+                                                title={
+                                                    isBangla
+                                                        ? "নিচে নিন"
+                                                        : "Move Down"
+                                                }
+                                            >
+                                                <ArrowDown size={12} />
+                                            </button>
+                                        </div>
+                                    )}
+                                    <button
+                                        type="button"
+                                        onClick={() => openEditProduct(product)}
+                                        className="cursor-pointer rounded-xl border border-white/10 bg-white/5 p-2 text-slate-300 hover:border-emerald-500/40 hover:text-emerald-400"
+                                        title="Edit Product"
+                                    >
+                                        <Edit3 size={15} />
+                                    </button>
+                                    <button
+                                        type="button"
+                                        onClick={() =>
+                                            handleDeleteProduct(product._id)
+                                        }
+                                        className="cursor-pointer rounded-xl border border-rose-500/20 bg-rose-500/10 p-2 text-rose-400 hover:bg-rose-500 hover:text-white"
+                                        title="Delete Product"
+                                    >
+                                        <Trash2 size={15} />
+                                    </button>
+                                </div>
+                            </div>
+                        );
+                    })}
+                </div>
             </div>
         </div>
     );

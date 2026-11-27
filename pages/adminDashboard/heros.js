@@ -7,7 +7,16 @@ import AdminDashboardLayout, {
     useAdminDashboard,
 } from "@/components/admin/AdminDashboardLayout";
 import axios from "axios";
-import { Edit3, ImagePlus, Trash2, X } from "lucide-react";
+import {
+    ArrowDown,
+    ArrowUp,
+    Edit3,
+    GripVertical,
+    ImagePlus,
+    Star,
+    Trash2,
+    X,
+} from "lucide-react";
 import Image from "next/image";
 import { useState } from "react";
 import toast from "react-hot-toast";
@@ -25,6 +34,69 @@ function AdminHerosContent() {
     });
     const [editingHeroId, setEditingHeroId] = useState(null);
     const [isSubmittingHero, setIsSubmittingHero] = useState(false);
+    const [isReordering, setIsReordering] = useState(false);
+    const [draggedIndex, setDraggedIndex] = useState(null);
+    const [dragOverIndex, setDragOverIndex] = useState(null);
+
+    const persistHeroOrder = async (nextList, successMsg) => {
+        const prevList = heroes;
+        setHeroes(nextList);
+        setIsReordering(true);
+        try {
+            const orderedIds = nextList.map((h) => h._id);
+            const { data } = await axios.put(
+                "/api/heros",
+                { orderedIds },
+                { headers: { Authorization: `Bearer ${token}` } }
+            );
+            if (Array.isArray(data?.heroes)) {
+                setHeroes(data.heroes);
+            }
+            toast.success(
+                successMsg ||
+                    (isBangla
+                        ? "হিরো ব্যানারের ক্রম আপডেট হয়েছে!"
+                        : "Hero banner order updated!")
+            );
+        } catch {
+            setHeroes(prevList);
+            toast.error(
+                isBangla
+                    ? "ক্রম আপডেট করা যায়নি।"
+                    : "Failed to update banner order"
+            );
+        } finally {
+            setIsReordering(false);
+        }
+    };
+
+    const moveHero = (fromIndex, toIndex) => {
+        if (
+            isReordering ||
+            toIndex < 0 ||
+            toIndex >= heroes.length ||
+            fromIndex === toIndex
+        ) {
+            return;
+        }
+        const nextList = [...heroes];
+        const [moved] = nextList.splice(fromIndex, 1);
+        nextList.splice(toIndex, 0, moved);
+        persistHeroOrder(nextList);
+    };
+
+    const makeHeroActive = (index) => {
+        if (isReordering || index <= 0) return;
+        const nextList = [...heroes];
+        const [moved] = nextList.splice(index, 1);
+        nextList.unshift(moved);
+        persistHeroOrder(
+            nextList,
+            isBangla
+                ? "এই ব্যানারটি হোমপেজে চালু করা হয়েছে!"
+                : "Banner set as active Homepage Hero!"
+        );
+    };
 
     const openEditHero = (hero) => {
         setEditingHeroId(hero._id);
@@ -316,39 +388,163 @@ function AdminHerosContent() {
                 </div>
             </form>
 
-            {/* ============ Hero Banners List ============ */}
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                {heroes.map((hero) => {
+            {/* ============ Hero Banners Ordered List ============ */}
+            <div className="space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2 px-1">
+                    <p className="text-xs font-semibold text-slate-300">
+                        {isBangla
+                            ? "১ নম্বর ব্যানারটি হোমপেজে দেখানো হয়। উপরে/নিচে বা ড্র্যাগ করে ক্রম পরিবর্তন করুন।"
+                            : "Banner #1 is live on the Homepage. Move Up/Down, Drag & Drop, or click ★ to set active."}
+                    </p>
+                    <span className="text-[11px] text-slate-500">
+                        {heroes.length}{" "}
+                        {isBangla ? "টি ব্যানার" : heroes.length === 1 ? "banner" : "banners"}
+                    </span>
+                </div>
+
+                {heroes.map((hero, index) => {
                     const isEditingThisHero = editingHeroId === hero._id;
+                    const isActiveHero = index === 0;
+                    const isDragTarget =
+                        dragOverIndex === index && draggedIndex !== index;
+
                     return (
                         <div
                             key={hero._id}
-                            className={`flex items-center justify-between gap-4 rounded-2xl border p-4 transition ${
-                                isEditingThisHero
-                                    ? "border-emerald-500/50 bg-[#10171e]"
+                            draggable={!isReordering}
+                            onDragStart={() => setDraggedIndex(index)}
+                            onDragOver={(e) => {
+                                e.preventDefault();
+                                setDragOverIndex(index);
+                            }}
+                            onDragLeave={() => setDragOverIndex(null)}
+                            onDrop={(e) => {
+                                e.preventDefault();
+                                if (
+                                    draggedIndex !== null &&
+                                    draggedIndex !== index
+                                ) {
+                                    moveHero(draggedIndex, index);
+                                }
+                                setDraggedIndex(null);
+                                setDragOverIndex(null);
+                            }}
+                            onDragEnd={() => {
+                                setDraggedIndex(null);
+                                setDragOverIndex(null);
+                            }}
+                            className={`flex flex-col justify-between gap-4 rounded-2xl border p-4 transition sm:flex-row sm:items-center ${
+                                isDragTarget
+                                    ? "border-emerald-400 bg-emerald-500/10"
+                                    : isEditingThisHero
+                                    ? "border-emerald-500/60 bg-[#10171e]"
+                                    : isActiveHero
+                                    ? "border-emerald-500/35 bg-[#111c21] shadow-md shadow-emerald-950/30"
                                     : "border-white/8 bg-[#10171e]"
                             }`}
                         >
-                            <div className="flex items-center gap-3.5 overflow-hidden">
+                            <div className="flex min-w-0 items-center gap-3.5">
+                                {/* Drag Handle + Position Badge */}
+                                <div className="flex shrink-0 items-center gap-1.5">
+                                    <span
+                                        className="cursor-grab text-slate-500 hover:text-slate-300 active:cursor-grabbing"
+                                        title={
+                                            isBangla
+                                                ? "ড্র্যাগ করে সরান"
+                                                : "Drag to reorder"
+                                        }
+                                    >
+                                        <GripVertical size={16} />
+                                    </span>
+                                    <span
+                                        className={`flex h-7 w-7 items-center justify-center rounded-lg font-mono text-xs font-bold ${
+                                            isActiveHero
+                                                ? "bg-emerald-500 text-slate-950"
+                                                : "bg-white/6 text-slate-400"
+                                        }`}
+                                    >
+                                        #{index + 1}
+                                    </span>
+                                </div>
+
                                 {hero.imageURL && (
                                     <Image
                                         src={hero.imageURL}
                                         alt=""
-                                        width={64}
-                                        height={64}
-                                        className="h-16 w-16 shrink-0 rounded-xl border border-white/10 object-cover"
+                                        width={72}
+                                        height={56}
+                                        className="h-14 w-18 shrink-0 rounded-xl border border-white/10 object-cover"
                                     />
                                 )}
-                                <div className="overflow-hidden">
-                                    <p className="truncate text-sm font-bold text-white">
-                                        {localized(hero.title, language)}
-                                    </p>
+                                <div className="min-w-0 overflow-hidden">
+                                    <div className="flex flex-wrap items-center gap-2">
+                                        <p className="truncate text-sm font-bold text-white">
+                                            {localized(hero.title, language)}
+                                        </p>
+                                        {isActiveHero && (
+                                            <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-[10px] font-bold text-emerald-400 ring-1 ring-emerald-500/30">
+                                                <Star
+                                                    size={10}
+                                                    fill="currentColor"
+                                                />
+                                                {isBangla
+                                                    ? "হোমপেজে চালু"
+                                                    : "Active on Homepage"}
+                                            </span>
+                                        )}
+                                    </div>
                                     <p className="mt-0.5 line-clamp-2 text-xs text-slate-400">
                                         {localized(hero.description, language)}
                                     </p>
                                 </div>
                             </div>
-                            <div className="flex shrink-0 items-center gap-1.5">
+
+                            {/* ============ Reorder + Action Controls ============ */}
+                            <div className="flex shrink-0 flex-wrap items-center justify-end gap-1.5">
+                                {!isActiveHero && (
+                                    <button
+                                        type="button"
+                                        disabled={isReordering}
+                                        onClick={() => makeHeroActive(index)}
+                                        className="inline-flex cursor-pointer items-center gap-1 rounded-xl border border-amber-400/25 bg-amber-400/10 px-2.5 py-2 text-[11px] font-bold text-amber-300 transition hover:bg-amber-400 hover:text-slate-950 disabled:cursor-not-allowed disabled:opacity-40"
+                                        title={
+                                            isBangla
+                                                ? "হোমপেজে চালু করুন (#1)"
+                                                : "Set as Active Homepage Hero"
+                                        }
+                                    >
+                                        <Star size={13} />
+                                        <span>
+                                            {isBangla ? "চালু করুন" : "Set #1"}
+                                        </span>
+                                    </button>
+                                )}
+
+                                <button
+                                    type="button"
+                                    disabled={isReordering || index === 0}
+                                    onClick={() => moveHero(index, index - 1)}
+                                    className="cursor-pointer rounded-xl border border-white/10 bg-white/5 p-2 text-slate-300 transition hover:border-emerald-500/40 hover:text-emerald-400 disabled:cursor-not-allowed disabled:opacity-30"
+                                    title={isBangla ? "উপরে নিন" : "Move Up"}
+                                    aria-label="Move Up"
+                                >
+                                    <ArrowUp size={15} />
+                                </button>
+
+                                <button
+                                    type="button"
+                                    disabled={
+                                        isReordering ||
+                                        index === heroes.length - 1
+                                    }
+                                    onClick={() => moveHero(index, index + 1)}
+                                    className="cursor-pointer rounded-xl border border-white/10 bg-white/5 p-2 text-slate-300 transition hover:border-emerald-500/40 hover:text-emerald-400 disabled:cursor-not-allowed disabled:opacity-30"
+                                    title={isBangla ? "নিচে নিন" : "Move Down"}
+                                    aria-label="Move Down"
+                                >
+                                    <ArrowDown size={15} />
+                                </button>
+
                                 <button
                                     type="button"
                                     onClick={() => openEditHero(hero)}
@@ -361,6 +557,7 @@ function AdminHerosContent() {
                                 >
                                     <Edit3 size={15} />
                                 </button>
+
                                 <button
                                     type="button"
                                     onClick={() => handleDeleteHero(hero._id)}

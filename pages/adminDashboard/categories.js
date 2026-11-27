@@ -7,7 +7,15 @@ import AdminDashboardLayout, {
     useAdminDashboard,
 } from "@/components/admin/AdminDashboardLayout";
 import axios from "axios";
-import { Edit3, ImagePlus, Trash2, X } from "lucide-react";
+import {
+    ArrowDown,
+    ArrowUp,
+    Edit3,
+    GripVertical,
+    ImagePlus,
+    Trash2,
+    X,
+} from "lucide-react";
 import Image from "next/image";
 import { useState } from "react";
 import toast from "react-hot-toast";
@@ -30,6 +38,55 @@ function AdminCategoriesContent() {
     });
     const [editingCatId, setEditingCatId] = useState(null);
     const [isSubmittingCat, setIsSubmittingCat] = useState(false);
+    const [isReorderingCat, setIsReorderingCat] = useState(false);
+    const [draggedCatIdx, setDraggedCatIdx] = useState(null);
+    const [dragOverCatIdx, setDragOverCatIdx] = useState(null);
+
+    const persistCategoryOrder = async (nextList) => {
+        const prevList = categories;
+        setCategories(nextList);
+        setIsReorderingCat(true);
+        try {
+            const orderedIds = nextList.map((c) => c._id);
+            const { data } = await axios.put(
+                "/api/categories",
+                { orderedIds },
+                { headers: { Authorization: `Bearer ${token}` } }
+            );
+            if (Array.isArray(data?.categories)) {
+                setCategories(data.categories);
+            }
+            toast.success(
+                isBangla
+                    ? "ক্যাটাগরির ক্রম আপডেট হয়েছে!"
+                    : "Category order updated!"
+            );
+        } catch {
+            setCategories(prevList);
+            toast.error(
+                isBangla
+                    ? "ক্যাটাগরির ক্রম আপডেট করা যায়নি।"
+                    : "Failed to update category order"
+            );
+        } finally {
+            setIsReorderingCat(false);
+        }
+    };
+
+    const moveCategory = (fromIndex, toIndex) => {
+        if (
+            isReorderingCat ||
+            toIndex < 0 ||
+            toIndex >= categories.length ||
+            fromIndex === toIndex
+        ) {
+            return;
+        }
+        const nextList = [...categories];
+        const [moved] = nextList.splice(fromIndex, 1);
+        nextList.splice(toIndex, 0, moved);
+        persistCategoryOrder(nextList);
+    };
 
     const [subCatForm, setSubCatForm] = useState({
         category: "",
@@ -561,77 +618,173 @@ function AdminCategoriesContent() {
                 </form>
             </div>
 
-            {/* ============ Categories & Subcategories List ============ */}
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-                {categories.map((cat) => {
-                    const childSubs = subcategories.filter(
-                        (s) =>
-                            String(s.category_id?._id || s.category_id) ===
-                            String(cat._id)
-                    );
-                    const isEditingThisCat = editingCatId === cat._id;
-                    return (
-                        <div
-                            key={cat._id}
-                            className={`rounded-2xl border p-4 transition ${isEditingThisCat
-                                ? "border-emerald-500/50 bg-[#10171e]"
-                                : "border-white/8 bg-[#10171e]"
+            {/* ============ Categories & Subcategories Ordered List ============ */}
+            <div className="space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2 px-1">
+                    <p className="text-xs font-semibold text-slate-300">
+                        {isBangla
+                            ? "উপরে/নিচে (↑↓) বা ড্র্যাগ করে ক্যাটাগরির সিরিয়াল পরিবর্তন করুন—এটি হোমপেজ ও মেনুতে একই ক্রমে দেখাবে।"
+                            : "Use ↑↓ arrows or Drag & Drop to reorder categories across your Homepage and Menu."}
+                    </p>
+                    <span className="text-[11px] text-slate-500">
+                        {categories.length}{" "}
+                        {isBangla
+                            ? "টি ক্যাটাগরি"
+                            : categories.length === 1
+                              ? "category"
+                              : "categories"}
+                    </span>
+                </div>
+
+                <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+                    {categories.map((cat, index) => {
+                        const childSubs = subcategories.filter(
+                            (s) =>
+                                String(s.category_id?._id || s.category_id) ===
+                                String(cat._id)
+                        );
+                        const isEditingThisCat = editingCatId === cat._id;
+                        const isDragTarget =
+                            dragOverCatIdx === index && draggedCatIdx !== index;
+
+                        return (
+                            <div
+                                key={cat._id}
+                                draggable={!isReorderingCat}
+                                onDragStart={() => setDraggedCatIdx(index)}
+                                onDragOver={(e) => {
+                                    e.preventDefault();
+                                    setDragOverCatIdx(index);
+                                }}
+                                onDragLeave={() => setDragOverCatIdx(null)}
+                                onDrop={(e) => {
+                                    e.preventDefault();
+                                    if (
+                                        draggedCatIdx !== null &&
+                                        draggedCatIdx !== index
+                                    ) {
+                                        moveCategory(draggedCatIdx, index);
+                                    }
+                                    setDraggedCatIdx(null);
+                                    setDragOverCatIdx(null);
+                                }}
+                                onDragEnd={() => {
+                                    setDraggedCatIdx(null);
+                                    setDragOverCatIdx(null);
+                                }}
+                                className={`rounded-2xl border p-4 transition ${
+                                    isDragTarget
+                                        ? "border-emerald-400 bg-emerald-500/10"
+                                        : isEditingThisCat
+                                        ? "border-emerald-500/50 bg-[#10171e]"
+                                        : "border-white/8 bg-[#10171e]"
                                 }`}
-                        >
-                            <div className="flex items-center justify-between border-b border-white/8 pb-3">
-                                <div className="flex items-center gap-3 overflow-hidden">
-                                    {cat.image && (
-                                        <Image
-                                            src={cat.image}
-                                            alt=""
-                                            width={42}
-                                            height={42}
-                                            className="h-10.5 w-10.5 shrink-0 rounded-xl object-cover"
-                                        />
-                                    )}
-                                    <div className="overflow-hidden">
-                                        <p className="truncate text-xs font-bold text-white">
-                                            {localized(cat.name, language)}
-                                        </p>
-                                        <p className="truncate text-[11px] text-slate-400">
-                                            {isBangla
-                                                ? `${childSubs.length}টি সাব-ক্যাটাগরি`
-                                                : `${childSubs.length} subcategor${childSubs.length === 1
-                                                    ? "y"
-                                                    : "ies"
-                                                }`}
-                                        </p>
+                            >
+                                <div className="flex items-center justify-between gap-2 border-b border-white/8 pb-3">
+                                    <div className="flex min-w-0 items-center gap-2.5 overflow-hidden">
+                                        <span
+                                            className="shrink-0 cursor-grab text-slate-500 hover:text-slate-300 active:cursor-grabbing"
+                                            title={
+                                                isBangla
+                                                    ? "ড্র্যাগ করে সরান"
+                                                    : "Drag to reorder"
+                                            }
+                                        >
+                                            <GripVertical size={15} />
+                                        </span>
+                                        <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-white/8 font-mono text-[11px] font-bold text-emerald-400">
+                                            #{index + 1}
+                                        </span>
+                                        {cat.image && (
+                                            <Image
+                                                src={cat.image}
+                                                alt=""
+                                                width={40}
+                                                height={40}
+                                                className="h-10 w-10 shrink-0 rounded-xl object-cover"
+                                            />
+                                        )}
+                                        <div className="min-w-0 overflow-hidden">
+                                            <p className="truncate text-xs font-bold text-white">
+                                                {localized(cat.name, language)}
+                                            </p>
+                                            <p className="truncate text-[11px] text-slate-400">
+                                                {isBangla
+                                                    ? `${childSubs.length}টি সাব-ক্যাটাগরি`
+                                                    : `${childSubs.length} subcategor${
+                                                          childSubs.length === 1
+                                                              ? "y"
+                                                              : "ies"
+                                                      }`}
+                                            </p>
+                                        </div>
+                                    </div>
+                                    <div className="flex shrink-0 items-center gap-0.5">
+                                        <button
+                                            type="button"
+                                            disabled={
+                                                isReorderingCat || index === 0
+                                            }
+                                            onClick={() =>
+                                                moveCategory(index, index - 1)
+                                            }
+                                            className="cursor-pointer rounded-lg p-1.5 text-slate-300 transition hover:bg-emerald-500/15 hover:text-emerald-400 disabled:cursor-not-allowed disabled:opacity-25"
+                                            title={
+                                                isBangla
+                                                    ? "উপরে নিন"
+                                                    : "Move Up"
+                                            }
+                                        >
+                                            <ArrowUp size={14} />
+                                        </button>
+                                        <button
+                                            type="button"
+                                            disabled={
+                                                isReorderingCat ||
+                                                index === categories.length - 1
+                                            }
+                                            onClick={() =>
+                                                moveCategory(index, index + 1)
+                                            }
+                                            className="cursor-pointer rounded-lg p-1.5 text-slate-300 transition hover:bg-emerald-500/15 hover:text-emerald-400 disabled:cursor-not-allowed disabled:opacity-25"
+                                            title={
+                                                isBangla
+                                                    ? "নিচে নিন"
+                                                    : "Move Down"
+                                            }
+                                        >
+                                            <ArrowDown size={14} />
+                                        </button>
+                                        <button
+                                            type="button"
+                                            onClick={() =>
+                                                openEditCategory(cat)
+                                            }
+                                            className="cursor-pointer rounded-lg p-1.5 text-slate-300 transition hover:bg-emerald-500/15 hover:text-emerald-400"
+                                            title={
+                                                isBangla
+                                                    ? "ক্যাটাগরি এডিট করুন"
+                                                    : "Edit Category"
+                                            }
+                                        >
+                                            <Edit3 size={14} />
+                                        </button>
+                                        <button
+                                            type="button"
+                                            onClick={() =>
+                                                handleDeleteCategory(cat._id)
+                                            }
+                                            className="cursor-pointer rounded-lg p-1.5 text-rose-400 transition hover:bg-rose-500/15"
+                                            title={
+                                                isBangla
+                                                    ? "ক্যাটাগরি ডিলিট করুন"
+                                                    : "Delete Category"
+                                            }
+                                        >
+                                            <Trash2 size={14} />
+                                        </button>
                                     </div>
                                 </div>
-                                <div className="flex shrink-0 items-center gap-1">
-                                    <button
-                                        type="button"
-                                        onClick={() => openEditCategory(cat)}
-                                        className="cursor-pointer rounded-lg p-1.5 text-slate-300 transition hover:bg-emerald-500/15 hover:text-emerald-400"
-                                        title={
-                                            isBangla
-                                                ? "ক্যাটাগরি এডিট করুন"
-                                                : "Edit Category"
-                                        }
-                                    >
-                                        <Edit3 size={15} />
-                                    </button>
-                                    <button
-                                        type="button"
-                                        onClick={() =>
-                                            handleDeleteCategory(cat._id)
-                                        }
-                                        className="cursor-pointer rounded-lg p-1.5 text-rose-400 transition hover:bg-rose-500/15"
-                                        title={
-                                            isBangla
-                                                ? "ক্যাটাগরি ডিলিট করুন"
-                                                : "Delete Category"
-                                        }
-                                    >
-                                        <Trash2 size={15} />
-                                    </button>
-                                </div>
-                            </div>
 
                             <div className="mt-3 flex flex-wrap gap-1.5">
                                 {childSubs.length === 0 ? (
@@ -694,6 +847,7 @@ function AdminCategoriesContent() {
                         </div>
                     );
                 })}
+                </div>
             </div>
         </div>
     );

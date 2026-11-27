@@ -11,8 +11,6 @@ import {
   Heart,
   Leaf,
   ShoppingBag,
-  Sparkles,
-  Star,
 } from "lucide-react";
 import { Swiper, SwiperSlide } from "swiper/react";
 import { addToCart } from "@/redux/features/cart/cartSlice";
@@ -91,7 +89,7 @@ const NewArrivals = () => {
 
         <div className="mt-3 flex items-center justify-center gap-2">
           <span className="h-px w-10 bg-[#55713e]/30" />
-          <Sparkles className="h-3.5 w-3.5 text-[#55713e]" />
+          <Leaf className="h-3.5 w-3.5 text-[#55713e]" />
           <span className="h-px w-10 bg-[#55713e]/30" />
         </div>
       </div>
@@ -200,7 +198,7 @@ const NewArrivals = () => {
                           alt={name || "Product"}
                           fill
                           sizes="(max-width: 480px) 45vw, (max-width: 768px) 30vw, (max-width: 1200px) 22vw, 18vw"
-                          className="object-contain p-2 transition-transform duration-500 ease-out group-hover:scale-108 sm:p-3"
+                          className="object-cover object-center transition-transform duration-500 ease-out group-hover:scale-105"
                         />
                       ) : (
                         <div className="flex h-full items-center justify-center text-xs text-dark/50">
@@ -245,11 +243,10 @@ const NewArrivals = () => {
                               : "Add to favorites"
                         }
                         aria-pressed={isFavorite}
-                        className={`absolute right-2 top-2 z-10 flex h-7 w-7 items-center justify-center rounded-full shadow-sm transition-all duration-200 hover:scale-110 sm:h-8 sm:w-8 ${
-                          isFavorite
+                        className={`absolute right-2 top-2 z-10 flex h-7 w-7 items-center justify-center rounded-full shadow-sm transition-all duration-200 hover:scale-110 sm:h-8 sm:w-8 ${isFavorite
                             ? "bg-red-50 text-red-600 border border-red-200"
                             : "bg-white/90 text-dark/60 backdrop-blur-xs hover:bg-white hover:text-red-500"
-                        }`}
+                          }`}
                       >
                         <Heart
                           size={15}
@@ -270,30 +267,19 @@ const NewArrivals = () => {
 
                     {/* ============ Product Information ============ */}
                     <div className="flex flex-1 flex-col pt-2.5">
-                      {/* ============ Rating & Unit ============ */}
-                      <div className="flex items-center justify-between text-[11px]">
-                        <div
-                          className="flex items-center gap-1 text-amber-500"
-                          aria-label={isBangla ? "৫ তারকার রেটিং" : "5 star rating"}
-                        >
-                          <div className="flex items-center">
-                            {Array.from({ length: 5 }, (_, index) => (
-                              <Star
-                                key={index}
-                                size={11}
-                                className="fill-amber-400 text-amber-400"
-                              />
-                            ))}
-                          </div>
-                          <span className="text-[10px] font-bold text-dark/70">5.0</span>
-                        </div>
-
-                        {unit && (
-                          <span className="rounded-sm bg-[#f2efe8] px-1.5 py-0.5 text-[9px] font-medium text-[#5f6c5f]">
-                            {unit}
+                      {/* ============ Origin & Unit Micro-Metadata ============ */}
+                      {(unit || origin) && (
+                        <div className="flex items-center justify-between gap-2 text-[10px]">
+                          <span className="truncate font-semibold uppercase tracking-[0.06em] text-[#7a8675]">
+                            {origin || (isBangla ? "নতুন সংগ্রহ" : "New Arrival")}
                           </span>
-                        )}
-                      </div>
+                          {unit && (
+                            <span className="shrink-0 rounded-full bg-[#f4f2ea] px-2 py-0.5 text-[10px] font-medium text-[#526051]">
+                              {unit}
+                            </span>
+                          )}
+                        </div>
+                      )}
 
                       {/* ============ Product Name ============ */}
                       <h3 className="mt-1.5 line-clamp-2 min-h-[2.2rem] text-xs font-semibold leading-tight text-[#1b2b1d] transition-colors group-hover:text-[#2d4e35] sm:min-h-9.5 sm:text-[13px]">
@@ -321,11 +307,10 @@ const NewArrivals = () => {
                             dispatch(addToCart(product));
                           }}
                           disabled={isOutOfStock}
-                          className={`relative z-2 flex w-full items-center justify-center gap-1.5 rounded-xl py-2 text-xs font-semibold shadow-xs transition-all duration-200 active:scale-[0.98] disabled:cursor-not-allowed disabled:border-gray-200 disabled:bg-gray-100 disabled:text-gray-400 disabled:shadow-none ${
-                            isInCart
+                          className={`relative z-2 flex w-full items-center justify-center gap-1.5 rounded-xl py-2 text-xs font-semibold shadow-xs transition-all duration-200 active:scale-[0.98] disabled:cursor-not-allowed disabled:border-gray-200 disabled:bg-gray-100 disabled:text-gray-400 disabled:shadow-none ${isInCart
                               ? "bg-[#1f542c] text-white ring-1 ring-emerald-400/40 hover:bg-[#184623]"
                               : "bg-[#2d4e35] text-white hover:bg-[#203a27] hover:shadow-md"
-                          }`}
+                            }`}
                         >
                           {isInCart ? (
                             <>

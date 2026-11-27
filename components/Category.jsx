@@ -7,7 +7,7 @@ import Loading from "./ui/Loading";
 import {
   Leaf,
   Droplets,
-  Sparkles,
+  Flower2,
   Package,
   FlaskConical,
   CircleDot,
@@ -24,7 +24,7 @@ let cachedCategories = null;
 const CATEGORY_ICONS = [
   Leaf,
   Droplets,
-  Sparkles,
+  Flower2,
   Package,
   FlaskConical,
   CircleDot,
@@ -115,13 +115,13 @@ const Category = () => {
             </p>
           </div>
 
-          {/* ============ CATEGORIES RESPONSIVE GRID ============ */}
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 lg:gap-4">
+          {/* ============ CATEGORIES BALANCED CENTERED GRID ============ */}
+          <div className="flex flex-wrap justify-center gap-3 sm:gap-4">
             {categories.map((category, i) => {
               const icons = [
                 Leaf,
                 Droplets,
-                Sparkles,
+                Flower2,
                 Package,
                 FlaskConical,
                 CircleDot,
@@ -135,7 +135,7 @@ const Category = () => {
                 <Link
                   key={category._id}
                   href={`/products?category=${category._id}`}
-                  className="group relative flex flex-col overflow-hidden rounded-2xl border border-[#e6decb] bg-white p-2.5 shadow-[0_4px_16px_rgba(33,59,28,0.04)] transition-all duration-300 hover:-translate-y-1.5 hover:border-[#678f56] hover:shadow-[0_12px_28px_rgba(33,59,28,0.12)] sm:p-3"
+                  className="group relative flex w-[calc(50%-6px)] flex-col overflow-hidden rounded-2xl border border-[#e6decb] bg-white p-2.5 shadow-[0_4px_16px_rgba(33,59,28,0.04)] transition-all duration-300 hover:-translate-y-1.5 hover:border-[#678f56] hover:shadow-[0_12px_28px_rgba(33,59,28,0.12)] sm:w-[calc(33.333%-11px)] sm:p-3 md:w-[calc(25%-12px)] lg:w-[calc(14.285%-14px)] lg:min-w-[155px]"
                 >
                   {/* ============ Category Thumbnail Container ============ */}
                   <div className="relative aspect-square w-full overflow-hidden rounded-xl bg-gradient-to-br from-[#f5f8f1] to-[#e8efe0]">

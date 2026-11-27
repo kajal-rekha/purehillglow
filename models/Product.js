@@ -121,9 +121,21 @@ const ProductSchema = new Schema(
             type: [String],
             default: [],
         },
+
+        order: {
+            type: Number,
+            default: 0,
+        },
     },
     { timestamps: true }
 );
+
+if (
+    mongoose.models.Product &&
+    !mongoose.models.Product.schema.path("order")
+) {
+    delete mongoose.models.Product;
+}
 
 export default mongoose.models.Product ||
     mongoose.model("Product", ProductSchema);

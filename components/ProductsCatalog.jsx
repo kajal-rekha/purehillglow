@@ -14,7 +14,6 @@ import {
   ShieldCheck,
   ShoppingBag,
   SlidersHorizontal,
-  Sparkles,
   Tag,
   X,
 } from "lucide-react";
@@ -479,17 +478,15 @@ const ProductsCatalog = () => {
             minPrice === "" &&
             maxPrice === ""
           }
-          className={`mb-1.5 flex w-full cursor-pointer items-center justify-between rounded-xl px-3 py-2 text-left text-[13px] font-semibold transition ${
-            !categoryId && !subcategoryId
+          className={`mb-1.5 flex w-full cursor-pointer items-center justify-between rounded-xl px-3 py-2 text-left text-[13px] font-semibold transition ${!categoryId && !subcategoryId
               ? "bg-[#1e3f25] text-white shadow-xs"
               : "text-[#2c4731] hover:bg-[#f2f5ec]"
-          }`}
+            }`}
         >
           <span>{isBangla ? "সব পণ্য দেখুন" : "All Products"}</span>
           <span
-            className={`text-[11px] ${
-              !categoryId && !subcategoryId ? "text-white/80" : "text-[#7c8576]"
-            }`}
+            className={`text-[11px] ${!categoryId && !subcategoryId ? "text-white/80" : "text-[#7c8576]"
+              }`}
           >
             {products.length}
           </span>
@@ -509,11 +506,10 @@ const ProductsCatalog = () => {
             return (
               <div key={category._id}>
                 <div
-                  className={`flex items-center rounded-xl transition ${
-                    isSelected
+                  className={`flex items-center rounded-xl transition ${isSelected
                       ? "bg-[#eaf1e3] font-semibold text-[#1b3a21]"
                       : "text-[#4c5548] hover:bg-[#f6f4ec]"
-                  }`}
+                    }`}
                 >
                   <button
                     type="button"
@@ -527,9 +523,8 @@ const ProductsCatalog = () => {
                     className="flex min-w-0 flex-1 cursor-pointer items-center gap-2 px-3 py-2 text-left text-[13px]"
                   >
                     <span
-                      className={`h-1.5 w-1.5 shrink-0 rounded-full ${
-                        isSelected ? "bg-[#1e3f25]" : "bg-[#b6c2ae]"
-                      }`}
+                      className={`h-1.5 w-1.5 shrink-0 rounded-full ${isSelected ? "bg-[#1e3f25]" : "bg-[#b6c2ae]"
+                        }`}
                     />
                     <span className="truncate">{name}</span>
                   </button>
@@ -543,12 +538,10 @@ const ProductsCatalog = () => {
                       }
                       aria-label={
                         isBangla
-                          ? `${name} সাবক্যাটাগরি ${
-                              isCategoryExpanded ? "বন্ধ করুন" : "দেখুন"
-                            }`
-                          : `${
-                              isCategoryExpanded ? "Hide" : "Show"
-                            } ${name} subcategories`
+                          ? `${name} সাবক্যাটাগরি ${isCategoryExpanded ? "বন্ধ করুন" : "দেখুন"
+                          }`
+                          : `${isCategoryExpanded ? "Hide" : "Show"
+                          } ${name} subcategories`
                       }
                       aria-expanded={isCategoryExpanded}
                       className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg text-[#7c8475] hover:bg-[#dde6d4] hover:text-[#1b3a21]"
@@ -578,11 +571,10 @@ const ProductsCatalog = () => {
                             if (isMobile) setFiltersOpen(false);
                           }}
                           aria-pressed={isSubSelected}
-                          className={`flex w-full cursor-pointer items-center rounded-lg px-2.5 py-1.5 text-left text-xs transition ${
-                            isSubSelected
+                          className={`flex w-full cursor-pointer items-center rounded-lg px-2.5 py-1.5 text-left text-xs transition ${isSubSelected
                               ? "bg-[#f3f6ee] font-semibold text-[#1e3f25]"
                               : "text-[#636b5e] hover:bg-[#f7f4ec] hover:text-[#1e3f25]"
-                          }`}
+                            }`}
                         >
                           <span className="truncate">
                             {localized(subcategory.name, language)}
@@ -689,11 +681,10 @@ const ProductsCatalog = () => {
                 type="button"
                 onClick={() => setAvailability(value)}
                 aria-pressed={active}
-                className={`cursor-pointer rounded-full px-3 py-1.5 text-xs font-semibold transition ${
-                  active
+                className={`cursor-pointer rounded-full px-3 py-1.5 text-xs font-semibold transition ${active
                     ? "bg-[#1e3f25] text-white shadow-xs"
                     : "border border-[#e3dac7] bg-[#faf7f0] text-[#4c5649] hover:border-[#1e3f25]/40 hover:bg-white"
-                }`}
+                  }`}
               >
                 {label}
               </button>
@@ -730,9 +721,8 @@ const ProductsCatalog = () => {
               <Link
                 href="/products"
                 onClick={clearFilters}
-                className={`transition hover:text-[#1e3f25] ${
-                  !activeCategory ? "font-semibold text-[#1e3f25]" : ""
-                }`}
+                className={`transition hover:text-[#1e3f25] ${!activeCategory ? "font-semibold text-[#1e3f25]" : ""
+                  }`}
               >
                 {isBangla ? "সব পণ্য" : "Products"}
               </Link>
@@ -742,9 +732,8 @@ const ProductsCatalog = () => {
                   <button
                     type="button"
                     onClick={() => setSubcategoryId("")}
-                    className={`cursor-pointer transition hover:text-[#1e3f25] ${
-                      !activeSubcategory ? "font-semibold text-[#1e3f25]" : ""
-                    }`}
+                    className={`cursor-pointer transition hover:text-[#1e3f25] ${!activeSubcategory ? "font-semibold text-[#1e3f25]" : ""
+                      }`}
                   >
                     {localized(activeCategory.name, language)}
                   </button>
@@ -762,7 +751,7 @@ const ProductsCatalog = () => {
 
             {/* Botanical Collection Eyebrow */}
             <span className="mb-2 inline-flex items-center gap-1.5 rounded-full border border-[#24452c]/15 bg-white/80 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-[#24452c] backdrop-blur-sm">
-              <Sparkles size={11} className="text-[#b8893b]" />
+              <Leaf size={11} className="text-[#3d6833]" />
               {showOffers
                 ? isBangla
                   ? "বিশেষ অফার সংগ্রহ"
@@ -822,11 +811,10 @@ const ProductsCatalog = () => {
             <button
               type="button"
               onClick={() => setSubcategoryId("")}
-              className={`shrink-0 cursor-pointer rounded-full px-4 py-2 text-xs font-semibold transition ${
-                !subcategoryId
+              className={`shrink-0 cursor-pointer rounded-full px-4 py-2 text-xs font-semibold transition ${!subcategoryId
                   ? "bg-[#1e3f25] text-white shadow-xs"
                   : "border border-[#e5dcc9] bg-white text-[#354c37] hover:border-[#1e3f25]/40 hover:bg-[#f4f7f0]"
-              }`}
+                }`}
             >
               {isBangla ? "সবগুলো" : `All ${localized(activeCategory.name, "en")}`}
             </button>
@@ -839,11 +827,10 @@ const ProductsCatalog = () => {
                   onClick={() =>
                     setSubcategoryId(isSubActive ? "" : sub._id)
                   }
-                  className={`shrink-0 cursor-pointer rounded-full px-4 py-2 text-xs font-semibold transition ${
-                    isSubActive
+                  className={`shrink-0 cursor-pointer rounded-full px-4 py-2 text-xs font-semibold transition ${isSubActive
                       ? "bg-[#1e3f25] text-white shadow-xs"
                       : "border border-[#e5dcc9] bg-white text-[#354c37] hover:border-[#1e3f25]/40 hover:bg-[#f4f7f0]"
-                  }`}
+                    }`}
                 >
                   {localized(sub.name, language)}
                 </button>
@@ -903,20 +890,18 @@ const ProductsCatalog = () => {
 
         {/* ============ Mobile Slide-Over Backdrop ============ */}
         <div
-          className={`fixed inset-0 z-[1001] bg-black/55 backdrop-blur-xs transition-opacity duration-300 md:hidden ${
-            filtersOpen
+          className={`fixed inset-0 z-[1001] bg-black/55 backdrop-blur-xs transition-opacity duration-300 md:hidden ${filtersOpen
               ? "pointer-events-auto opacity-100"
               : "pointer-events-none opacity-0"
-          }`}
+            }`}
           onClick={() => setFiltersOpen(false)}
           aria-hidden={!filtersOpen}
         />
 
         {/* ============ Mobile Slide-Over Drawer ============ */}
         <aside
-          className={`fixed inset-y-0 left-0 z-[1002] flex w-[86%] max-w-xs flex-col bg-[#faf6ee] shadow-2xl transition-transform duration-300 ease-in-out md:hidden ${
-            filtersOpen ? "translate-x-0" : "pointer-events-none -translate-x-full"
-          }`}
+          className={`fixed inset-y-0 left-0 z-[1002] flex w-[86%] max-w-xs flex-col bg-[#faf6ee] shadow-2xl transition-transform duration-300 ease-in-out md:hidden ${filtersOpen ? "translate-x-0" : "pointer-events-none -translate-x-full"
+            }`}
           role="dialog"
           aria-modal="true"
           aria-label={isBangla ? "ফিল্টার প্যানেল" : "Filter panel"}
@@ -999,9 +984,8 @@ const ProductsCatalog = () => {
                       : "Loading products..."
                     : isBangla
                       ? `মোট ${filteredProducts.length.toLocaleString("bn-BD")}টি পণ্য`
-                      : `Showing ${filteredProducts.length} ${
-                          filteredProducts.length === 1 ? "product" : "products"
-                        }`}
+                      : `Showing ${filteredProducts.length} ${filteredProducts.length === 1 ? "product" : "products"
+                      }`}
                 </p>
 
                 {categoryId && (
@@ -1141,7 +1125,7 @@ const ProductsCatalog = () => {
                     const isNew =
                       product.createdAt &&
                       Date.now() - new Date(product.createdAt).getTime() <
-                        30 * 24 * 60 * 60 * 1000;
+                      30 * 24 * 60 * 60 * 1000;
 
                     const isFavorite = wishlistItems.some(
                       (item) => item._id === product._id
@@ -1163,11 +1147,10 @@ const ProductsCatalog = () => {
                           onClick={() => dispatch(toggleWishlist(product))}
                           aria-label="Toggle wishlist"
                           aria-pressed={isFavorite}
-                          className={`absolute right-2.5 top-2.5 z-10 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-white/90 shadow-xs backdrop-blur-sm transition-all duration-200 hover:scale-105 ${
-                            isFavorite
+                          className={`absolute right-2.5 top-2.5 z-10 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-white/90 shadow-xs backdrop-blur-sm transition-all duration-200 hover:scale-105 ${isFavorite
                               ? "text-[#c0483e]"
                               : "text-[#6d7669] hover:text-[#c0483e]"
-                          }`}
+                            }`}
                         >
                           <Heart
                             size={15}
@@ -1203,11 +1186,10 @@ const ProductsCatalog = () => {
                           {/* Single Clean Status Badge */}
                           {(discount > 0 || isNew || product.featured) && (
                             <span
-                              className={`absolute left-2.5 top-2.5 rounded-full px-2.5 py-1 text-[10px] font-bold tracking-wide shadow-xs ${
-                                discount > 0
+                              className={`absolute left-2.5 top-2.5 rounded-full px-2.5 py-1 text-[10px] font-bold tracking-wide shadow-xs ${discount > 0
                                   ? "bg-[#a84232] text-white"
                                   : "border border-[#e3dac7] bg-[#fffdf8]/95 text-[#1e3f25]"
-                              }`}
+                                }`}
                             >
                               {discount > 0
                                 ? `-${discount}%`
@@ -1264,11 +1246,10 @@ const ProductsCatalog = () => {
                             type="button"
                             onClick={() => dispatch(addToCart(product))}
                             disabled={isOutOfStock}
-                            className={`mt-auto flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-full py-2.5 text-xs font-semibold transition-all duration-200 active:scale-[0.98] disabled:cursor-not-allowed disabled:border-[#e5e5e5] disabled:bg-[#f5f5f5] disabled:text-[#9a9a9a] sm:mt-3 ${
-                              isInCart
+                            className={`mt-auto flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-full py-2.5 text-xs font-semibold transition-all duration-200 active:scale-[0.98] disabled:cursor-not-allowed disabled:border-[#e5e5e5] disabled:bg-[#f5f5f5] disabled:text-[#9a9a9a] sm:mt-3 ${isInCart
                                 ? "bg-[#1e3f25] text-white shadow-xs hover:bg-[#142d1a]"
                                 : "border border-[#d5e1ce] bg-[#f3f7ef] text-[#1e4025] hover:border-[#1e3f25] hover:bg-[#1e3f25] hover:text-white"
-                            }`}
+                              }`}
                           >
                             {isInCart ? (
                               <>
@@ -1328,11 +1309,10 @@ const ProductsCatalog = () => {
                           type="button"
                           onClick={() => setPage(pageNumber)}
                           aria-current={page === pageNumber ? "page" : undefined}
-                          className={`h-9 min-w-9 cursor-pointer rounded-full px-3 text-xs font-bold transition ${
-                            page === pageNumber
+                          className={`h-9 min-w-9 cursor-pointer rounded-full px-3 text-xs font-bold transition ${page === pageNumber
                               ? "bg-[#1e3f25] text-white shadow-xs"
                               : "border border-[#e3dac7] bg-white text-[#354c37] hover:border-[#1e3f25]/40 hover:bg-[#f4f7f0]"
-                          }`}
+                            }`}
                         >
                           {pageNumber.toLocaleString(isBangla ? "bn-BD" : "en-BD")}
                         </button>
