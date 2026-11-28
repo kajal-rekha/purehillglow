@@ -5,6 +5,8 @@ import Link from "next/link";
 import { useState } from "react";
 import { useSelector } from "react-redux";
 import toast from "react-hot-toast";
+import SeoHead from "@/components/shared/SeoHead";
+import { buildBreadcrumbSchema } from "@/lib/seo";
 import {
   Check,
   CheckCircle2,
@@ -133,6 +135,15 @@ const ContactPage = () => {
 
   return (
     <main className="min-h-screen bg-[#faf6ee] pb-16 pt-[116px]">
+      <SeoHead
+        title="Contact Us — Bandarban Helpline & Customer Support"
+        description="Contact Pure Hill Glow in Bandarban, Bangladesh for authentic Thanaka skincare advice, order inquiries, or WhatsApp support (+880 1762-144200)."
+        path="/contact"
+        jsonLd={buildBreadcrumbSchema([
+          { name: "Home", path: "/" },
+          { name: "Contact Us", path: "/contact" },
+        ])}
+      />
       {/* ============ Editorial Hero Banner ============ */}
       <section className="relative overflow-hidden bg-[linear-gradient(110deg,#14391f_0%,#1d4929_55%,#375c37_100%)] text-white">
         <div className="pointer-events-none absolute -right-10 -top-20 h-56 w-56 rounded-full border-[28px] border-white/5" />

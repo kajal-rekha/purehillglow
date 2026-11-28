@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { useState } from "react";
 import { useSelector } from "react-redux";
+import SeoHead from "@/components/shared/SeoHead";
+import { buildBreadcrumbSchema, buildFaqSchema } from "@/lib/seo";
 import {
   ChevronDown,
   ChevronRight,
@@ -90,6 +92,18 @@ const FaqPage = () => {
 
   return (
     <main className="min-h-screen bg-[#faf6ee] pb-16 pt-[116px]">
+      <SeoHead
+        title="Frequently Asked Questions (FAQ)"
+        description="Find answers about Pure Hill Glow product authenticity, Thanaka usage, nationwide Cash on Delivery in Bangladesh, delivery time, and 7-day returns."
+        path="/faq"
+        jsonLd={[
+          buildFaqSchema(FAQ_ITEMS),
+          buildBreadcrumbSchema([
+            { name: "Home", path: "/" },
+            { name: "FAQ", path: "/faq" },
+          ]),
+        ]}
+      />
       {/* ============ Editorial Hero Banner ============ */}
       <section className="relative overflow-hidden bg-[linear-gradient(110deg,#14391f_0%,#1d4929_55%,#375c37_100%)] text-white">
         <div className="pointer-events-none absolute -right-10 -top-20 h-56 w-56 rounded-full border-[28px] border-white/5" />

@@ -173,16 +173,16 @@ const Navbar = () => {
             {/* ============ Brand Logo ============ */}
             <Link
               href="/"
-              className="group flex shrink-0 items-center gap-2 transition-opacity hover:opacity-95 sm:gap-2.5"
+              className="group flex shrink-0 items-center gap-1 transition-opacity hover:opacity-95 sm:gap-1.5"
               aria-label="Pure Hill Glow Home"
             >
-              <span className="relative h-10 w-12 shrink-0 sm:h-12 sm:w-14">
+              <span className="relative h-10 w-10 shrink-0 sm:h-11 sm:w-11">
                 <Image
                   src="/assets/phg-monogram.png"
                   alt="Pure Hill Glow Monogram"
                   fill
                   priority
-                  sizes="56px"
+                  sizes="44px"
                   className="object-contain"
                 />
               </span>

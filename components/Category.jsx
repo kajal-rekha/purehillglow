@@ -115,51 +115,43 @@ const Category = () => {
             </p>
           </div>
 
-          {/* ============ CATEGORIES BALANCED CENTERED GRID ============ */}
-          <div className="flex flex-wrap justify-center gap-3 sm:gap-4">
+          {/* ============ CATEGORIES RESPONSIVE GRID (MATCHING PRODUCT CARDS) ============ */}
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 md:grid-cols-4 lg:grid-cols-4 xl:grid-cols-5">
             {categories.map((category, i) => {
-              const icons = [
-                Leaf,
-                Droplets,
-                Flower2,
-                Package,
-                FlaskConical,
-                CircleDot,
-                SprayCan,
-                HandHeart,
-              ];
-              const CategoryIcon = icons[i % icons.length];
+              const CategoryIcon = CATEGORY_ICONS[i % CATEGORY_ICONS.length];
               const catName = localized(category.name, language);
 
               return (
                 <Link
                   key={category._id}
                   href={`/products?category=${category._id}`}
-                  className="group relative flex w-[calc(50%-6px)] flex-col overflow-hidden rounded-2xl border border-[#e6decb] bg-white p-2.5 shadow-[0_4px_16px_rgba(33,59,28,0.04)] transition-all duration-300 hover:-translate-y-1.5 hover:border-[#678f56] hover:shadow-[0_12px_28px_rgba(33,59,28,0.12)] sm:w-[calc(33.333%-11px)] sm:p-3 md:w-[calc(25%-12px)] lg:w-[calc(14.285%-14px)] lg:min-w-[155px]"
+                  className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-[#e6decb] bg-[#fffdf8] p-2.5 shadow-[0_4px_16px_rgba(33,59,28,0.04)] transition-all duration-300 hover:-translate-y-1.5 hover:border-[#678f56] hover:shadow-[0_12px_28px_rgba(33,59,28,0.12)] sm:p-3"
                 >
-                  {/* ============ Category Thumbnail Container ============ */}
-                  <div className="relative aspect-square w-full overflow-hidden rounded-xl bg-gradient-to-br from-[#f5f8f1] to-[#e8efe0]">
-                    <Image
-                      src={category.image}
-                      alt={catName || "Category"}
-                      fill
-                      sizes="(max-width: 640px) 45vw, (max-width: 1024px) 25vw, 15vw"
-                      className="object-cover transition-transform duration-500 group-hover:scale-108"
-                    />
+                  {/* ============ Category Product Thumbnail with Unified Botanical Backdrop ============ */}
+                  <div className="relative aspect-square w-full overflow-hidden rounded-xl border border-[#dde6cf] bg-gradient-to-b from-[#f5f8ef] via-[#edf3e3] to-[#e3ecd5] p-2.5 sm:p-3">
+                    <div className="relative h-full w-full">
+                      <Image
+                        src={category.image}
+                        alt={catName || "Category"}
+                        fill
+                        sizes="(max-width: 640px) 45vw, (max-width: 768px) 30vw, (max-width: 1280px) 22vw, 18vw"
+                        className="object-contain object-center mix-blend-multiply transition-transform duration-500 ease-out group-hover:scale-105"
+                      />
+                    </div>
 
                     {/* ============ Corner Icon Badge ============ */}
-                    <span className="absolute right-2 top-2 flex h-7 w-7 items-center justify-center rounded-full bg-white/95 text-[#2c5224] shadow-xs backdrop-blur-xs transition-transform duration-300 group-hover:scale-110">
+                    <span className="absolute right-2 top-2 z-10 flex h-7 w-7 items-center justify-center rounded-full border border-[#e3ebd6] bg-white/95 text-[#2c5224] shadow-xs backdrop-blur-xs transition-transform duration-300 group-hover:scale-110">
                       <CategoryIcon size={14} strokeWidth={2} />
                     </span>
                   </div>
 
                   {/* ============ Category Title & Action ============ */}
                   <div className="mt-3 flex flex-1 flex-col justify-between text-center">
-                    <h3 className="line-clamp-1 !text-xs !font-bold text-[#1f3823] transition-colors group-hover:text-[#285a21] sm:!text-[13px]">
+                    <h3 className="line-clamp-1 !text-xs !font-bold text-[#1f3823] transition-colors group-hover:text-[#285a21] sm:!text-sm">
                       {catName}
                     </h3>
 
-                    <div className="mt-1 flex items-center justify-center gap-1 text-[10px] font-semibold text-[#66725e] transition group-hover:text-[#285a21]">
+                    <div className="mt-1 flex items-center justify-center gap-1 text-[11px] font-semibold text-[#66725e] transition group-hover:text-[#285a21]">
                       <span>{isBangla ? "কালেকশন দেখুন" : "Explore"}</span>
                       <ArrowRight
                         size={11}

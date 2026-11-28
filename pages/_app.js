@@ -12,13 +12,21 @@ import { useRouter } from "next/router";
 export default function App({ Component, pageProps }) {
   const router = useRouter();
   const isStandaloneAdmin = router.pathname.startsWith("/adminDashboard");
+  const isPrivateRoute =
+    isStandaloneAdmin ||
+    ["/cart", "/checkout", "/my-orders", "/profile", "/wishlist", "/auth"].some(
+      (prefix) => router.pathname.startsWith(prefix)
+    );
 
   return (
     <ReduxProvider>
       <Head>
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="google-site-verification" content="YmrblaT2YdaDV_4g7lztm1I-Hd1Fn10aViaj8SKLEGo" />
         <title>Pure Hill Glow — Authentic Hill Skincare from Bandarban</title>
         <link rel="icon" href="/favicon.png" type="image/png" />
         <link rel="apple-touch-icon" href="/favicon.png" />
+        {isPrivateRoute && <meta name="robots" content="noindex, nofollow" />}
       </Head>
       {!isStandaloneAdmin && <TopNavbar />}
       {!isStandaloneAdmin && <Navbar />}

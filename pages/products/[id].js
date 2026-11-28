@@ -30,6 +30,8 @@ import {
 } from "@/redux/features/cart/cartSlice";
 import { toggleWishlist } from "@/redux/features/wishlist/wishlistSlice";
 import Loading from "@/components/ui/Loading";
+import SeoHead from "@/components/shared/SeoHead";
+import { buildBreadcrumbSchema, buildProductSchema } from "@/lib/seo";
 import toast from "react-hot-toast";
 
 const localized = (value, language) => {
@@ -52,7 +54,7 @@ const toList = (val) => {
   return [];
 };
 
-const ProductDetailsPage = () => {
+const ProductDetailsPage = ({ initialProduct = null }) => {
   const router = useRouter();
   const dispatch = useDispatch();
   const language = useSelector((state) => state.language.language);
@@ -62,39 +64,54 @@ const ProductDetailsPage = () => {
   const cartItems = useSelector((state) => state.cart?.cartItems || []);
   const isBangla = language === "bn";
 
-  const [product, setProduct] = useState(null);
+  const [product, setProduct] = useState(initialProduct);
   const [relatedProducts, setRelatedProducts] = useState([]);
   const [selectedImage, setSelectedImage] = useState(0);
   const [quantity, setQuantity] = useState(1);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(!initialProduct);
   const [error, setError] = useState("");
 
   const isFavorite = wishlistItems.some((item) => item._id === product?._id);
 
   useEffect(() => {
-    if (!router.isReady || typeof router.query.id !== "string") return;
+    const activeId = router.query.id || initialProduct?._id;
+    if (!activeId || typeof activeId !== "string") return;
 
     const controller = new AbortController();
     const fetchProduct = async () => {
-      setLoading(true);
-      setError("");
+      let currentProduct =
+        initialProduct && initialProduct._id === activeId
+          ? initialProduct
+          : null;
 
-      try {
-        const response = await fetch(`/api/products/${router.query.id}`, {
-          signal: controller.signal,
-        });
-        if (!response.ok) {
-          throw new Error(
-            response.status === 404
-              ? "Product not found."
-              : `Failed to load product (${response.status}).`
-          );
-        }
-
-        const data = await response.json();
-        setProduct(data);
+      if (!currentProduct) {
+        setLoading(true);
+        setError("");
+      } else {
+        setProduct(currentProduct);
         setSelectedImage(0);
         setQuantity(1);
+        setLoading(false);
+      }
+
+      try {
+        if (!currentProduct) {
+          const response = await fetch(`/api/products/${activeId}`, {
+            signal: controller.signal,
+          });
+          if (!response.ok) {
+            throw new Error(
+              response.status === 404
+                ? "Product not found."
+                : `Failed to load product (${response.status}).`
+            );
+          }
+
+          currentProduct = await response.json();
+          setProduct(currentProduct);
+          setSelectedImage(0);
+          setQuantity(1);
+        }
 
         try {
           const relatedResponse = await fetch("/api/products", {
@@ -107,10 +124,10 @@ const ProductDetailsPage = () => {
                 products
                   .filter(
                     (item) =>
-                      item._id !== data._id &&
+                      item._id !== currentProduct._id &&
                       item.images?.[0] &&
-                      (!data.category_id?._id ||
-                        item.category_id?._id === data.category_id._id)
+                      (!currentProduct.category_id?._id ||
+                        item.category_id?._id === currentProduct.category_id._id)
                   )
                   .slice(0, 4)
               );
@@ -133,7 +150,7 @@ const ProductDetailsPage = () => {
 
     fetchProduct();
     return () => controller.abort();
-  }, [router.isReady, router.query.id]);
+  }, [router.isReady, router.query.id, initialProduct]);
 
   const formatPrice = (price) =>
     `৳${Number(price || 0).toLocaleString(isBangla ? "bn-BD" : "en-BD")}`;
@@ -255,6 +272,53 @@ const ProductDetailsPage = () => {
 
   return (
     <main className="min-h-screen bg-[#fbf8f2] pb-16 pt-[116px]">
+      <SeoHead
+        title={`${product.name?.en || name} — ৳${product.price}`}
+        description={(
+          product.description?.en ||
+          product.description?.bn ||
+          `${product.name?.en || name} available at Pure Hill Glow, Bandarban, Bangladesh.`
+        ).slice(0, 160)}
+        keywords={[
+          product.name?.en,
+          product.name?.bn,
+          product.category_id?.name?.en,
+          product.subcategory_id?.name?.en,
+          ...(Array.isArray(product.tags) ? product.tags : []),
+          "Pure Hill Glow",
+          "Bandarban skincare",
+          "Bangladesh",
+        ]
+          .filter(Boolean)
+          .join(", ")}
+        path={`/products/${product._id}`}
+        image={
+          product.images?.find(
+            (img) => typeof img === "string" && !img.startsWith("data:")
+          ) || undefined
+        }
+        imageAlt={`${product.name?.en || name} — Pure Hill Glow`}
+        ogType="product"
+        jsonLd={[
+          buildProductSchema(product),
+          buildBreadcrumbSchema([
+            { name: "Home", path: "/" },
+            { name: "Products", path: "/products" },
+            ...(product.category_id?.name?.en
+              ? [
+                  {
+                    name: product.category_id.name.en,
+                    path: `/products?category=${product.category_id._id}`,
+                  },
+                ]
+              : []),
+            {
+              name: product.name?.en || name || "Product",
+              path: `/products/${product._id}`,
+            },
+          ]),
+        ]}
+      />
       {/* ============ TOP HERO BANNER (Matches other store pages) ============ */}
       <section className="relative overflow-hidden bg-[linear-gradient(110deg,#14391f_0%,#1d4929_55%,#375c37_100%)] text-white">
         <div className="pointer-events-none absolute -right-10 -top-20 h-56 w-56 rounded-full border-[28px] border-white/5" />
@@ -1137,5 +1201,39 @@ const ProductDetailsPage = () => {
     </main>
   );
 };
+
+export async function getServerSideProps({ params }) {
+  try {
+    const mongoose = (await import("mongoose")).default;
+    const { dbConnect } = await import("@/lib/db");
+    const Product = (await import("@/models/Product")).default;
+    await import("@/models/Category");
+    await import("@/models/SubCategory");
+
+    const id = params?.id;
+    if (!id || !mongoose.Types.ObjectId.isValid(id)) {
+      return { props: { initialProduct: null } };
+    }
+
+    await dbConnect();
+    const doc = await Product.findById(id)
+      .populate("category_id")
+      .populate("subcategory_id")
+      .lean();
+
+    if (!doc) {
+      return { props: { initialProduct: null } };
+    }
+
+    return {
+      props: {
+        initialProduct: JSON.parse(JSON.stringify(doc)),
+      },
+    };
+  } catch (err) {
+    console.error("SSR Product fetch error:", err.message);
+    return { props: { initialProduct: null } };
+  }
+}
 
 export default ProductDetailsPage;

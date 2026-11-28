@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import { useSelector } from "react-redux";
+import SeoHead from "@/components/shared/SeoHead";
+import { buildBreadcrumbSchema, buildOrganizationSchema } from "@/lib/seo";
 import {
   ArrowRight,
   BadgeCheck,
@@ -59,6 +61,19 @@ const AboutPage = () => {
 
   return (
     <main className="min-h-screen bg-[#faf6ee] pb-16 pt-[116px]">
+      <SeoHead
+        title="About Us — Authentic Hill Skincare from Bandarban"
+        description="Learn the story behind Pure Hill Glow — bringing 100% authentic Myanmar Thanaka, sandalwood, and botanical skincare straight from Bandarban to your doorstep in Bangladesh."
+        path="/about"
+        image="/assets/bandarban-hills.jpg"
+        jsonLd={[
+          buildOrganizationSchema(),
+          buildBreadcrumbSchema([
+            { name: "Home", path: "/" },
+            { name: "About Us", path: "/about" },
+          ]),
+        ]}
+      />
       {/* ============ Editorial Hero Banner ============ */}
       <section className="relative overflow-hidden bg-[linear-gradient(110deg,#14391f_0%,#1d4929_55%,#375c37_100%)] text-white">
         <div className="pointer-events-none absolute -right-10 -top-20 h-56 w-56 rounded-full border-[28px] border-white/5" />
