@@ -206,12 +206,14 @@ const Hero = () => {
 
                   {/* Sculpted Gallery Frame */}
                   <div className="group relative overflow-hidden rounded-tl-[56px] rounded-tr-[20px] rounded-br-[56px] rounded-bl-[20px] border border-white/90 bg-white/75 p-2 shadow-[0_24px_60px_rgba(24,52,30,0.12)] backdrop-blur-sm sm:rounded-tl-[76px] sm:rounded-tr-[24px] sm:rounded-br-[76px] sm:rounded-bl-[24px] sm:p-2.5">
-                    <div className="relative aspect-[4/3] w-full overflow-hidden rounded-tl-[48px] rounded-tr-[14px] rounded-br-[48px] rounded-bl-[14px] bg-[#efe8da] sm:aspect-[16/11] sm:rounded-tl-[66px] sm:rounded-tr-[18px] sm:rounded-br-[66px] sm:rounded-bl-[18px]">
+                    <div className="relative aspect-[16/10] w-full overflow-hidden rounded-tl-[48px] rounded-tr-[14px] rounded-br-[48px] rounded-bl-[14px] bg-[#efe8da] sm:aspect-[16/10] sm:rounded-tl-[66px] sm:rounded-tr-[18px] sm:rounded-br-[66px] sm:rounded-bl-[18px]">
                       <Image
                         src={hero.imageURL}
                         alt={title || "Pure Hill Glow Authentic Skincare"}
                         fill
                         priority
+                        quality={95}
+                        unoptimized={Boolean(hero.imageURL?.startsWith("data:"))}
                         sizes="(max-width: 1024px) 95vw, 48vw"
                         className="object-cover object-center transition-transform duration-700 ease-out group-hover:scale-105"
                       />

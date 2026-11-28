@@ -94,7 +94,7 @@ export const PAYMENT_STATUS_OPTIONS = [
 export const DARK_INPUT_CLASS =
   "w-full rounded-xl border border-white/10 bg-[#0b1015] px-3.5 py-2.5 text-xs text-slate-100 placeholder:text-slate-500 outline-none transition focus:border-emerald-500/60 focus:ring-2 focus:ring-emerald-500/15";
 
-export const compressImageFile = (file, maxSize = 600) =>
+export const compressImageFile = (file, maxSize = 600, quality = 0.85) =>
   new Promise((resolve, reject) => {
     if (!file || !file.type.startsWith("image/")) {
       reject(new Error("Invalid image file"));
@@ -115,8 +115,11 @@ export const compressImageFile = (file, maxSize = 600) =>
         }
         canvas.width = width;
         canvas.height = height;
-        canvas.getContext("2d").drawImage(img, 0, 0, width, height);
-        resolve(canvas.toDataURL("image/jpeg", 0.85));
+        const ctx = canvas.getContext("2d");
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = "high";
+        ctx.drawImage(img, 0, 0, width, height);
+        resolve(canvas.toDataURL("image/jpeg", quality));
       };
       img.onerror = reject;
       img.src = e.target.result;

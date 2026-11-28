@@ -322,7 +322,8 @@ function AdminHerosContent() {
                                     try {
                                         const dataUrl = await compressImageFile(
                                             file,
-                                            700
+                                            1600,
+                                            0.94
                                         );
                                         setHeroForm((prev) => ({
                                             ...prev,
