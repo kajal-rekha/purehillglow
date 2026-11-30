@@ -70,12 +70,16 @@ export const createProduct = async (req, res) => {
 //==================== Get All Products ===================//
 export const getAllProducts = async (req, res) => {
     try {
-        const { subCategory, sort } = req.query;
+        const { subCategory, sort, featured } = req.query;
 
         const query = {};
 
         if (subCategory) {
             query.subcategory_id = subCategory;
+        }
+
+        if (featured === "true") {
+            query.featured = true;
         }
 
         if (sort === "bestseller" || sort === "best-selling") {

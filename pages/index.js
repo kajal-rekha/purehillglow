@@ -1,5 +1,6 @@
 import Hero from "@/components/Hero";
 import Category from "@/components/Category";
+import FeaturedProducts from "@/components/FeaturedProducts";
 import Feature from "@/components/Feature";
 import BestSeller from "@/components/BestSeller";
 import NewArrivals from "@/components/NewArrivals";
@@ -36,6 +37,7 @@ const HomePage = () => {
         <Hero />
         <Feature />
         <Category />
+        <FeaturedProducts />
         <BestSeller />
         <NewArrivals />
         <SkinConcern />

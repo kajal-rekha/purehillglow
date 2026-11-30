@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Loading from "./ui/Loading";
 import {
   Leaf,
@@ -14,9 +14,13 @@ import {
   SprayCan,
   HandHeart,
   ArrowRight,
+  ChevronLeft,
+  ChevronRight,
 } from "lucide-react";
+import { Swiper, SwiperSlide } from "swiper/react";
 import { useSelector } from "react-redux";
 import Error from "./ui/Error";
+import "swiper/css";
 
 /* ============ In-Memory Cache for Instant Navigation ============ */
 let cachedCategories = null;
@@ -38,19 +42,13 @@ const localized = (value, language) => {
   return language === "bn" ? value.bn || value.en : value.en || value.bn;
 };
 
-const INITIAL_VISIBLE = 5;
-
 const Category = () => {
   const [categories, setCategories] = useState(cachedCategories || []);
   const [loading, setLoading] = useState(!cachedCategories);
   const [error, setError] = useState(null);
-  const [showAll, setShowAll] = useState(false);
+  const swiperRef = useRef(null);
   const language = useSelector((state) => state.language.language);
   const isBangla = language === "bn";
-  const hasMore = categories.length > INITIAL_VISIBLE;
-  const visibleCategories = showAll
-    ? categories
-    : categories.slice(0, INITIAL_VISIBLE);
 
   /* ============ Fetch Categories ============ */
   useEffect(() => {
@@ -101,103 +99,115 @@ const Category = () => {
           </p>
         </div>
       ) : (
-        <div className="wrapper px-2.5 min-[360px]:px-4">
-            {/* ============ SECTION HEADER ============ */}
-            <div className="relative mb-7 text-center sm:mb-9">
-              <span className="mb-2.5 inline-flex items-center gap-1.5 rounded-full border border-[#406836]/20 bg-[#eef3e3] px-3.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-[#325b29]">
-                <Leaf size={13} />
-                <span>
-                  {isBangla ? "প্রাকৃতিক কালেকশন" : "Botanical Collections"}
-                </span>
+        <>
+          {/* ============ SECTION HEADER ============ */}
+          <div className="mb-7 px-4 text-center sm:mb-9">
+            <span className="mb-2.5 inline-flex items-center gap-1.5 rounded-full border border-[#406836]/20 bg-[#eef3e3] px-3.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-[#325b29]">
+              <Leaf size={13} />
+              <span>
+                {isBangla ? "প্রাকৃতিক কালেকশন" : "Botanical Collections"}
               </span>
+            </span>
 
-              <h2 className="font-playfair !text-2xl !font-bold text-[#1f3823] sm:!text-3xl">
-                {isBangla ? "ক্যাটাগরি অনুযায়ী শপ করুন" : "Shop by Category"}
-              </h2>
+            <h2 className="font-playfair !text-2xl !font-bold text-[#1f3823] sm:!text-3xl">
+              {isBangla ? "ক্যাটাগরি অনুযায়ী শপ করুন" : "Shop by Category"}
+            </h2>
 
-              <p className="mx-auto mt-2 max-w-md !text-xs text-[#636c5b] sm:!text-sm">
-                {isBangla
-                  ? "পাহাড়ি ভেষজ, থানাকা ও প্রাকৃতিক উপাদানে তৈরি প্রতিদিনের স্কিনকেয়ার যত্ন"
-                  : "Pure Thanaka, herbal care & botanical essentials sourced from Bandarban"}
-              </p>
+            <p className="mx-auto mt-2 max-w-md !text-xs text-[#636c5b] sm:!text-sm">
+              {isBangla
+                ? "পাহাড়ি ভেষজ, থানাকা ও প্রাকৃতিক উপাদানে তৈরি প্রতিদিনের স্কিনকেয়ার যত্ন"
+                : "Pure Thanaka, herbal care & botanical essentials sourced from Bandarban"}
+            </p>
+          </div>
 
-              {hasMore && (
-                <div className="mt-4 flex justify-center sm:absolute sm:bottom-0 sm:right-0 sm:mt-0">
-                  <button
-                    type="button"
-                    onClick={() => setShowAll((prev) => !prev)}
-                    className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#24452c]/20 bg-white px-4 py-2 text-xs font-semibold text-[#1f3823] shadow-2xs transition hover:border-[#24452c] hover:bg-[#1f3823] hover:text-white"
-                  >
-                    <span>
-                      {showAll
-                        ? isBangla
-                          ? "কম দেখুন"
-                          : "Show Less"
-                        : isBangla
-                          ? `সব ক্যাটাগরি (${categories.length.toLocaleString("bn-BD")})`
-                          : `View All Categories (${categories.length})`}
-                    </span>
-                    <ArrowRight
-                      size={13}
-                      className={`transition-transform ${showAll ? "-rotate-90" : ""}`}
-                    />
-                  </button>
-                </div>
-              )}
-            </div>
+          {/* ============ INFINITE LOOP CATEGORY SLIDER ============ */}
+          <div className="wrapper relative px-3 sm:px-8 md:px-12">
+            <button
+              type="button"
+              onClick={() => swiperRef.current?.slidePrev()}
+              aria-label={isBangla ? "পূর্ববর্তী ক্যাটাগরি" : "Previous categories"}
+              className="absolute left-0 top-1/2 z-10 hidden h-10 w-10 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-[#e2dcce] bg-white/95 text-[#243e2a] shadow-md backdrop-blur-sm transition-all hover:scale-105 hover:bg-[#2d4e35] hover:text-white md:flex"
+            >
+              <ChevronLeft size={20} />
+            </button>
 
-            {/* ============ CATEGORIES RESPONSIVE GRID (SINGLE ROW OF 5 ON MD+) ============ */}
-            <div className="grid grid-cols-2 gap-2 min-[360px]:gap-3 sm:grid-cols-3 sm:gap-4 md:grid-cols-5">
-              {visibleCategories.map((category, i) => {
+            <button
+              type="button"
+              onClick={() => swiperRef.current?.slideNext()}
+              aria-label={isBangla ? "পরবর্তী ক্যাটাগরি" : "Next categories"}
+              className="absolute right-0 top-1/2 z-10 hidden h-10 w-10 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-[#e2dcce] bg-white/95 text-[#243e2a] shadow-md backdrop-blur-sm transition-all hover:scale-105 hover:bg-[#2d4e35] hover:text-white md:flex"
+            >
+              <ChevronRight size={20} />
+            </button>
+
+            <Swiper
+              onSwiper={(swiper) => {
+                swiperRef.current = swiper;
+              }}
+              loop={categories.length > 5}
+              rewind={categories.length <= 5}
+              spaceBetween={10}
+              slidesPerView={1.45}
+              breakpoints={{
+                340: { slidesPerView: 2, spaceBetween: 10 },
+                640: { slidesPerView: 3, spaceBetween: 14 },
+                768: { slidesPerView: 3.5, spaceBetween: 16 },
+                1024: { slidesPerView: 4, spaceBetween: 18 },
+                1280: { slidesPerView: 5, spaceBetween: 20 },
+              }}
+            >
+              {categories.map((category, i) => {
                 const CategoryIcon = CATEGORY_ICONS[i % CATEGORY_ICONS.length];
                 const catName = localized(category.name, language);
 
                 return (
-                  <Link
-                    key={category._id}
-                    href={`/products?category=${category._id}`}
-                    className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-[#e6decb] bg-[#fffdf8] p-2.5 shadow-[0_4px_16px_rgba(33,59,28,0.04)] transition-all duration-300 hover:-translate-y-1.5 hover:border-[#678f56] hover:shadow-[0_12px_28px_rgba(33,59,28,0.12)] sm:p-3"
-                  >
-                    {/* ============ Category Product Thumbnail with Unified Botanical Backdrop ============ */}
-                    <div className="relative aspect-square w-full overflow-hidden rounded-xl border border-[#dde6cf] bg-gradient-to-b from-[#f5f8ef] via-[#edf3e3] to-[#e3ecd5] p-2.5 sm:p-3">
-                      <div className="relative h-full w-full">
-                        <Image
-                          src={category.image}
-                          alt={catName || "Category"}
-                          fill
-                          sizes="(max-width: 640px) 45vw, (max-width: 768px) 30vw, (max-width: 1280px) 22vw, 18vw"
-                          className="object-contain object-center mix-blend-multiply transition-transform duration-500 ease-out group-hover:scale-105"
-                        />
+                  <SwiperSlide key={category._id} className="!h-auto py-1">
+                    <Link
+                      href={`/products?category=${category._id}`}
+                      className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-[#e6decb] bg-[#fffdf8] p-2.5 shadow-[0_4px_16px_rgba(33,59,28,0.04)] transition-all duration-300 hover:-translate-y-1.5 hover:border-[#678f56] hover:shadow-[0_12px_28px_rgba(33,59,28,0.12)] sm:p-3"
+                    >
+                      {/* ============ Category Product Thumbnail with Unified Botanical Backdrop ============ */}
+                      <div className="relative aspect-square w-full overflow-hidden rounded-xl border border-[#dde6cf] bg-gradient-to-b from-[#f5f8ef] via-[#edf3e3] to-[#e3ecd5] p-2.5 sm:p-3">
+                        <div className="relative h-full w-full">
+                          <Image
+                            src={category.image}
+                            alt={catName || "Category"}
+                            fill
+                            sizes="(max-width: 640px) 45vw, (max-width: 768px) 30vw, (max-width: 1280px) 22vw, 18vw"
+                            className="object-contain object-center mix-blend-multiply transition-transform duration-500 ease-out group-hover:scale-105"
+                          />
+                        </div>
+
+                        {/* ============ Corner Icon Badge ============ */}
+                        <span className="absolute right-2 top-2 z-10 flex h-7 w-7 items-center justify-center rounded-full border border-[#e3ebd6] bg-white/95 text-[#2c5224] shadow-xs backdrop-blur-xs transition-transform duration-300 group-hover:scale-110">
+                          <CategoryIcon size={14} strokeWidth={2} />
+                        </span>
                       </div>
 
-                      {/* ============ Corner Icon Badge ============ */}
-                      <span className="absolute right-2 top-2 z-10 flex h-7 w-7 items-center justify-center rounded-full border border-[#e3ebd6] bg-white/95 text-[#2c5224] shadow-xs backdrop-blur-xs transition-transform duration-300 group-hover:scale-110">
-                        <CategoryIcon size={14} strokeWidth={2} />
-                      </span>
-                    </div>
+                      {/* ============ Category Title & Action ============ */}
+                      <div className="mt-3 flex flex-1 flex-col justify-between text-center">
+                        <h3 className="line-clamp-1 !text-xs !font-bold text-[#1f3823] transition-colors group-hover:text-[#285a21] sm:!text-sm">
+                          {catName}
+                        </h3>
 
-                    {/* ============ Category Title & Action ============ */}
-                    <div className="mt-3 flex flex-1 flex-col justify-between text-center">
-                      <h3 className="line-clamp-1 !text-xs !font-bold text-[#1f3823] transition-colors group-hover:text-[#285a21] sm:!text-sm">
-                        {catName}
-                      </h3>
-
-                      <div className="mt-1 flex items-center justify-center gap-1 text-[11px] font-semibold text-[#66725e] transition group-hover:text-[#285a21]">
-                        <span>{isBangla ? "কালেকশন দেখুন" : "Explore"}</span>
-                        <ArrowRight
-                          size={11}
-                          className="transition-transform group-hover:translate-x-0.5"
-                        />
+                        <div className="mt-1 flex items-center justify-center gap-1 text-[11px] font-semibold text-[#66725e] transition group-hover:text-[#285a21]">
+                          <span>{isBangla ? "কালেকশন দেখুন" : "Explore"}</span>
+                          <ArrowRight
+                            size={11}
+                            className="transition-transform group-hover:translate-x-0.5"
+                          />
+                        </div>
                       </div>
-                    </div>
-                  </Link>
+                    </Link>
+                  </SwiperSlide>
                 );
               })}
-            </div>
+            </Swiper>
           </div>
+        </>
       )}
-        </section>
-      );
+    </section>
+  );
 };
 
-      export default Category;
+export default Category;

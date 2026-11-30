@@ -139,6 +139,8 @@ const BestSeller = () => {
             onSwiper={(swiper) => {
               swiperRef.current = swiper;
             }}
+            loop={products.length > 5}
+            rewind={products.length <= 5}
             spaceBetween={10}
             slidesPerView={1.35}
             breakpoints={{
