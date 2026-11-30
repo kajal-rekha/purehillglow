@@ -78,7 +78,7 @@ function AdminProfileContent() {
     };
 
     return (
-        <div className="mx-auto max-w-2xl rounded-2xl border border-white/8 bg-[#10171e] p-6 shadow-xl sm:p-8">
+        <div className="mx-auto max-w-2xl rounded-2xl border border-white/8 bg-[#10171e] p-4 shadow-xl sm:p-8">
             {/* ============ Avatar & Admin Header ============ */}
             <div className="flex flex-col items-center gap-4 border-b border-white/8 pb-6 sm:flex-row">
                 <div className="relative">

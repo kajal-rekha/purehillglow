@@ -135,9 +135,9 @@ export default function OverviewCharts() {
   let donutOffsetAcc = 0;
 
   return (
-    <div className="grid gap-6 xl:grid-cols-[1.6fr_1fr]">
+    <div className="grid gap-4 sm:gap-6 xl:grid-cols-[1.6fr_1fr]">
       {/* ============ Revenue Overview Area/Bar Chart ============ */}
-      <section className="rounded-2xl border border-white/8 bg-[#10171e] p-5 shadow-lg">
+      <section className="min-w-0 rounded-2xl border border-white/8 bg-[#10171e] p-4 shadow-lg sm:p-5">
         {/* ============ Chart Header & Filter Tabs ============ */}
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <div>
@@ -176,7 +176,7 @@ export default function OverviewCharts() {
         </div>
 
         {/* ============ Summary Metrics Strip ============ */}
-        <div className="mb-4 grid grid-cols-3 gap-2.5">
+        <div className="mb-4 grid grid-cols-1 gap-2 min-[380px]:grid-cols-3 sm:gap-2.5">
           <div className="rounded-xl border border-white/6 bg-[#0b1015] px-3 py-2">
             <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">
               {isBangla ? "গড় অর্ডার (AOV)" : "Avg. Order"}

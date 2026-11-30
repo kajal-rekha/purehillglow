@@ -121,7 +121,7 @@ function AdminOrdersContent() {
                     })}
                 </div>
 
-                <div className="relative flex items-center sm:w-80">
+                <div className="relative flex w-full items-center sm:w-80">
                     <Search
                         size={15}
                         className="pointer-events-none absolute left-3.5 text-slate-500"

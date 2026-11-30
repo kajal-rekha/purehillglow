@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/router";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import {
   Check,
@@ -26,6 +26,100 @@ import Loading from "@/components/ui/Loading";
 const localized = (value, language) => {
   if (typeof value === "string") return value;
   return language === "bn" ? value?.bn || value?.en : value?.en || value?.bn;
+};
+
+const SORT_OPTIONS = [
+  { value: "best-selling", en: "Best selling", bn: "সেরা বিক্রিত" },
+  { value: "newest", en: "Newest", bn: "নতুন" },
+  { value: "popular", en: "Popular", bn: "জনপ্রিয়" },
+  { value: "price-low", en: "Price: low to high", bn: "দাম: কম থেকে বেশি" },
+  { value: "price-high", en: "Price: high to low", bn: "দাম: বেশি থেকে কম" },
+];
+
+const SortDropdown = ({ sort, setSort, isBangla }) => {
+  const [open, setOpen] = useState(false);
+  const containerRef = useRef(null);
+
+  useEffect(() => {
+    if (!open) return undefined;
+    const handleOutside = (e) => {
+      if (containerRef.current && !containerRef.current.contains(e.target)) {
+        setOpen(false);
+      }
+    };
+    const handleEsc = (e) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    document.addEventListener("mousedown", handleOutside);
+    document.addEventListener("keydown", handleEsc);
+    return () => {
+      document.removeEventListener("mousedown", handleOutside);
+      document.removeEventListener("keydown", handleEsc);
+    };
+  }, [open]);
+
+  const activeOption =
+    SORT_OPTIONS.find((opt) => opt.value === sort) || SORT_OPTIONS[0];
+
+  return (
+    <div ref={containerRef} className="relative">
+      <button
+        type="button"
+        onClick={() => setOpen((prev) => !prev)}
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        aria-label={isBangla ? "পণ্য সাজান" : "Sort products"}
+        className="inline-flex max-w-full cursor-pointer items-center gap-1.5 rounded-full border border-[#e3dac7] bg-[#faf7f0] py-1.5 pl-3 pr-2.5 text-xs font-semibold text-[#1e3f25] outline-none transition hover:border-[#1e3f25]/45 focus:border-[#1e3f25] sm:pl-3.5 sm:pr-3"
+      >
+        <span className="truncate">
+          {isBangla ? activeOption.bn : activeOption.en}
+        </span>
+        <ChevronDown
+          size={13}
+          className={`shrink-0 text-[#1e3f25] transition-transform duration-200 ${
+            open ? "rotate-180" : ""
+          }`}
+        />
+      </button>
+
+      {open && (
+        <div
+          role="listbox"
+          className="absolute right-0 top-full z-[1100] mt-2 w-48 max-w-[calc(100vw-1.5rem)] rounded-2xl border border-[#e3dac7] bg-white p-1.5 shadow-[0_14px_34px_rgba(24,52,30,0.16)] sm:w-52"
+        >
+          <div className="space-y-0.5">
+            {SORT_OPTIONS.map((opt) => {
+              const selected = opt.value === sort;
+              return (
+                <button
+                  key={opt.value}
+                  type="button"
+                  role="option"
+                  aria-selected={selected}
+                  onClick={() => {
+                    setSort(opt.value);
+                    setOpen(false);
+                  }}
+                  className={`flex w-full cursor-pointer items-center justify-between gap-2 rounded-xl px-3 py-2 text-left text-xs font-semibold transition ${
+                    selected
+                      ? "bg-[#edf4e8] text-[#183d23]"
+                      : "text-[#3f4b3d] hover:bg-[#faf7f0]"
+                  }`}
+                >
+                  <span className="truncate">
+                    {isBangla ? opt.bn : opt.en}
+                  </span>
+                  {selected && (
+                    <Check size={14} className="shrink-0 text-[#1e4326]" />
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
+    </div>
+  );
 };
 
 const toSlug = (text = "") =>
@@ -840,7 +934,7 @@ const ProductsCatalog = () => {
         )}
 
         {/* ============ Mobile Controls Bar ============ */}
-        <div className="mb-4 flex items-center justify-between gap-2 rounded-2xl border border-[#ece3d2] bg-white/90 px-3 py-2.5 shadow-2xs md:hidden">
+        <div className="relative z-30 mb-4 flex items-center justify-between gap-2 rounded-2xl border border-[#ece3d2] bg-white/90 px-3 py-2.5 shadow-2xs md:hidden">
           <button
             type="button"
             onClick={() => setFiltersOpen(true)}
@@ -853,7 +947,7 @@ const ProductsCatalog = () => {
             )}
           </button>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-2">
             <span className="text-xs font-medium text-[#646e5f]">
               {loading
                 ? "..."
@@ -861,30 +955,7 @@ const ProductsCatalog = () => {
                   ? `${filteredProducts.length.toLocaleString("bn-BD")}টি পণ্য`
                   : `${filteredProducts.length} items`}
             </span>
-            <div className="relative">
-              <select
-                value={sort}
-                onChange={(event) => setSort(event.target.value)}
-                aria-label={isBangla ? "পণ্য সাজান" : "Sort products"}
-                className="appearance-none rounded-full border border-[#e3dac7] bg-[#faf7f0] py-1.5 pl-3 pr-7 text-xs font-semibold text-[#1e3f25] outline-none focus:border-[#1e3f25]"
-              >
-                <option value="best-selling">
-                  {isBangla ? "সেরা বিক্রিত" : "Best selling"}
-                </option>
-                <option value="newest">{isBangla ? "নতুন" : "Newest"}</option>
-                <option value="popular">{isBangla ? "জনপ্রিয়" : "Popular"}</option>
-                <option value="price-low">
-                  {isBangla ? "দাম: কম-বেশি" : "Price: low to high"}
-                </option>
-                <option value="price-high">
-                  {isBangla ? "দাম: বেশি-কম" : "Price: high to low"}
-                </option>
-              </select>
-              <ChevronDown
-                size={12}
-                className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-[#1e3f25]"
-              />
-            </div>
+            <SortDropdown sort={sort} setSort={setSort} isBangla={isBangla} />
           </div>
         </div>
 
@@ -975,7 +1046,7 @@ const ProductsCatalog = () => {
           {/* ============ Products Area ============ */}
           <section aria-label={isBangla ? "পণ্য" : "Products"}>
             {/* Unified Desktop Results & Sort Toolbar */}
-            <div className="mb-4 hidden items-center justify-between gap-3 rounded-2xl border border-[#ece3d2] bg-white/85 px-4 py-2.5 shadow-2xs backdrop-blur-xs md:flex">
+            <div className="relative z-30 mb-4 hidden items-center justify-between gap-3 rounded-2xl border border-[#ece3d2] bg-white/85 px-4 py-2.5 shadow-2xs backdrop-blur-xs md:flex">
               <div className="flex flex-wrap items-center gap-2">
                 <p className="text-xs font-semibold text-[#4b5648] sm:text-sm">
                   {loading
@@ -1030,32 +1101,7 @@ const ProductsCatalog = () => {
                 <span className="text-xs font-medium text-[#6c7567]">
                   {isBangla ? "সাজান:" : "Sort by:"}
                 </span>
-                <div className="relative">
-                  <select
-                    value={sort}
-                    onChange={(event) => setSort(event.target.value)}
-                    aria-label={isBangla ? "পণ্য সাজান" : "Sort products"}
-                    className="cursor-pointer appearance-none rounded-full border border-[#e3dac7] bg-[#faf7f0] py-1.5 pl-3.5 pr-8 text-xs font-semibold text-[#1e3f25] outline-none transition focus:border-[#1e3f25]"
-                  >
-                    <option value="best-selling">
-                      {isBangla ? "সেরা বিক্রিত" : "Best selling"}
-                    </option>
-                    <option value="newest">{isBangla ? "নতুন" : "Newest"}</option>
-                    <option value="popular">
-                      {isBangla ? "জনপ্রিয়" : "Popular"}
-                    </option>
-                    <option value="price-low">
-                      {isBangla ? "দাম: কম থেকে বেশি" : "Price: low to high"}
-                    </option>
-                    <option value="price-high">
-                      {isBangla ? "দাম: বেশি থেকে কম" : "Price: high to low"}
-                    </option>
-                  </select>
-                  <ChevronDown
-                    size={13}
-                    className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-[#1e3f25]"
-                  />
-                </div>
+                <SortDropdown sort={sort} setSort={setSort} isBangla={isBangla} />
               </div>
             </div>
 

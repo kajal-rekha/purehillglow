@@ -50,11 +50,11 @@ export default function OverviewActivityPanels() {
   );
 
   return (
-    <div className="grid gap-6 xl:grid-cols-[1.6fr_1fr]">
+    <div className="grid gap-4 sm:gap-6 xl:grid-cols-[1.6fr_1fr]">
       {/* ============ Recent Orders Quick Action ============ */}
-      <section className="rounded-2xl border border-white/8 bg-[#10171e] p-5">
+      <section className="min-w-0 rounded-2xl border border-white/8 bg-[#10171e] p-4 sm:p-5">
         {/* ============ Panel Header ============ */}
-        <div className="mb-4 flex items-center justify-between">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 className="text-sm font-bold text-white">
               {isBangla
@@ -95,9 +95,9 @@ export default function OverviewActivityPanels() {
                 className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/6 bg-[#0b1015] p-3.5"
               >
                 {/* ============ Order Summary Info ============ */}
-                <div>
-                  <div className="flex items-center gap-2">
-                    <span className="font-mono text-xs font-bold text-white">
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="break-all font-mono text-xs font-bold text-white">
                       {order.tran_id}
                     </span>
                     <span className="text-xs font-bold text-emerald-400">

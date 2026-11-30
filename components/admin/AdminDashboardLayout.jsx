@@ -816,7 +816,7 @@ export default function AdminDashboardLayout({ activeSection = "overview", child
 
   return (
     <AdminDashboardContext.Provider value={contextValue}>
-      <div className="flex min-h-screen bg-[#080c0f] text-slate-100">
+      <div className="flex min-h-screen overflow-x-clip bg-[#080c0f] text-slate-100">
         {/* ============ Mobile Sidebar Backdrop ============ */}
         {sidebarOpen && (
           <button
@@ -829,7 +829,7 @@ export default function AdminDashboardLayout({ activeSection = "overview", child
 
         {/* ============ Fixed Left Sidebar ============ */}
         <aside
-          className={`fixed inset-y-0 left-0 z-40 flex h-screen w-72 shrink-0 flex-col border-r border-white/8 bg-[#0a0f15] transition-transform duration-300 lg:translate-x-0 ${sidebarOpen ? "translate-x-0" : "-translate-x-full"
+          className={`fixed inset-y-0 left-0 z-40 flex h-screen w-[min(18rem,85vw)] shrink-0 flex-col border-r border-white/8 bg-[#0a0f15] transition-transform duration-300 lg:w-72 lg:translate-x-0 ${sidebarOpen ? "translate-x-0" : "-translate-x-full"
             }`}
         >
           {/* ============ Brand Logo Header ============ */}
@@ -971,28 +971,29 @@ export default function AdminDashboardLayout({ activeSection = "overview", child
         {/* ============ Main Content Area ============ */}
         <div className="flex min-w-0 flex-1 flex-col lg:pl-72">
           {/* ============ Top Sticky Header ============ */}
-          <header className="sticky top-0 z-30 flex h-18 items-center justify-between border-b border-white/8 bg-[#0a0f15]/90 px-4 backdrop-blur-md sm:px-7">
-            <div className="flex items-center gap-3">
+          <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-2 border-b border-white/8 bg-[#0a0f15]/90 px-3 backdrop-blur-md sm:h-18 sm:px-6 lg:px-7">
+            <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-3">
               <button
                 type="button"
                 onClick={() => setSidebarOpen(true)}
-                className="rounded-xl border border-white/10 bg-white/5 p-2 text-slate-300 hover:text-white lg:hidden"
+                className="shrink-0 rounded-xl border border-white/10 bg-white/5 p-2 text-slate-300 hover:text-white lg:hidden"
+                aria-label="Open menu"
               >
-                <Menu size={19} />
+                <Menu size={18} />
               </button>
 
               {/* ============ Breadcrumb & Date ============ */}
-              <div>
-                <div className="flex items-center gap-2 text-xs">
-                  <Link href="/adminDashboard" className="font-semibold text-slate-400 hover:text-white">
+              <div className="min-w-0">
+                <div className="flex items-center gap-1.5 text-xs sm:gap-2">
+                  <Link href="/adminDashboard" className="hidden shrink-0 font-semibold text-slate-400 hover:text-white sm:inline">
                     Pure Hill Glow
                   </Link>
-                  <span className="text-slate-600">/</span>
-                  <span className="font-bold capitalize text-emerald-400">
+                  <span className="hidden text-slate-600 sm:inline">/</span>
+                  <span className="truncate font-bold capitalize text-emerald-400">
                     {isBangla ? activeNavItem?.bn : activeNavItem?.en}
                   </span>
                 </div>
-                <p className="mt-0.5 hidden items-center gap-2 text-[11px] text-slate-400 sm:flex">
+                <p className="mt-0.5 hidden items-center gap-2 text-[11px] text-slate-400 md:flex">
                   <Calendar size={12} className="text-slate-500" />
                   <span>
                     {new Date().toLocaleDateString(isBangla ? "bn-BD" : "en-US", {
@@ -1011,7 +1012,7 @@ export default function AdminDashboardLayout({ activeSection = "overview", child
               </div>
             </div>
 
-            <div className="flex items-center gap-2.5">
+            <div className="flex shrink-0 items-center gap-1.5 sm:gap-2.5">
               {/* ============ Quick Storefront Link ============ */}
               <Link
                 href="/"
@@ -1023,29 +1024,29 @@ export default function AdminDashboardLayout({ activeSection = "overview", child
                 <ExternalLink size={12} />
               </Link>
 
-              {/* ============ Order & Message Notifications Bell ============ */}
+              {/* ============ Order, Message & Review Notifications Bell ============ */}
               <div className="relative" data-notif-dropdown>
                 <button
                   type="button"
                   onClick={handleToggleNotifications}
                   aria-label={isBangla ? "নোটিফিকেশন" : "Notifications"}
-                  className={`relative flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl border transition ${showNotifDropdown
+                  className={`relative flex h-8 w-8 cursor-pointer items-center justify-center rounded-xl border transition sm:h-9 sm:w-9 ${showNotifDropdown
                     ? "border-emerald-500/50 bg-emerald-500/15 text-emerald-400"
                     : unreadNotifications.length > 0
                       ? "border-amber-500/40 bg-amber-500/10 text-amber-400 hover:border-amber-400"
                       : "border-white/10 bg-[#11181f] text-slate-300 hover:border-emerald-500/40 hover:text-emerald-400"
                     }`}
                 >
-                  <Bell size={16} className={unreadNotifications.length > 0 ? "animate-pulse" : ""} />
+                  <Bell size={15} className={unreadNotifications.length > 0 ? "animate-pulse" : ""} />
                   {unreadNotifications.length > 0 && (
-                    <span className="absolute -right-1.5 -top-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-rose-500 px-1 text-[10px] font-extrabold text-white shadow-md shadow-rose-500/40">
+                    <span className="absolute -right-1.5 -top-1.5 flex h-4.5 min-w-4.5 items-center justify-center rounded-full bg-rose-500 px-1 text-[9px] font-extrabold text-white shadow-md shadow-rose-500/40 sm:h-5 sm:min-w-5 sm:text-[10px]">
                       {unreadNotifications.length > 99 ? "99+" : unreadNotifications.length}
                     </span>
                   )}
                 </button>
 
                 {showNotifDropdown && (
-                  <div className="absolute right-0 z-40 mt-2 w-80 overflow-hidden rounded-2xl border border-white/12 bg-[#10171e] shadow-2xl sm:w-96">
+                  <div className="fixed inset-x-3 top-16 z-50 overflow-hidden rounded-2xl border border-white/12 bg-[#10171e] shadow-2xl sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:mt-2 sm:w-96">
                     <div className="flex items-center justify-between border-b border-white/8 bg-[#0c1218] px-4 py-3">
                       <div className="flex items-center gap-2">
                         <Bell size={14} className="text-emerald-400" />
@@ -1215,7 +1216,7 @@ export default function AdminDashboardLayout({ activeSection = "overview", child
                     key={langKey}
                     type="button"
                     onClick={() => dispatch(setLanguage(langKey))}
-                    className={`cursor-pointer px-2.5 py-1.5 text-[11px] font-bold uppercase transition ${language === langKey
+                    className={`cursor-pointer px-2 py-1 text-[10px] font-bold uppercase transition sm:px-2.5 sm:py-1.5 sm:text-[11px] ${language === langKey
                       ? "bg-emerald-500 text-slate-950"
                       : "text-slate-400 hover:text-white"
                       }`}
@@ -1230,7 +1231,8 @@ export default function AdminDashboardLayout({ activeSection = "overview", child
                 type="button"
                 onClick={fetchAdminData}
                 disabled={loading}
-                className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-white/10 bg-[#11181f] px-3.5 py-2 text-xs font-semibold text-slate-200 transition hover:border-emerald-500/40 hover:text-emerald-400"
+                aria-label={isBangla ? "রিফ্রেশ" : "Sync Data"}
+                className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-white/10 bg-[#11181f] p-2 text-xs font-semibold text-slate-200 transition hover:border-emerald-500/40 hover:text-emerald-400 sm:px-3.5 sm:py-2"
               >
                 <RefreshCw size={14} className={loading ? "animate-spin" : ""} />
                 <span className="hidden sm:inline">{isBangla ? "রিফ্রেশ" : "Sync Data"}</span>
@@ -1239,7 +1241,7 @@ export default function AdminDashboardLayout({ activeSection = "overview", child
           </header>
 
           {/* ============ Page Main Content ============ */}
-          <main className="flex-1 p-4 sm:p-7">{children}</main>
+          <main className="min-w-0 flex-1 overflow-x-clip p-3 sm:p-5 lg:p-7">{children}</main>
         </div>
       </div>
     </AdminDashboardContext.Provider>

@@ -344,7 +344,7 @@ function AdminProductsContent() {
     return (
         <div className="space-y-5">
             <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/8 bg-[#10171e] p-4">
-                <div className="relative flex items-center sm:w-80">
+                <div className="relative flex w-full items-center sm:w-80">
                     <Search
                         size={15}
                         className="pointer-events-none absolute left-3.5 text-slate-500"
@@ -376,7 +376,7 @@ function AdminProductsContent() {
             {showProductModal && (
                 <form
                     onSubmit={handleSaveProduct}
-                    className="space-y-5 rounded-2xl border border-emerald-500/30 bg-[#10171e] p-6 shadow-2xl"
+                    className="space-y-5 rounded-2xl border border-emerald-500/30 bg-[#10171e] p-4 shadow-2xl sm:p-6"
                 >
                     <div className="flex items-center justify-between border-b border-white/8 pb-3.5">
                         <div>

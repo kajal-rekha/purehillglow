@@ -153,7 +153,7 @@ function ReviewsContent() {
       </div>
 
       {/* KPI Summary Cards */}
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <div className="grid grid-cols-1 gap-3 min-[340px]:grid-cols-2 sm:grid-cols-4">
         <div className="rounded-2xl border border-white/8 bg-[#10161d] p-4">
           <p className="text-[11px] font-medium text-slate-400">
             {isBangla ? "মোট রিভিউ" : "Total Reviews"}
