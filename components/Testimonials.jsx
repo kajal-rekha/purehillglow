@@ -1,73 +1,148 @@
 "use client";
 
-import { useSelector } from "react-redux";
+import axios from "axios";
 import { BadgeCheck, Leaf, MapPin, MessageSquareQuote, Quote, Star } from "lucide-react";
+import Link from "next/link";
+import { useEffect, useMemo, useState } from "react";
+import { useSelector } from "react-redux";
 
-const testimonials = {
+const fallbackTestimonials = {
   en: [
     {
-      quote:
+      _id: "starter-1",
+      comment:
         "The products feel wonderfully gentle on my skin, and I love knowing they are authentic botanical skincare sourced straight from Bandarban.",
       name: "Tamla Jannat",
       location: "Chattogram",
-      initials: "TJ",
-      product: "Natural Thanaka Care",
+      productName: "Natural Thanaka Care",
+      rating: 5,
+      verified: true,
     },
     {
-      quote:
+      _id: "starter-2",
+      comment:
         "I tried the Win Win Thanaka Cake and really loved the cooling, fresh feeling after every use. My skin looks noticeably brighter and calmer.",
       name: "Marma Sweety",
       location: "Bandarban",
-      initials: "MS",
-      product: "Win Win Thanaka Cake",
+      productName: "Win Win Thanaka Cake",
+      rating: 5,
+      verified: true,
     },
     {
-      quote:
+      _id: "starter-3",
+      comment:
         "Authentic products, careful packaging, and super smooth Cash on Delivery. Truly my favorite place for original Burmese & Thai skincare.",
       name: "Sadia Afrin",
       location: "Dhaka",
-      initials: "SA",
-      product: "Thai Herbal Soap Collection",
+      productName: "Thai Herbal Soap Collection",
+      rating: 5,
+      verified: true,
     },
   ],
   bn: [
     {
-      quote:
+      _id: "starter-1",
+      comment:
         "পণ্যগুলো ত্বকে বেশ কোমল লাগে, আর বান্দরবান থেকে সরাসরি সংগৃহীত আসল প্রাকৃতিক স্কিনকেয়ার পেয়ে আমি খুবই সন্তুষ্ট।",
       name: "তামলা জান্নাত",
       location: "চট্টগ্রাম",
-      initials: "ত",
-      product: "ন্যাচারাল থানাকা কেয়ার",
+      productName: "ন্যাচারাল থানাকা কেয়ার",
+      rating: 5,
+      verified: true,
     },
     {
-      quote:
+      _id: "starter-2",
+      comment:
         "উইন উইন থানাকা কেক ব্যবহার করে দারুণ লেগেছে। ব্যবহারের পর ত্বকে বেশ সতেজ ও শীতল অনুভূতি হয় এবং কালচে ভাবও কমেছে।",
       name: "মারমা সুইটি",
       location: "বান্দরবান",
-      initials: "ম",
-      product: "উইন উইন থানাকা কেক",
+      productName: "উইন উইন থানাকা কেক",
+      rating: 5,
+      verified: true,
     },
     {
-      quote:
+      _id: "starter-3",
+      comment:
         "১০০% অরিজিনাল পণ্য, সুন্দর প্যাকেজিং আর ঝামেলাহীন ক্যাশ অন ডেলিভারি। খাঁটি বার্মিজ ও থাই স্কিনকেয়ারের জন্য সেরা ঠিকানা।",
       name: "সাদিয়া আফরিন",
       location: "ঢাকা",
-      initials: "স",
-      product: "থাই হারবাল সাবান সংগ্রহ",
+      productName: "থাই হারবাল সাবান সংগ্রহ",
+      rating: 5,
+      verified: true,
     },
   ],
+};
+
+const getInitials = (name = "") => {
+  const parts = String(name).trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return "PH";
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+};
+
+const getReviewField = (review, field, language) => {
+  const lang = language === "bn" ? "bn" : "en";
+  return review?.translations?.[lang]?.[field] || review?.[field] || "";
 };
 
 const Testimonials = () => {
   const language = useSelector((state) => state.language.language);
   const isBangla = language === "bn";
-  const reviews = testimonials[language] || testimonials.en;
+
+  const [dbReviews, setDbReviews] = useState([]);
+  const [loadingReviews, setLoadingReviews] = useState(true);
+  const [showAll, setShowAll] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    axios
+      .get("/api/reviews")
+      .then(({ data }) => {
+        if (active && Array.isArray(data)) {
+          setDbReviews(data);
+        }
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (active) setLoadingReviews(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const displayedReviews = useMemo(() => {
+    const starter = fallbackTestimonials[language] || fallbackTestimonials.en;
+    const merged =
+      dbReviews.length >= 3
+        ? dbReviews
+        : [...dbReviews, ...starter.slice(0, Math.max(0, 3 - dbReviews.length))];
+    return showAll ? merged : merged.slice(0, 6);
+  }, [dbReviews, language, showAll]);
+
+  const totalLiveCount = dbReviews.length;
+
+  const formatDate = (dateStr) => {
+    if (!dateStr) return "";
+    try {
+      return new Date(dateStr).toLocaleDateString(isBangla ? "bn-BD" : "en-BD", {
+        day: "numeric",
+        month: "short",
+        year: "numeric",
+      });
+    } catch {
+      return "";
+    }
+  };
 
   return (
-    <section className="relative w-full overflow-hidden bg-gradient-to-b from-[#faf6ee] via-[#fffdf8] to-[#faf6ee] py-12 sm:py-16">
+    <section
+      id="customer-reviews"
+      className="relative w-full overflow-hidden bg-gradient-to-b from-[#faf6ee] via-[#fffdf8] to-[#faf6ee] py-12 sm:py-16"
+    >
       {/* ============ Subtle Ambient Botanical Glow ============ */}
       <div className="pointer-events-none absolute -left-20 top-1/2 h-64 w-64 -translate-y-1/2 rounded-full bg-[#dce8d4]/35 blur-3xl" />
-      <div className="pointer-events-none absolute -right-20 top-1/3 h-64 w-64 rounded-full bg-[#ebd9b4]/35 blur-3xl" />
+      <div className="pointer-events-none absolute -right-20 top-1/3 h-64 w-64 -translate-y-1/2 rounded-full bg-[#ebd9b4]/35 blur-3xl" />
 
       <div className="wrapper relative z-10 px-4">
         {/* ============ Editorial Section Header ============ */}
@@ -96,74 +171,129 @@ const Testimonials = () => {
 
         {/* ============ Editorial Review Cards ============ */}
         <div className="grid gap-5 md:grid-cols-3">
-          {reviews.map((review) => (
-            <article
-              key={review.name}
-              className="group relative flex flex-col overflow-hidden rounded-3xl border border-[#e9e0cf] bg-white p-6 shadow-[0_12px_34px_rgba(24,52,30,0.05)] transition-all duration-300 hover:-translate-y-1.5 hover:border-[#c8d5bf] hover:shadow-[0_18px_42px_rgba(24,52,30,0.1)]"
-            >
-              {/* Top Row: Quote Badge + Stars */}
-              <div className="mb-4 flex items-center justify-between gap-2">
-                <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#f7f2e5] text-[#b8893b] transition-colors group-hover:bg-[#1e3f25] group-hover:text-[#efc477]">
-                  <Quote size={18} />
-                </span>
+          {displayedReviews.map((review) => {
+            const ratingValue = Math.min(5, Math.max(1, Number(review.rating) || 5));
+            const reviewDate = formatDate(review.createdAt);
+            const displayTitle = getReviewField(review, "title", language);
+            const displayComment = getReviewField(review, "comment", language);
+            const displayProductName = getReviewField(review, "productName", language);
+            const displayLocation =
+              getReviewField(review, "location", language) ||
+              (isBangla ? "বাংলাদেশ" : "Bangladesh");
 
-                <div
-                  className="flex items-center gap-0.5 text-[#d4a03a]"
-                  aria-label={
-                    isBangla ? "৫ এর মধ্যে ৫ স্টার" : "5 out of 5 stars"
-                  }
-                >
-                  {Array.from({ length: 5 }, (_, index) => (
-                    <Star
-                      key={index}
-                      size={13}
-                      fill="currentColor"
-                      strokeWidth={1}
-                    />
-                  ))}
-                </div>
-              </div>
-
-              {/* Quote Body */}
-              <p className="flex-1 text-left !text-[13px] leading-relaxed text-[#3a4739] sm:!text-sm sm:leading-7">
-                &ldquo;{review.quote}&rdquo;
-              </p>
-
-              {/* Purchased Product Tag */}
-              {review.product && (
-                <div className="mt-4">
-                  <span className="inline-flex items-center gap-1.5 rounded-full border border-[#dce6d5] bg-[#f4f8f1] px-3 py-1 text-[10px] font-semibold text-[#1e4326]">
-                    <Leaf size={10} className="text-[#45723c]" />
-                    {review.product}
+            return (
+              <article
+                key={review._id}
+                className="group relative flex flex-col overflow-hidden rounded-3xl border border-[#e9e0cf] bg-white p-6 shadow-[0_12px_34px_rgba(24,52,30,0.05)] transition-all duration-300 hover:-translate-y-1.5 hover:border-[#c8d5bf] hover:shadow-[0_18px_42px_rgba(24,52,30,0.1)]"
+              >
+                {/* Top Row: Quote Badge + Stars */}
+                <div className="mb-4 flex items-center justify-between gap-2">
+                  <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#f7f2e5] text-[#b8893b] transition-colors group-hover:bg-[#1e3f25] group-hover:text-[#efc477]">
+                    <Quote size={18} />
                   </span>
-                </div>
-              )}
 
-              {/* Reviewer Footer */}
-              <div className="mt-5 flex items-center justify-between gap-3 border-t border-[#f0e9db] pt-4">
-                <div className="flex items-center gap-3">
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#1e3f25] to-[#34613b] font-playfair text-xs font-bold text-[#f4d799] shadow-xs">
-                    {review.initials}
-                  </span>
-                  <div className="min-w-0">
-                    <p className="truncate !text-xs font-bold text-[#162d1b] sm:!text-[13px]">
-                      {review.name}
-                    </p>
-                    <p className="mt-0.5 inline-flex items-center gap-1 !text-[11px] text-[#6d7769]">
-                      <MapPin size={10} className="text-[#8a9486]" />
-                      {review.location}
-                    </p>
+                  <div
+                    className="flex items-center gap-0.5 text-[#d4a03a]"
+                    aria-label={
+                      isBangla
+                        ? `৫ এর মধ্যে ${ratingValue} স্টার`
+                        : `${ratingValue} out of 5 stars`
+                    }
+                  >
+                    {Array.from({ length: 5 }, (_, index) => (
+                      <Star
+                        key={index}
+                        size={13}
+                        fill={index < ratingValue ? "currentColor" : "none"}
+                        className={index < ratingValue ? "text-[#d4a03a]" : "text-[#e0d8c8]"}
+                        strokeWidth={1.3}
+                      />
+                    ))}
                   </div>
                 </div>
 
-                <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#eef4e8] px-2.5 py-1 text-[10px] font-semibold text-[#234d2c]">
-                  <BadgeCheck size={12} className="text-[#2f6b3a]" />
-                  {isBangla ? "ভেরিফায়েড" : "Verified"}
-                </span>
-              </div>
-            </article>
-          ))}
+                {/* Optional Review Title */}
+                {displayTitle && (
+                  <h3 className="mb-1.5 text-left text-sm font-bold text-[#162d1b]">
+                    {displayTitle}
+                  </h3>
+                )}
+
+                {/* Quote Body */}
+                <p className="flex-1 text-left !text-[13px] leading-relaxed text-[#3a4739] sm:!text-sm sm:leading-7">
+                  &ldquo;{displayComment}&rdquo;
+                </p>
+
+                {/* Purchased Product Tag */}
+                {displayProductName && (
+                  <div className="mt-4">
+                    {review.product_id ? (
+                      <Link
+                        href={`/products/${review.product_id}`}
+                        className="inline-flex items-center gap-1.5 rounded-full border border-[#dce6d5] bg-[#f4f8f1] px-3 py-1 text-[10px] font-semibold text-[#1e4326] transition hover:border-[#24452c]/35 hover:bg-[#e7f1e1]"
+                      >
+                        <Leaf size={10} className="text-[#45723c]" />
+                        {displayProductName}
+                      </Link>
+                    ) : (
+                      <span className="inline-flex items-center gap-1.5 rounded-full border border-[#dce6d5] bg-[#f4f8f1] px-3 py-1 text-[10px] font-semibold text-[#1e4326]">
+                        <Leaf size={10} className="text-[#45723c]" />
+                        {displayProductName}
+                      </span>
+                    )}
+                  </div>
+                )}
+
+                {/* Reviewer Footer */}
+                <div className="mt-5 flex items-center justify-between gap-3 border-t border-[#f0e9db] pt-4">
+                  <div className="flex min-w-0 items-center gap-3">
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#1e3f25] to-[#34613b] font-playfair text-xs font-bold text-[#f4d799] shadow-xs">
+                      {getInitials(review.name)}
+                    </span>
+                    <div className="min-w-0">
+                      <p className="truncate !text-xs font-bold text-[#162d1b] sm:!text-[13px]">
+                        {review.name}
+                      </p>
+                      <p className="mt-0.5 inline-flex items-center gap-1 !text-[11px] text-[#6d7769]">
+                        <MapPin size={10} className="text-[#8a9486]" />
+                        <span>{displayLocation}</span>
+                        {reviewDate && (
+                          <span className="text-[#a0a89d]">· {reviewDate}</span>
+                        )}
+                      </p>
+                    </div>
+                  </div>
+
+                  {review.verified !== false && (
+                    <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#eef4e8] px-2.5 py-1 text-[10px] font-semibold text-[#234d2c]">
+                      <BadgeCheck size={12} className="text-[#2f6b3a]" />
+                      {isBangla ? "ভেরিফায়েড" : "Verified"}
+                    </span>
+                  )}
+                </div>
+              </article>
+            );
+          })}
         </div>
+
+        {/* Show More / Less Toggle when > 6 live reviews */}
+        {!loadingReviews && totalLiveCount > 6 && (
+          <div className="mt-8 flex justify-center">
+            <button
+              type="button"
+              onClick={() => setShowAll((prev) => !prev)}
+              className="cursor-pointer rounded-full border border-[#d6ccb7] bg-white px-5 py-2 text-xs font-semibold text-[#1e3f25] shadow-2xs transition hover:border-[#1e3f25] hover:bg-[#faf6ee]"
+            >
+              {showAll
+                ? isBangla
+                  ? "কম দেখুন"
+                  : "Show Fewer Reviews"
+                : isBangla
+                ? `সব রিভিউ দেখুন (${totalLiveCount})`
+                : `View All Reviews (${totalLiveCount})`}
+            </button>
+          </div>
+        )}
       </div>
     </section>
   );

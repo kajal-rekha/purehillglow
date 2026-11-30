@@ -22,6 +22,7 @@ import {
   RefreshCw,
   Settings,
   ShieldCheck,
+  Star,
   Truck,
   UserRound,
   Users,
@@ -148,6 +149,7 @@ export const SECTION_ROUTES = {
   heros: "/adminDashboard/heros",
   users: "/adminDashboard/customers",
   messages: "/adminDashboard/messages",
+  reviews: "/adminDashboard/reviews",
   profile: "/adminDashboard/profile",
 };
 
@@ -161,10 +163,12 @@ const adminStoreCache = {
   heroes: [],
   users: [],
   messages: [],
+  reviews: [],
 };
 
 const SEEN_ORDERS_STORAGE_KEY = "phg_admin_seen_order_ids";
 const SEEN_MESSAGES_STORAGE_KEY = "phg_admin_seen_message_ids";
+const SEEN_REVIEWS_STORAGE_KEY = "phg_admin_seen_review_ids";
 const AdminDashboardContext = createContext(null);
 
 export const useAdminDashboard = () => {
@@ -190,13 +194,15 @@ export default function AdminDashboardLayout({ activeSection = "overview", child
   const [loading, setLoading] = useState(false);
   const [updatingOrderId, setUpdatingOrderId] = useState("");
 
-  /* ============ Order & Message Notification State ============ */
+  /* ============ Order, Message & Review Notification State ============ */
   const [seenOrderIds, setSeenOrderIds] = useState(null);
   const [seenMessageIds, setSeenMessageIds] = useState(null);
+  const [seenReviewIds, setSeenReviewIds] = useState(null);
   const [showNotifDropdown, setShowNotifDropdown] = useState(false);
   const [checkedSnapshot, setCheckedSnapshot] = useState([]);
   const knownOrderIdsRef = useRef(null);
   const knownMessageIdsRef = useRef(null);
+  const knownReviewIdsRef = useRef(null);
 
   /* ============ Shared Data Stores (Initialized from Cache) ============ */
   const [orders, setOrdersState] = useState(adminStoreCache.orders);
@@ -206,6 +212,7 @@ export default function AdminDashboardLayout({ activeSection = "overview", child
   const [heroes, setHeroesState] = useState(adminStoreCache.heroes);
   const [users, setUsersState] = useState(adminStoreCache.users);
   const [messages, setMessagesState] = useState(adminStoreCache.messages);
+  const [reviews, setReviewsState] = useState(adminStoreCache.reviews);
 
   /* ============ Cache-Synced Setters ============ */
   const setOrders = useCallback((updater) => {
@@ -264,6 +271,14 @@ export default function AdminDashboardLayout({ activeSection = "overview", child
     });
   }, []);
 
+  const setReviews = useCallback((updater) => {
+    setReviewsState((prev) => {
+      const next = typeof updater === "function" ? updater(prev) : updater;
+      adminStoreCache.reviews = next;
+      return next;
+    });
+  }, []);
+
   /* ============ Load Seen Order & Message IDs from LocalStorage ============ */
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -280,6 +295,13 @@ export default function AdminDashboardLayout({ activeSection = "overview", child
       setSeenMessageIds(Array.isArray(parsedMsgs) ? parsedMsgs : []);
     } catch {
       setSeenMessageIds([]);
+    }
+    try {
+      const rawRevs = localStorage.getItem(SEEN_REVIEWS_STORAGE_KEY);
+      const parsedRevs = rawRevs ? JSON.parse(rawRevs) : null;
+      setSeenReviewIds(Array.isArray(parsedRevs) ? parsedRevs : []);
+    } catch {
+      setSeenReviewIds([]);
     }
   }, []);
 
@@ -320,6 +342,18 @@ export default function AdminDashboardLayout({ activeSection = "overview", child
     }
   }, []);
 
+  const persistSeenReviewIds = useCallback((ids) => {
+    const uniqueIds = Array.from(new Set(ids));
+    setSeenReviewIds(uniqueIds);
+    if (typeof window !== "undefined") {
+      try {
+        localStorage.setItem(SEEN_REVIEWS_STORAGE_KEY, JSON.stringify(uniqueIds));
+      } catch {
+        /* ignore storage errors */
+      }
+    }
+  }, []);
+
   useEffect(() => {
     if (orders.length === 0 || seenOrderIds === null) return;
     if (typeof window !== "undefined" && localStorage.getItem(SEEN_ORDERS_STORAGE_KEY) === null) {
@@ -346,15 +380,22 @@ export default function AdminDashboardLayout({ activeSection = "overview", child
     return messages.filter((m) => m.status === "unread" && !seenSet.has(m._id));
   }, [messages, seenMessageIds]);
 
+  const unreadReviews = useMemo(() => {
+    if (!seenReviewIds) return [];
+    const seenSet = new Set(seenReviewIds);
+    return reviews.filter((r) => !seenSet.has(r._id));
+  }, [reviews, seenReviewIds]);
+
   const unreadNotifications = useMemo(() => {
     const combined = [
       ...unreadOrders.map((o) => ({ type: "order", ...o })),
       ...unreadMessages.map((m) => ({ type: "message", ...m })),
+      ...unreadReviews.map((r) => ({ type: "review", ...r })),
     ];
     return combined.sort(
       (a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0)
     );
-  }, [unreadOrders, unreadMessages]);
+  }, [unreadOrders, unreadMessages, unreadReviews]);
 
   const handleToggleNotifications = () => {
     if (showNotifDropdown) {
@@ -370,11 +411,15 @@ export default function AdminDashboardLayout({ activeSection = "overview", child
     if (unreadMessages.length > 0) {
       persistSeenMessageIds([...(seenMessageIds || []), ...messages.map((m) => m._id)]);
     }
+    if (unreadReviews.length > 0) {
+      persistSeenReviewIds([...(seenReviewIds || []), ...reviews.map((r) => r._id)]);
+    }
   };
 
   const handleClearNotifications = () => {
     persistSeenOrderIds([...(seenOrderIds || []), ...orders.map((o) => o._id)]);
     persistSeenMessageIds([...(seenMessageIds || []), ...messages.map((m) => m._id)]);
+    persistSeenReviewIds([...(seenReviewIds || []), ...reviews.map((r) => r._id)]);
     setCheckedSnapshot([]);
     setShowNotifDropdown(false);
   };
@@ -402,7 +447,7 @@ export default function AdminDashboardLayout({ activeSection = "overview", child
     setLoading(true);
     try {
       const headers = { Authorization: `Bearer ${token}` };
-      const [ordersRes, prodsRes, catsRes, subsRes, herosRes, usersRes, msgsRes] =
+      const [ordersRes, prodsRes, catsRes, subsRes, herosRes, usersRes, msgsRes, reviewsRes] =
         await Promise.allSettled([
           axios.get("/api/orders", { headers }),
           axios.get("/api/products"),
@@ -411,6 +456,7 @@ export default function AdminDashboardLayout({ activeSection = "overview", child
           axios.get("/api/heros"),
           axios.get("/api/users", { headers }),
           axios.get("/api/messages", { headers }),
+          axios.get("/api/reviews?all=true", { headers }),
         ]);
 
       const extract = (res) =>
@@ -441,11 +487,17 @@ export default function AdminDashboardLayout({ activeSection = "overview", child
         setMessages(msgs);
       }
 
+      const revs = extract(reviewsRes);
+      if (revs) {
+        knownReviewIdsRef.current = new Set(revs.map((r) => r._id));
+        setReviews(revs);
+      }
+
       adminStoreCache.hydrated = true;
     } finally {
       setLoading(false);
     }
-  }, [token, isAdmin, setOrders, setProducts, setCategories, setSubcategories, setHeroes, setUsers, setMessages]);
+  }, [token, isAdmin, setOrders, setProducts, setCategories, setSubcategories, setHeroes, setUsers, setMessages, setReviews]);
 
   useEffect(() => {
     if (!adminStoreCache.hydrated) {
@@ -453,18 +505,20 @@ export default function AdminDashboardLayout({ activeSection = "overview", child
     } else {
       knownOrderIdsRef.current = new Set(adminStoreCache.orders.map((o) => o._id));
       knownMessageIdsRef.current = new Set(adminStoreCache.messages.map((m) => m._id));
+      knownReviewIdsRef.current = new Set(adminStoreCache.reviews.map((r) => r._id));
     }
   }, [fetchAdminData]);
 
-  /* ============ Background Polling for New Orders & Messages ============ */
+  /* ============ Background Polling for New Orders, Messages & Reviews ============ */
   useEffect(() => {
     if (!token || !isAdmin) return;
     const interval = setInterval(async () => {
       try {
         const headers = { Authorization: `Bearer ${token}` };
-        const [ordersRes, msgsRes] = await Promise.allSettled([
+        const [ordersRes, msgsRes, reviewsRes] = await Promise.allSettled([
           axios.get("/api/orders", { headers }),
           axios.get("/api/messages", { headers }),
+          axios.get("/api/reviews?all=true", { headers }),
         ]);
 
         if (ordersRes.status === "fulfilled" && Array.isArray(ordersRes.value.data)) {
@@ -498,12 +552,28 @@ export default function AdminDashboardLayout({ activeSection = "overview", child
           knownMessageIdsRef.current = new Set(msgData.map((m) => m._id));
           setMessages(msgData);
         }
+
+        if (reviewsRes.status === "fulfilled" && Array.isArray(reviewsRes.value.data)) {
+          const revData = reviewsRes.value.data;
+          if (knownReviewIdsRef.current) {
+            const newlyArrivedRevs = revData.filter((r) => !knownReviewIdsRef.current.has(r._id));
+            if (newlyArrivedRevs.length > 0) {
+              toast.success(
+                isBangla
+                  ? `নতুন ${newlyArrivedRevs.length}টি কাস্টমার রিভিউ এসেছে!`
+                  : `${newlyArrivedRevs.length} new customer review${newlyArrivedRevs.length > 1 ? "s" : ""} received!`
+              );
+            }
+          }
+          knownReviewIdsRef.current = new Set(revData.map((r) => r._id));
+          setReviews(revData);
+        }
       } catch {
         /* ignore background polling failures */
       }
     }, 15000);
     return () => clearInterval(interval);
-  }, [token, isAdmin, isBangla, setOrders, setMessages]);
+  }, [token, isAdmin, isBangla, setOrders, setMessages, setReviews]);
 
   /* ============ Order Helpers & Actions ============ */
   const formatPrice = useCallback(
@@ -583,6 +653,8 @@ export default function AdminDashboardLayout({ activeSection = "overview", child
       setUsers,
       messages,
       setMessages,
+      reviews,
+      setReviews,
       unreadMessageCount,
       orderCounts,
       formatPrice,
@@ -613,6 +685,8 @@ export default function AdminDashboardLayout({ activeSection = "overview", child
       setUsers,
       messages,
       setMessages,
+      reviews,
+      setReviews,
       unreadMessageCount,
       orderCounts,
       formatPrice,
@@ -717,6 +791,15 @@ export default function AdminDashboardLayout({ activeSection = "overview", child
           bn: "কাস্টমার মেসেজ",
           badge: unreadMessageCount || messages.length || null,
           badgeColor: unreadMessageCount ? "bg-emerald-500 text-slate-950" : undefined,
+        },
+        {
+          key: "reviews",
+          href: "/adminDashboard/reviews",
+          icon: Star,
+          en: "Reviews",
+          bn: "কাস্টমার রিভিউ",
+          badge: reviews.length || null,
+          badgeColor: reviews.length ? "bg-amber-400 text-slate-950" : undefined,
         },
       ],
     },
@@ -967,7 +1050,7 @@ export default function AdminDashboardLayout({ activeSection = "overview", child
                       <div className="flex items-center gap-2">
                         <Bell size={14} className="text-emerald-400" />
                         <h3 className="text-xs font-bold text-white">
-                          {isBangla ? "নোটিফিকেশন (অর্ডার ও মেসেজ)" : "Notifications (Orders & Messages)"}
+                          {isBangla ? "নোটিফিকেশন (অর্ডার, মেসেজ ও রিভিউ)" : "Notifications"}
                         </h3>
                       </div>
                       {checkedSnapshot.length > 0 && (
@@ -991,14 +1074,56 @@ export default function AdminDashboardLayout({ activeSection = "overview", child
                         </p>
                         <p className="text-[11px] text-slate-500">
                           {isBangla
-                            ? "নতুন অর্ডার বা মেসেজ এলে এখানে দেখা যাবে"
-                            : "You are all caught up! New orders and messages will appear here."}
+                            ? "নতুন অর্ডার, মেসেজ বা রিভিউ এলে এখানে দেখা যাবে"
+                            : "You are all caught up! New orders, messages, and reviews will appear here."}
                         </p>
                       </div>
                     ) : (
                       <div className="max-h-80 divide-y divide-white/6 overflow-y-auto">
                         {checkedSnapshot.map((item) =>
-                          item.type === "message" ? (
+                          item.type === "review" ? (
+                            <button
+                              key={`rev-${item._id}`}
+                              type="button"
+                              onClick={() => {
+                                setShowNotifDropdown(false);
+                                setCheckedSnapshot([]);
+                                router.push("/adminDashboard/reviews");
+                              }}
+                              className="flex w-full cursor-pointer items-start justify-between gap-3 px-4 py-3 text-left transition hover:bg-white/[0.04]"
+                            >
+                              <div className="flex min-w-0 items-start gap-2.5">
+                                <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-amber-500/15 text-amber-400">
+                                  <Star size={13} fill="currentColor" />
+                                </span>
+                                <div className="min-w-0">
+                                  <p className="truncate text-xs font-bold text-white">
+                                    {item.name || "Customer"}{" "}
+                                    <span className="font-normal text-slate-400">
+                                      {isBangla ? "নতুন রিভিউ দিয়েছেন" : "posted a review"}
+                                    </span>
+                                  </p>
+                                  <p className="mt-0.5 truncate text-[11px] text-amber-300">
+                                    {`${item.rating || 5}★`}{" "}
+                                    {item.productName
+                                      ? `• ${item.productName}`
+                                      : item.title || item.comment}
+                                  </p>
+                                  <p className="mt-0.5 text-[10px] text-slate-400">
+                                    {new Date(item.createdAt).toLocaleString(isBangla ? "bn-BD" : "en-US", {
+                                      month: "short",
+                                      day: "numeric",
+                                      hour: "2-digit",
+                                      minute: "2-digit",
+                                    })}
+                                  </p>
+                                </div>
+                              </div>
+                              <span className="shrink-0 rounded-lg bg-amber-500/15 px-2 py-1 text-[10px] font-bold text-amber-300">
+                                {isBangla ? "রিভিউ" : "Review"}
+                              </span>
+                            </button>
+                          ) : item.type === "message" ? (
                             <button
                               key={`msg-${item._id}`}
                               type="button"

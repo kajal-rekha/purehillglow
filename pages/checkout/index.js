@@ -5,6 +5,7 @@ import toast from "react-hot-toast";
 import { useDispatch, useSelector } from "react-redux";
 import {
   ArrowRight,
+  Banknote,
   CheckCircle2,
   ChevronRight,
   Leaf,
@@ -346,13 +347,17 @@ const CheckoutPage = () => {
             onSubmit={handleSubmit}
             className="relative z-10 -mt-5 grid items-start gap-4 lg:grid-cols-[minmax(0,1.35fr)_minmax(300px,0.85fr)] lg:gap-5"
           >
-            <section className="overflow-hidden rounded-2xl border border-[#eee5d6] bg-white shadow-[0_8px_30px_rgba(54,58,39,0.07)]">
-              <header className="flex items-center justify-between border-b border-[#eee8df] px-4 py-3.5 sm:px-5">
-                <h2 className="font-playfair text-lg font-bold text-[#203c28]">
-                  {isBangla ? "ডেলিভারির তথ্য" : "Delivery details"}
-                </h2>
-                <ShieldCheck size={19} className="text-[#43804e]" />
-              </header>
+            <div className="space-y-4">
+              <section className="overflow-hidden rounded-2xl border border-[#eee5d6] bg-white shadow-[0_8px_30px_rgba(54,58,39,0.07)]">
+                <header className="flex items-center justify-between border-b border-[#eee8df] px-4 py-3.5 sm:px-5">
+                  <h2 className="flex items-center gap-2.5 font-playfair text-lg font-bold text-[#203c28]">
+                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#1e4326] font-sans text-xs font-bold text-white">
+                      {isBangla ? "১" : "1"}
+                    </span>
+                    <span>{isBangla ? "ডেলিভারির তথ্য" : "Delivery Details"}</span>
+                  </h2>
+                  <ShieldCheck size={19} className="text-[#43804e]" />
+                </header>
               <div className="space-y-5 p-4 sm:p-5">
                 <div className="flex items-start gap-3 rounded-xl bg-[#f0f2e4] p-3.5 text-sm text-[#344b31]">
                   <ShieldCheck
@@ -450,7 +455,42 @@ const CheckoutPage = () => {
                   </div>
                 </section>
               </div>
-            </section>
+              </section>
+
+              {/* ============ Step 2: Payment Method (COD) ============ */}
+              <section className="overflow-hidden rounded-2xl border border-[#eee5d6] bg-white p-4 shadow-[0_8px_30px_rgba(54,58,39,0.07)] sm:p-5">
+                <h2 className="mb-4 flex items-center gap-2.5 font-playfair text-lg font-bold text-[#203c28]">
+                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#1e4326] font-sans text-xs font-bold text-white">
+                    {isBangla ? "২" : "2"}
+                  </span>
+                  <span>{isBangla ? "পেমেন্ট মেথড" : "Payment Method"}</span>
+                </h2>
+
+                <div className="flex flex-col gap-3 rounded-2xl border-2 border-[#1e4326] bg-[#f5f9f6] p-4 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+                  <div className="flex items-start gap-3.5 sm:items-center">
+                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#1e4326] text-white shadow-xs">
+                      <Banknote size={21} />
+                    </span>
+                    <div className="min-w-0">
+                      <p className="text-sm font-bold text-[#162d1b]">
+                        {isBangla
+                          ? "ক্যাশ অন ডেলিভারি (COD)"
+                          : "Cash on Delivery (COD)"}
+                      </p>
+                      <p className="mt-0.5 text-xs leading-relaxed text-[#4f5d4e]">
+                        {isBangla
+                          ? "ক্যাশ অন ডেলিভারি (COD) — পণ্য হাতে পেয়ে যাচাই করে সরাসরি ডেলিভারি ম্যানের কাছে মূল্য পরিশোধ করুন।"
+                          : "Cash on Delivery (COD) — Pay cash directly to authorized delivery personnel upon inspecting your order."}
+                      </p>
+                    </div>
+                  </div>
+
+                  <span className="inline-flex w-fit shrink-0 items-center justify-center rounded-lg bg-[#1e4326] px-3 py-2 text-center text-[10px] font-extrabold uppercase leading-tight tracking-wider text-white sm:px-3.5">
+                    {isBangla ? "ডিফল্ট ও সক্রিয়" : "DEFAULT & ACTIVE"}
+                  </span>
+                </div>
+              </section>
+            </div>
 
             <aside className="overflow-hidden rounded-2xl border border-[#eee5d6] bg-white shadow-[0_8px_30px_rgba(54,58,39,0.07)] lg:sticky lg:top-32">
               <div className="flex items-center justify-between gap-2 bg-[#183d23] px-4 py-3 text-white">

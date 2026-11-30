@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/router";
 import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
+import ProductReviews from "@/components/ProductReviews";
 import {
   Award,
   Check,
@@ -1029,6 +1030,9 @@ const ProductDetailsPage = ({ initialProduct = null }) => {
             </div>
           </div>
         </section>
+
+        {/* ============ CUSTOMER REVIEWS & RATINGS ============ */}
+        <ProductReviews product={product} />
 
         {/* ============ RELATED PRODUCTS ============ */}
         {relatedProducts.length > 0 && (
