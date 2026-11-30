@@ -12,10 +12,12 @@ import {
   MapPin,
   MessageCircle,
   Package,
+  Printer,
   ShieldCheck,
   ShoppingBag,
 } from "lucide-react";
 import { clearCart } from "@/redux/features/cart/cartSlice";
+import { printOrderInvoice } from "@/lib/printInvoice";
 import { useState } from "react";
 
 const localized = (value, language) => {
@@ -149,6 +151,15 @@ const CheckoutPage = () => {
     }
   };
 
+  const handlePrintInvoice = () => {
+    if (!placedOrder) return;
+    printOrderInvoice({
+      order: placedOrder.order,
+      customer: placedOrder.customer,
+      isBangla,
+    });
+  };
+
   return (
     <main className="min-h-screen bg-[#fbf8f2] pb-12 pt-[116px]">
       <section className="relative overflow-hidden bg-[linear-gradient(110deg,#14391f_0%,#1d4929_55%,#375c37_100%)] text-white">
@@ -280,9 +291,18 @@ const CheckoutPage = () => {
 
               {/* ============ Action Buttons ============ */}
               <div className="flex flex-col gap-2.5 pt-1 sm:flex-row sm:flex-wrap sm:items-center sm:justify-center">
+                <button
+                  type="button"
+                  onClick={handlePrintInvoice}
+                  className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-full bg-[#1e4326] px-6 py-3 text-sm font-bold text-white shadow-md transition hover:bg-[#14301a]"
+                >
+                  <Printer size={16} />
+                  <span>{isBangla ? "প্রিন্ট ইনভয়েস" : "Print Invoice"}</span>
+                </button>
+
                 <Link
                   href="/my-orders"
-                  className="inline-flex items-center justify-center gap-2 rounded-full bg-[#1e4326] px-6 py-3 text-sm font-bold text-white shadow-md transition hover:bg-[#14301a]"
+                  className="inline-flex items-center justify-center gap-2 rounded-full border border-[#1e4326] bg-white px-5 py-3 text-sm font-bold text-[#1e4326] transition hover:bg-[#edf4e8]"
                 >
                   <Package size={16} />
                   <span>{isBangla ? "অর্ডার দেখুন" : "View Order"}</span>

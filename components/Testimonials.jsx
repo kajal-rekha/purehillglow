@@ -170,7 +170,7 @@ const Testimonials = () => {
         </div>
 
         {/* ============ Editorial Review Cards ============ */}
-        <div className="grid gap-5 md:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
           {displayedReviews.map((review) => {
             const ratingValue = Math.min(5, Math.max(1, Number(review.rating) || 5));
             const reviewDate = formatDate(review.createdAt);

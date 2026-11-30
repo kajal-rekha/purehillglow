@@ -127,9 +127,9 @@ const Hero = () => {
           <div className="wrapper relative mx-auto px-4 pt-6 sm:px-6 md:pt-10 lg:px-8 lg:pt-12">
             <div className="grid items-center gap-8 md:gap-10 lg:grid-cols-12 lg:gap-12">
               {/* ============ Left Editorial Content ============ */}
-              <div className="order-2 flex flex-col items-start text-left lg:order-1 lg:col-span-6">
+              <div className="order-2 flex flex-col items-center text-center lg:order-1 lg:col-span-6 lg:items-start lg:text-left">
                 {/* Luxury Botanical Eyebrow */}
-                <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-[#24452c]/15 bg-white/80 px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#24452c] shadow-[0_2px_12px_rgba(36,69,44,0.06)] backdrop-blur-md">
+                <div className="mb-3.5 inline-flex items-center gap-2 rounded-full border border-[#24452c]/15 bg-white/80 px-3.5 py-1.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#24452c] shadow-[0_2px_12px_rgba(36,69,44,0.06)] backdrop-blur-md sm:mb-4 sm:text-[11px]">
                   <span className="flex h-4 w-4 items-center justify-center rounded-full bg-[#e9f2e3] text-[#2d5834]">
                     <Leaf size={10} />
                   </span>
@@ -141,23 +141,23 @@ const Hero = () => {
                 </div>
 
                 {/* Editorial Serif Headline */}
-                <h1 className="max-w-xl font-playfair text-[2rem] font-bold leading-[1.12] tracking-[-0.02em] text-[#16301c] sm:text-[2.65rem] lg:text-[3.2rem] xl:text-[3.5rem]">
+                <h1 className="max-w-xl break-words font-playfair text-[1.45rem] font-bold leading-[1.16] tracking-[-0.02em] text-[#16301c] min-[360px]:text-[1.85rem] sm:text-[2.5rem] lg:text-[3.1rem] xl:text-[3.45rem]">
                   {title}
                 </h1>
 
                 {/* Delicate Gold Botanical Divider */}
-                <div className="mt-4 flex items-center gap-2.5">
+                <div className="mt-3.5 flex items-center gap-2.5 sm:mt-4">
                   <span className="h-[2px] w-10 rounded-full bg-[#c49a4c]" />
                   <span className="h-1.5 w-1.5 rounded-full bg-[#24452c]/40" />
                 </div>
 
                 {/* Clean Breathable Description */}
-                <p className="mt-4 line-clamp-3 max-w-lg text-sm leading-relaxed text-[#4f5a4d] sm:text-[15px] sm:leading-7">
+                <p className="mt-3.5 line-clamp-3 max-w-lg text-xs leading-relaxed text-[#4f5a4d] sm:mt-4 sm:text-[15px] sm:leading-7">
                   {description}
                 </p>
 
                 {/* Action Buttons */}
-                <div className="mt-6 flex flex-wrap items-center gap-3 sm:mt-7">
+                <div className="mt-5 flex w-full flex-wrap items-center justify-center gap-2.5 sm:mt-7 sm:w-auto sm:gap-3 lg:justify-start">
                   <Link
                     href="/products"
                     className="group inline-flex items-center gap-2.5 rounded-full bg-[#1e3f25] py-2.5 pl-6 pr-2.5 text-xs font-semibold text-white shadow-[0_12px_28px_rgba(30,63,37,0.22)] transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#142d1a] hover:shadow-[0_16px_32px_rgba(30,63,37,0.28)] sm:text-sm"
@@ -181,13 +181,13 @@ const Hero = () => {
                 </div>
 
                 {/* Authentic Trust & Proof Strip */}
-                <div className="mt-7 grid w-full max-w-md grid-cols-3 gap-3 border-t border-[#e3dac7] pt-5 sm:mt-8">
+                <div className="mt-6 grid w-full max-w-md grid-cols-3 gap-2 border-t border-[#e3dac7] pt-4 sm:mt-8 sm:gap-3 sm:pt-5">
                   {TRUST_STATS.map((stat) => (
-                    <div key={stat.labelEn} className="flex flex-col">
-                      <div className="flex items-center gap-1 font-playfair text-lg font-bold text-[#19351f] sm:text-xl">
+                    <div key={stat.labelEn} className="flex flex-col items-center lg:items-start">
+                      <div className="flex items-center gap-1 font-playfair text-base font-bold text-[#19351f] sm:text-xl">
                         <span>{isBangla ? stat.valueBn : stat.valueEn}</span>
                       </div>
-                      <span className="mt-0.5 text-[11px] font-medium text-[#606b5d] sm:text-xs">
+                      <span className="mt-0.5 text-[10px] font-medium text-[#606b5d] sm:text-xs">
                         {isBangla ? stat.labelBn : stat.labelEn}
                       </span>
                     </div>
@@ -196,7 +196,7 @@ const Hero = () => {
               </div>
 
               {/* ============ Right Architectural Product Showcase ============ */}
-              <div className="relative order-1 flex items-center justify-center lg:order-2 lg:col-span-6">
+              <div className="relative order-1 mb-3 flex items-center justify-center lg:order-2 lg:col-span-6 lg:mb-0">
                 <div className="relative w-full max-w-[540px]">
                   {/* Offset Decorative Gold Botanical Outline */}
                   <div
@@ -222,7 +222,7 @@ const Hero = () => {
                   </div>
 
                   {/* Single Unobtrusive Verified Authenticity Seal */}
-                  <div className="absolute -bottom-3 left-3 z-20 flex items-center gap-2.5 rounded-2xl border border-[#e7decb] bg-[#fffdf8]/95 px-3.5 py-2.5 shadow-[0_12px_28px_rgba(24,52,30,0.12)] backdrop-blur-md sm:-bottom-4 sm:left-5 sm:px-4">
+                  <div className="absolute -bottom-3 left-2 right-2 z-20 flex items-center gap-2 rounded-2xl border border-[#e7decb] bg-[#fffdf8]/95 px-2.5 py-2 shadow-[0_12px_28px_rgba(24,52,30,0.12)] backdrop-blur-md min-[360px]:left-3 min-[360px]:right-auto min-[360px]:gap-2.5 min-[360px]:px-3.5 min-[360px]:py-2.5 sm:-bottom-4 sm:left-5 sm:px-4">
                     <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#eaf3e4] text-[#1f4727]">
                       <ShieldCheck size={19} />
                     </span>

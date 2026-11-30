@@ -164,19 +164,19 @@ const Navbar = () => {
                 setIsOpen(true);
                 setIsSearchOpen(false);
               }}
-              className="flex h-9 w-9 items-center justify-center rounded-xl border border-primary/15 text-primary transition-colors hover:bg-primary/10 active:scale-95 md:hidden"
+              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-primary/15 text-primary transition-colors hover:bg-primary/10 active:scale-95 min-[360px]:h-9 min-[360px]:w-9 md:hidden"
               aria-label={isBangla ? "মেনু খুলুন" : "Open menu"}
             >
-              <Menu size={20} />
+              <Menu size={18} className="min-[360px]:h-5 min-[360px]:w-5" />
             </button>
 
             {/* ============ Brand Logo ============ */}
             <Link
               href="/"
-              className="group flex shrink-0 items-center gap-1 transition-opacity hover:opacity-95 sm:gap-1.5"
+              className="group flex min-w-0 shrink items-center gap-1 transition-opacity hover:opacity-95 sm:gap-1.5"
               aria-label="Pure Hill Glow Home"
             >
-              <span className="relative h-10 w-10 shrink-0 sm:h-11 sm:w-11">
+              <span className="relative h-8 w-8 shrink-0 min-[360px]:h-10 min-[360px]:w-10 sm:h-11 sm:w-11">
                 <Image
                   src="/assets/phg-monogram.png"
                   alt="Pure Hill Glow Monogram"
@@ -186,11 +186,11 @@ const Navbar = () => {
                   className="object-contain"
                 />
               </span>
-              <span className="flex flex-col leading-none">
-                <span className="font-playfair text-[15px] font-bold tracking-[0.04em] text-[#16331b] sm:text-[19px] md:text-[21px]">
+              <span className="flex min-w-0 flex-col leading-none">
+                <span className="truncate font-playfair text-[11px] font-bold tracking-[0.03em] text-[#16331b] min-[340px]:text-[13px] min-[380px]:text-[15px] sm:text-[19px] md:text-[21px]">
                   PURE HILL GLOW
                 </span>
-                <span className="mt-0.5 text-[8.5px] font-medium italic tracking-[0.04em] text-[#6d7a64] sm:text-[10px]">
+                <span className="mt-0.5 hidden truncate text-[8.5px] font-medium italic tracking-[0.04em] text-[#6d7a64] min-[360px]:block sm:text-[10px]">
                   Authentic Products from Bandarban
                 </span>
               </span>
@@ -205,18 +205,18 @@ const Navbar = () => {
           </div>
 
           {/* ============ RIGHT (ACTIONS) ============ */}
-          <div className="flex shrink-0 items-center gap-1 sm:gap-2">
+          <div className="flex shrink-0 items-center gap-0.5 min-[360px]:gap-1 sm:gap-2">
             {/* ============ Mobile & Tablet Search Toggle (< lg) ============ */}
             <button
               type="button"
               onClick={() => {
                 setIsSearchOpen(!isSearchOpen);
               }}
-              className={`flex h-9 w-9 cursor-pointer items-center justify-center rounded-full text-dark transition-colors lg:hidden ${isSearchOpen ? "bg-primary text-white" : "hover:bg-primary/10"
+              className={`flex h-7 w-7 cursor-pointer items-center justify-center rounded-full text-dark transition-colors min-[360px]:h-9 min-[360px]:w-9 lg:hidden ${isSearchOpen ? "bg-primary text-white" : "hover:bg-primary/10"
                 }`}
               aria-label={isBangla ? "অনুসন্ধান" : "Search"}
             >
-              {isSearchOpen ? <X size={18} /> : <Search size={18} />}
+              {isSearchOpen ? <X size={16} /> : <Search size={16} />}
             </button>
 
             {/* ============ Language Switcher Pill ============ */}
@@ -224,7 +224,7 @@ const Navbar = () => {
               <button
                 type="button"
                 onClick={() => dispatch(setLanguage("en"))}
-                className={`rounded-full px-2 py-0.5 text-[11px] font-bold transition-all sm:px-2.5 sm:text-xs ${language === "en"
+                className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold transition-all min-[360px]:px-2 min-[360px]:text-[11px] sm:px-2.5 sm:text-xs ${language === "en"
                   ? "bg-[#2d4e35] text-white shadow-xs"
                   : "text-[#2d4e35] hover:bg-primary/10"
                   }`}
@@ -234,7 +234,7 @@ const Navbar = () => {
               <button
                 type="button"
                 onClick={() => dispatch(setLanguage("bn"))}
-                className={`rounded-full px-2 py-0.5 text-[11px] font-bold transition-all sm:px-2.5 sm:text-xs ${language === "bn"
+                className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold transition-all min-[360px]:px-2 min-[360px]:text-[11px] sm:px-2.5 sm:text-xs ${language === "bn"
                   ? "bg-[#2d4e35] text-white shadow-xs"
                   : "text-[#2d4e35] hover:bg-primary/10"
                   }`}
@@ -246,7 +246,7 @@ const Navbar = () => {
             {/* ============ Wishlist Button ============ */}
             <Link
               href="/wishlist"
-              className="relative flex h-8 w-8 items-center justify-center rounded-full text-[#344b36] transition-all hover:bg-primary/10 hover:text-primary sm:h-9 sm:w-9"
+              className="relative hidden h-8 w-8 items-center justify-center rounded-full text-[#344b36] transition-all hover:bg-primary/10 hover:text-primary min-[360px]:flex sm:h-9 sm:w-9"
               aria-label={isBangla ? "পছন্দের তালিকা" : "Wishlist"}
               title={isBangla ? "পছন্দের তালিকা" : "Wishlist"}
             >

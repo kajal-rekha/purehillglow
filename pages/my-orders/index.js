@@ -11,6 +11,7 @@ import {
     MapPin,
     Package,
     Phone,
+    Printer,
     RefreshCw,
     ShieldCheck,
     ShoppingBag,
@@ -22,6 +23,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useSelector } from "react-redux";
+import { printOrderInvoice } from "@/lib/printInvoice";
 
 const STATUS_TABS = [
     { key: "all", en: "All Orders", bn: "সব অর্ডার" },
@@ -372,8 +374,132 @@ const MyOrdersPage = () => {
                                                             {statusInfo.label}
                                                         </span>
                                                     </span>
+
+                                                    <button
+                                                        type="button"
+                                                        onClick={() =>
+                                                            printOrderInvoice({
+                                                                order,
+                                                                isBangla,
+                                                            })
+                                                        }
+                                                        className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#1e4326]/25 bg-white px-3 py-1 text-xs font-semibold text-[#1e4326] transition hover:border-[#1e4326] hover:bg-[#1e4326] hover:text-white"
+                                                    >
+                                                        <Printer size={13} />
+                                                        <span>
+                                                            {isBangla
+                                                                ? "প্রিন্ট ইনভয়েস"
+                                                                : "Print Invoice"}
+                                                        </span>
+                                                    </button>
                                                 </div>
                                             </header>
+
+                                            {/* ============ Order Tracking Progress Bar ============ */}
+                                            <div className="border-b border-[#f0ece3] bg-white px-5 py-3.5 sm:px-6">
+                                                {order.orderStatus ===
+                                                "cancelled" ? (
+                                                    <div className="flex items-center gap-2 rounded-xl border border-red-200 bg-red-50/70 px-3.5 py-2 text-xs font-semibold text-red-700">
+                                                        <XCircle size={15} />
+                                                        <span>
+                                                            {isBangla
+                                                                ? "এই অর্ডারটি বাতিল করা হয়েছে।"
+                                                                : "This order has been cancelled."}
+                                                        </span>
+                                                    </div>
+                                                ) : (
+                                                    (() => {
+                                                        const activeStep =
+                                                            order.orderStatus ===
+                                                            "delivered"
+                                                                ? 2
+                                                                : order.orderStatus ===
+                                                                  "processing"
+                                                                ? 1
+                                                                : 0;
+                                                        const steps = [
+                                                            {
+                                                                en: "Order Placed",
+                                                                bn: "অর্ডার গৃহীত",
+                                                                Icon: Clock,
+                                                            },
+                                                            {
+                                                                en: "Processing",
+                                                                bn: "প্রসেসিং চলছে",
+                                                                Icon: Truck,
+                                                            },
+                                                            {
+                                                                en: "Delivered",
+                                                                bn: "ডেলিভারি সম্পন্ন",
+                                                                Icon: CheckCircle2,
+                                                            },
+                                                        ];
+                                                        return (
+                                                            <div className="relative flex items-center justify-between">
+                                                                <div className="absolute left-4 right-4 top-3.5 h-0.5 bg-[#e8e3d8]" />
+                                                                <div
+                                                                    className="absolute left-4 top-3.5 h-0.5 bg-[#1e4326] transition-all duration-300"
+                                                                    style={{
+                                                                        width:
+                                                                            activeStep ===
+                                                                            0
+                                                                                ? "0%"
+                                                                                : activeStep ===
+                                                                                  1
+                                                                                ? "50%"
+                                                                                : "calc(100% - 2rem)",
+                                                                    }}
+                                                                />
+                                                                {steps.map(
+                                                                    (
+                                                                        step,
+                                                                        idx
+                                                                    ) => {
+                                                                        const done =
+                                                                            idx <=
+                                                                            activeStep;
+                                                                        const StepIcon =
+                                                                            step.Icon;
+                                                                        return (
+                                                                            <div
+                                                                                key={
+                                                                                    step.en
+                                                                                }
+                                                                                className="relative z-10 flex flex-col items-center gap-1 bg-white px-2"
+                                                                            >
+                                                                                <span
+                                                                                    className={`flex h-7 w-7 items-center justify-center rounded-full border text-xs transition ${
+                                                                                        done
+                                                                                            ? "border-[#1e4326] bg-[#1e4326] text-white shadow-2xs"
+                                                                                            : "border-[#dfd8c8] bg-[#faf7f0] text-[#96a094]"
+                                                                                    }`}
+                                                                                >
+                                                                                    <StepIcon
+                                                                                        size={
+                                                                                            13
+                                                                                        }
+                                                                                    />
+                                                                                </span>
+                                                                                <span
+                                                                                    className={`text-[10px] font-semibold sm:text-[11px] ${
+                                                                                        done
+                                                                                            ? "text-[#162d1b]"
+                                                                                            : "text-[#8b9489]"
+                                                                                    }`}
+                                                                                >
+                                                                                    {isBangla
+                                                                                        ? step.bn
+                                                                                        : step.en}
+                                                                                </span>
+                                                                            </div>
+                                                                        );
+                                                                    }
+                                                                )}
+                                                            </div>
+                                                        );
+                                                    })()
+                                                )}
+                                            </div>
 
                                             {/* ============ Order Body ============ */}
                                             <div className="grid gap-6 p-5 lg:grid-cols-[1.5fr_1fr] sm:p-6">

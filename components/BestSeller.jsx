@@ -139,10 +139,10 @@ const BestSeller = () => {
             onSwiper={(swiper) => {
               swiperRef.current = swiper;
             }}
-            spaceBetween={14}
-            slidesPerView={2}
+            spaceBetween={10}
+            slidesPerView={1.35}
             breakpoints={{
-              320: { slidesPerView: 2, spaceBetween: 10 },
+              340: { slidesPerView: 2, spaceBetween: 10 },
               640: { slidesPerView: 2.5, spaceBetween: 14 },
               768: { slidesPerView: 3, spaceBetween: 16 },
               1024: { slidesPerView: 4, spaceBetween: 18 },

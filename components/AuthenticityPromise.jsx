@@ -96,14 +96,14 @@ const AuthenticityPromise = () => {
         </div>
 
         {/* ============ 4 PROMISE CARDS ============ */}
-        <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-4 lg:gap-4">
+        <div className="grid grid-cols-1 gap-3 min-[360px]:grid-cols-2 sm:gap-3.5 lg:grid-cols-4 lg:gap-4">
           {items.map(({ icon: Icon, title, description }) => (
             <div
               key={title}
-              className="group flex items-start gap-4 rounded-2xl border border-[#e6decb] bg-white p-5 shadow-[0_6px_22px_rgba(45,68,36,0.04)] transition duration-300 hover:-translate-y-1 hover:border-[#88a36e] hover:shadow-md"
+              className="group flex flex-col items-start gap-3 rounded-2xl border border-[#e6decb] bg-white p-4 shadow-[0_6px_22px_rgba(45,68,36,0.04)] transition duration-300 hover:-translate-y-1 hover:border-[#88a36e] hover:shadow-md sm:flex-row sm:gap-4 sm:p-5"
             >
-              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#eef3e3] text-[#476634] transition duration-300 group-hover:bg-[#476634] group-hover:text-white">
-                <Icon size={22} strokeWidth={1.8} />
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#eef3e3] text-[#476634] transition duration-300 group-hover:bg-[#476634] group-hover:text-white sm:h-12 sm:w-12 sm:rounded-2xl">
+                <Icon size={20} strokeWidth={1.8} />
               </span>
               <div>
                 <h3 className="!text-sm !font-bold text-[#253b23] sm:!text-base">
@@ -121,7 +121,7 @@ const AuthenticityPromise = () => {
         <div className="mt-6 overflow-hidden rounded-3xl border border-[#e5dcc8] bg-white p-3 shadow-[0_14px_38px_rgba(45,68,36,0.07)] sm:mt-8 sm:p-4">
           <div className="grid items-stretch gap-4 lg:grid-cols-[1.08fr_1fr]">
             {/* ============ Left Framed Landscape Image ============ */}
-            <div className="group relative min-h-[240px] overflow-hidden rounded-2xl sm:min-h-[300px]">
+            <div className="group relative min-h-[210px] overflow-hidden rounded-2xl sm:min-h-[280px] lg:min-h-[320px]">
               <Image
                 src="/assets/bandarban-hills.jpg"
                 alt={
