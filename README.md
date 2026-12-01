@@ -76,9 +76,6 @@ MONGODB_URI=your_mongodb_connection_string
 NEXT_PUBLIC_SITE_URL=http://localhost:3000
 ```
 
-Add any additional environment variables required by your project, such as authentication or image storage credentials.
-
-Never commit your `.env.local` file or expose secret keys publicly.
 
 ### 5. Run the development server
 
