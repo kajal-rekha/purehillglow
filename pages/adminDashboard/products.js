@@ -69,6 +69,7 @@ function AdminProductsContent() {
     const [showProductModal, setShowProductModal] = useState(false);
     const [editingProductId, setEditingProductId] = useState(null);
     const [isSubmittingProduct, setIsSubmittingProduct] = useState(false);
+    const [autoWatermark, setAutoWatermark] = useState(true);
     const [isReorderingProducts, setIsReorderingProducts] = useState(false);
     const [draggedProdIdx, setDraggedProdIdx] = useState(null);
     const [dragOverProdIdx, setDragOverProdIdx] = useState(null);
@@ -909,14 +910,29 @@ function AdminProductsContent() {
                                         ({productForm.images?.length || 0} uploaded)
                                     </span>
                                 </label>
-                                {(productForm.images?.length || 0) > 1 && (
-                                    <span className="text-[11px] text-emerald-400">
+                                <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-emerald-500/25 bg-emerald-500/10 px-2.5 py-1 text-[11px] font-semibold text-emerald-300">
+                                    <input
+                                        type="checkbox"
+                                        checked={autoWatermark}
+                                        onChange={(e) =>
+                                            setAutoWatermark(e.target.checked)
+                                        }
+                                        className="h-3.5 w-3.5 accent-emerald-500"
+                                    />
+                                    <span>
                                         {isBangla
-                                            ? "টিপস: যেকোনো ছবিকে ১ম (Main) করতে ★ বাটনে ক্লিক করুন অথবা মাউস দিয়ে টেনে (Drag) সাজান"
-                                            : "Tip: Click ★ to set as 1st (Main) image, use ←/→ arrows, or drag to reorder"}
+                                            ? "অটো Pure Hill Glow লোগো যোগ করুন"
+                                            : "Auto-stamp Pure Hill Glow logo"}
                                     </span>
-                                )}
+                                </label>
                             </div>
+                            {(productForm.images?.length || 0) > 1 && (
+                                <p className="mb-2 text-[11px] text-emerald-400">
+                                    {isBangla
+                                        ? "টিপস: যেকোনো ছবিকে ১ম (Main) করতে ★ বাটনে ক্লিক করুন অথবা মাউস দিয়ে টেনে (Drag) সাজান"
+                                        : "Tip: Click ★ to set as 1st (Main) image, use ←/→ arrows, or drag to reorder"}
+                                </p>
+                            )}
 
                             <div className="flex flex-wrap items-center gap-3">
                                 <label className="inline-flex h-24 cursor-pointer flex-col items-center justify-center gap-1.5 rounded-xl border border-dashed border-emerald-500/40 bg-emerald-500/10 px-4 text-xs font-bold text-emerald-400 transition hover:bg-emerald-500/20">
@@ -940,7 +956,15 @@ function AdminProductsContent() {
                                                 const compressedList =
                                                     await Promise.all(
                                                         files.map((f) =>
-                                                            compressImageFile(f)
+                                                            compressImageFile(
+                                                                f,
+                                                                900,
+                                                                0.92,
+                                                                {
+                                                                    watermark:
+                                                                        autoWatermark,
+                                                                }
+                                                            )
                                                         )
                                                     );
                                                 setProductForm((prev) => ({

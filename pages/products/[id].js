@@ -244,7 +244,7 @@ const ProductDetailsPage = ({ initialProduct = null }) => {
 
   if (loading) {
     return (
-      <main className="flex min-h-[65vh] items-center justify-center bg-[#fcfaf6] pt-32">
+      <main className="flex min-h-[65vh] items-center justify-center bg-[#fcfaf6] pt-[120px] sm:pt-[136px]">
         <Loading />
       </main>
     );
@@ -252,7 +252,7 @@ const ProductDetailsPage = ({ initialProduct = null }) => {
 
   if (error || !product) {
     return (
-      <main className="flex min-h-[65vh] flex-col items-center justify-center bg-[#fcfaf6] px-4 pt-32 text-center">
+      <main className="flex min-h-[65vh] flex-col items-center justify-center bg-[#fcfaf6] px-4 pt-[120px] text-center sm:pt-[136px]">
         <p className="font-playfair text-2xl font-bold text-[#24452c] sm:text-3xl">
           {isBangla ? "পণ্যটি পাওয়া যায়নি" : "Product Unavailable"}
         </p>
@@ -272,7 +272,7 @@ const ProductDetailsPage = ({ initialProduct = null }) => {
   }
 
   return (
-    <main className="min-h-screen bg-[#fbf8f2] pb-16 pt-[116px]">
+    <main className="min-h-screen overflow-x-clip bg-[#fbf8f2] pb-16 pt-[100px] sm:pt-[116px]">
       <SeoHead
         title={`${product.name?.en || name} — ৳${product.price}`}
         description={(
@@ -325,27 +325,27 @@ const ProductDetailsPage = ({ initialProduct = null }) => {
         <div className="pointer-events-none absolute -right-10 -top-20 h-56 w-56 rounded-full border-[28px] border-white/5" />
         <Leaf
           aria-hidden="true"
-          className="pointer-events-none absolute -bottom-8 right-[12%] h-32 w-32 rotate-[-35deg] text-white/10"
+          className="pointer-events-none absolute -bottom-8 right-[12%] h-28 w-28 rotate-[-35deg] text-white/10 sm:h-32 sm:w-32"
         />
-        <div className="mx-auto max-w-[1300px] relative flex min-h-32 flex-col justify-center px-4 py-5 sm:px-6">
+        <div className="relative mx-auto flex min-h-[112px] max-w-[1300px] flex-col justify-center px-3 py-4 min-[360px]:px-4 sm:min-h-32 sm:px-6 sm:py-5">
           <nav
             aria-label={isBangla ? "ব্রেডক্রাম্ব" : "Breadcrumb"}
-            className="mb-2 flex flex-wrap items-center gap-1.5 text-[11px] text-white/75"
+            className="mb-2 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[11px] text-white/75"
           >
-            <Link href="/" className="hover:text-white transition">
+            <Link href="/" className="transition hover:text-white">
               {isBangla ? "হোম" : "Home"}
             </Link>
-            <ChevronRight size={12} className="text-white/45" />
-            <Link href="/products" className="hover:text-white transition">
+            <ChevronRight size={12} className="shrink-0 text-white/45" />
+            <Link href="/products" className="transition hover:text-white">
               {isBangla ? "সব পণ্য" : "Products"}
             </Link>
             {categoryName && (
               <>
-                <ChevronRight size={12} className="text-white/45" />
+                <ChevronRight size={12} className="shrink-0 text-white/45" />
                 <Link
                   href={`/products?category=${product.category_id?._id || product.category_id || ""
                     }`}
-                  className="hover:text-white transition"
+                  className="break-words transition hover:text-white"
                 >
                   {categoryName}
                 </Link>
@@ -353,26 +353,26 @@ const ProductDetailsPage = ({ initialProduct = null }) => {
             )}
             {subcategoryName && (
               <>
-                <ChevronRight size={12} className="text-white/45" />
-                <span className="text-white/70">{subcategoryName}</span>
+                <ChevronRight size={12} className="shrink-0 text-white/45" />
+                <span className="break-words text-white/70">{subcategoryName}</span>
               </>
             )}
-            <ChevronRight size={12} className="text-white/45" />
-            <span className="font-semibold text-[#efc477] line-clamp-1 max-w-[220px] sm:max-w-none">
+            <ChevronRight size={12} className="shrink-0 text-white/45" />
+            <span className="line-clamp-1 max-w-[140px] font-semibold text-[#efc477] min-[360px]:max-w-[200px] sm:max-w-none">
               {name}
             </span>
           </nav>
 
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <h1 className="font-playfair text-2xl font-bold sm:text-3xl text-white">
+            <div className="min-w-0 flex-1">
+              <h1 className="font-playfair break-words text-xl font-bold leading-snug text-white min-[360px]:text-2xl sm:text-3xl">
                 {name}
               </h1>
-              <div className="mt-1 flex flex-wrap items-center gap-2.5 text-xs text-white/80">
+              <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-white/80 sm:gap-x-2.5 sm:text-xs">
                 {categoryName && (
                   <span className="inline-flex items-center gap-1 font-semibold text-[#efc477]">
-                    <Leaf size={12} />
-                    {categoryName}
+                    <Leaf size={12} className="shrink-0" />
+                    <span className="break-words">{categoryName}</span>
                   </span>
                 )}
                 <span className="text-white/40">•</span>
@@ -384,7 +384,7 @@ const ProductDetailsPage = ({ initialProduct = null }) => {
               </div>
             </div>
 
-            <div className="hidden sm:flex items-center gap-2 rounded-xl border border-white/10 bg-white/10 px-3.5 py-2 text-xs font-semibold text-white backdrop-blur-xs">
+            <div className="hidden shrink-0 items-center gap-2 rounded-xl border border-white/10 bg-white/10 px-3.5 py-2 text-xs font-semibold text-white backdrop-blur-xs sm:flex">
               <Leaf size={14} className="text-[#a2cf95]" />
               <span>{isBangla ? "বান্দরবান অরিজিন" : "Pure Bandarban"}</span>
             </div>
@@ -392,7 +392,7 @@ const ProductDetailsPage = ({ initialProduct = null }) => {
         </div>
       </section>
 
-      <div className="mx-auto max-w-[1300px] px-4 pt-6 sm:px-6">
+      <div className="mx-auto max-w-[1300px] px-3 pt-5 min-[360px]:px-4 sm:px-6 sm:pt-6">
         {/* ============ MAIN PRODUCT HERO GRID ============ */}
         <section className="grid items-start gap-8 rounded-3xl border border-[#ede7dc] bg-white p-4 shadow-[0_4px_24px_rgba(40,54,24,0.04)] sm:p-7 lg:grid-cols-2 lg:gap-10">
           {/* ============ LEFT GALLERY (Main Image + Bottom Thumbnails) ============ */}

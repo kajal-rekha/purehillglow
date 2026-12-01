@@ -364,14 +364,16 @@ const Navbar = () => {
                       <span>{isBangla ? "আমার প্রোফাইল" : "My Profile"}</span>
                     </Link>
 
-                    <Link
-                      href="/my-orders"
-                      onClick={() => setIsAccountOpen(false)}
-                      className="flex items-center gap-2 rounded-xl px-3 py-2 text-xs font-medium text-dark transition-colors hover:bg-primary/10 hover:text-primary"
-                    >
-                      <Package size={15} />
-                      <span>{isBangla ? "আমার অর্ডারসমূহ" : "My Orders"}</span>
-                    </Link>
+                    {userAndToken?.user?.role !== "admin" && (
+                      <Link
+                        href="/my-orders"
+                        onClick={() => setIsAccountOpen(false)}
+                        className="flex items-center gap-2 rounded-xl px-3 py-2 text-xs font-medium text-dark transition-colors hover:bg-primary/10 hover:text-primary"
+                      >
+                        <Package size={15} />
+                        <span>{isBangla ? "আমার অর্ডারসমূহ" : "My Orders"}</span>
+                      </Link>
+                    )}
 
                     <div className="my-1 border-t border-gray-100" />
 
@@ -559,17 +561,19 @@ const Navbar = () => {
                 </Link>
               )}
 
-              <Link
-                href="/my-orders"
-                onClick={() => setIsOpen(false)}
-                className="flex items-center justify-between rounded-xl px-3 py-2 text-xs font-medium text-dark/85 transition-colors hover:bg-primary/10 hover:text-primary"
-              >
-                <span className="flex items-center gap-2.5">
-                  <Package size={15} className="text-primary" />
-                  <span>{isBangla ? "আমার অর্ডারসমূহ" : "My Orders"}</span>
-                </span>
-                <ChevronRight size={13} className="opacity-40" />
-              </Link>
+              {userAndToken?.user?.role !== "admin" && (
+                <Link
+                  href="/my-orders"
+                  onClick={() => setIsOpen(false)}
+                  className="flex items-center justify-between rounded-xl px-3 py-2 text-xs font-medium text-dark/85 transition-colors hover:bg-primary/10 hover:text-primary"
+                >
+                  <span className="flex items-center gap-2.5">
+                    <Package size={15} className="text-primary" />
+                    <span>{isBangla ? "আমার অর্ডারসমূহ" : "My Orders"}</span>
+                  </span>
+                  <ChevronRight size={13} className="opacity-40" />
+                </Link>
+              )}
 
               <Link
                 href="/wishlist"

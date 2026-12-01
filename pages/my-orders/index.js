@@ -125,7 +125,7 @@ const MyOrdersPage = () => {
     }, [orders]);
 
     return (
-        <main className="min-h-screen bg-[#fbf8f2] pb-16 pt-[116px]">
+        <main className="min-h-screen overflow-x-clip bg-[#fbf8f2] pb-16 pt-[116px]">
             {/* ============ Hero Banner ============ */}
             <section className="relative overflow-hidden bg-[linear-gradient(110deg,#14391f_0%,#1d4929_55%,#375c37_100%)] text-white">
                 <div className="pointer-events-none absolute -right-10 -top-20 h-56 w-56 rounded-full border-[28px] border-white/5" />
@@ -321,15 +321,15 @@ const MyOrdersPage = () => {
                                             className="overflow-hidden rounded-2xl border border-[#eee5d6] bg-white shadow-[0_8px_30px_rgba(54,58,39,0.06)]"
                                         >
                                             {/* ============ Order Card Header ============ */}
-                                            <header className="flex flex-wrap items-center justify-between gap-3 border-b border-[#eee8df] bg-[#f8fbf9] px-5 py-4 sm:px-6">
-                                                <div className="flex flex-wrap items-center gap-4">
-                                                    <div>
+                                            <header className="flex flex-wrap items-center justify-between gap-3 border-b border-[#eee8df] bg-[#f8fbf9] px-3.5 py-3.5 sm:px-6 sm:py-4">
+                                                <div className="flex min-w-0 flex-wrap items-center gap-3 sm:gap-4">
+                                                    <div className="min-w-0">
                                                         <span className="text-[11px] font-medium uppercase tracking-wider text-black/45">
                                                             {isBangla
                                                                 ? "অর্ডার আইডি"
                                                                 : "Order ID"}
                                                         </span>
-                                                        <p className="font-mono text-sm font-bold text-dark">
+                                                        <p className="break-all font-mono text-xs font-bold text-dark sm:text-sm">
                                                             {order.tran_id}
                                                         </p>
                                                     </div>
@@ -502,9 +502,9 @@ const MyOrdersPage = () => {
                                             </div>
 
                                             {/* ============ Order Body ============ */}
-                                            <div className="grid gap-6 p-5 lg:grid-cols-[1.5fr_1fr] sm:p-6">
+                                            <div className="grid grid-cols-1 gap-4 p-3.5 sm:gap-6 sm:p-6 lg:grid-cols-[1.5fr_1fr]">
                                                 {/* ============ Ordered Items ============ */}
-                                                <div>
+                                                <div className="min-w-0">
                                                     <h3 className="mb-3 text-xs font-bold uppercase tracking-wider text-black/50">
                                                         {isBangla
                                                             ? `অর্ডারকৃত পণ্যসমূহ (${
@@ -581,9 +581,9 @@ const MyOrdersPage = () => {
                                                                             item._id ||
                                                                             idx
                                                                         }
-                                                                        className="flex items-center justify-between gap-3 p-3.5"
+                                                                        className="flex items-center justify-between gap-2.5 p-3 sm:gap-3 sm:p-3.5"
                                                                     >
-                                                                        <div className="flex items-center gap-3 overflow-hidden">
+                                                                        <div className="flex min-w-0 flex-1 items-center gap-2.5 overflow-hidden sm:gap-3">
                                                                             {thumb ? (
                                                                                 <Image
                                                                                     src={
@@ -598,36 +598,36 @@ const MyOrdersPage = () => {
                                                                                     height={
                                                                                         48
                                                                                     }
-                                                                                    className="h-12 w-12 shrink-0 rounded-lg border border-[#e8e2d5] object-cover"
+                                                                                    className="h-11 w-11 shrink-0 rounded-lg border border-[#e8e2d5] object-cover sm:h-12 sm:w-12"
                                                                                 />
                                                                             ) : (
-                                                                                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                                                                                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary sm:h-12 sm:w-12">
                                                                                     <Package
                                                                                         size={
-                                                                                            20
+                                                                                            18
                                                                                         }
                                                                                     />
                                                                                 </div>
                                                                             )}
 
-                                                                            <div className="overflow-hidden">
+                                                                            <div className="min-w-0 flex-1 overflow-hidden">
                                                                                 {productId ? (
                                                                                     <Link
                                                                                         href={`/products/${productId}`}
-                                                                                        className="truncate text-sm font-semibold text-dark hover:text-primary"
+                                                                                        className="block truncate text-xs font-semibold text-dark hover:text-primary sm:text-sm"
                                                                                     >
                                                                                         {
                                                                                             itemName
                                                                                         }
                                                                                     </Link>
                                                                                 ) : (
-                                                                                    <p className="truncate text-sm font-semibold text-dark">
+                                                                                    <p className="truncate text-xs font-semibold text-dark sm:text-sm">
                                                                                         {
                                                                                             itemName
                                                                                         }
                                                                                     </p>
                                                                                 )}
-                                                                                <p className="mt-0.5 text-xs text-black/55">
+                                                                                <p className="mt-0.5 truncate text-[11px] text-black/55 sm:text-xs">
                                                                                     {
                                                                                         itemUnit
                                                                                     }{" "}
@@ -643,7 +643,7 @@ const MyOrdersPage = () => {
                                                                             </div>
                                                                         </div>
 
-                                                                        <span className="shrink-0 text-sm font-bold text-dark">
+                                                                        <span className="shrink-0 text-xs font-bold text-dark sm:text-sm">
                                                                             {formatPrice(
                                                                                 lineTotal
                                                                             )}
@@ -656,7 +656,7 @@ const MyOrdersPage = () => {
                                                 </div>
 
                                                 {/* ============ Delivery Info & Price Summary ============ */}
-                                                <div className="flex flex-col justify-between gap-4 rounded-xl border border-[#eee8df] bg-[#f8fbf9] p-4">
+                                                <div className="flex min-w-0 flex-col justify-between gap-4 rounded-xl border border-[#eee8df] bg-[#f8fbf9] p-3.5 sm:p-4">
                                                     <div>
                                                         <h3 className="mb-2.5 text-xs font-bold uppercase tracking-wider text-black/50">
                                                             {isBangla

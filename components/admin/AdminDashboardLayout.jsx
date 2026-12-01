@@ -95,7 +95,30 @@ export const PAYMENT_STATUS_OPTIONS = [
 export const DARK_INPUT_CLASS =
   "w-full rounded-xl border border-white/10 bg-[#0b1015] px-3.5 py-2.5 text-xs text-slate-100 placeholder:text-slate-500 outline-none transition focus:border-emerald-500/60 focus:ring-2 focus:ring-emerald-500/15";
 
-export const compressImageFile = (file, maxSize = 600, quality = 0.85) =>
+let cachedWatermarkLogoPromise = null;
+const loadWatermarkLogo = () => {
+  if (typeof window === "undefined") return Promise.resolve(null);
+  if (!cachedWatermarkLogoPromise) {
+    cachedWatermarkLogoPromise = new Promise((resolve) => {
+      const logo = new window.Image();
+      logo.crossOrigin = "anonymous";
+      logo.onload = () => resolve(logo);
+      logo.onerror = () => {
+        cachedWatermarkLogoPromise = null;
+        resolve(null);
+      };
+      logo.src = "/assets/phg-watermark-source.png";
+    });
+  }
+  return cachedWatermarkLogoPromise;
+};
+
+export const compressImageFile = (
+  file,
+  maxSize = 600,
+  quality = 0.85,
+  options = {}
+) =>
   new Promise((resolve, reject) => {
     if (!file || !file.type.startsWith("image/")) {
       reject(new Error("Invalid image file"));
@@ -104,7 +127,7 @@ export const compressImageFile = (file, maxSize = 600, quality = 0.85) =>
     const reader = new FileReader();
     reader.onload = (e) => {
       const img = new window.Image();
-      img.onload = () => {
+      img.onload = async () => {
         const canvas = document.createElement("canvas");
         let { width, height } = img;
         if (width > height && width > maxSize) {
@@ -120,6 +143,56 @@ export const compressImageFile = (file, maxSize = 600, quality = 0.85) =>
         ctx.imageSmoothingEnabled = true;
         ctx.imageSmoothingQuality = "high";
         ctx.drawImage(img, 0, 0, width, height);
+
+        if (options?.watermark) {
+          const logo = await loadWatermarkLogo();
+          if (logo) {
+            const minDim = Math.min(width, height);
+            const badgeSize = Math.round(minDim * 0.135);
+            const margin = Math.round(minDim * 0.032);
+            const x = width - badgeSize - margin;
+            const y = height - badgeSize - margin;
+            const cx = x + badgeSize / 2;
+            const cy = y + badgeSize / 2;
+            const r = badgeSize / 2;
+
+            // Soft drop shadow
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(cx + 2, cy + 3, r, 0, Math.PI * 2);
+            ctx.fillStyle = "rgba(0, 0, 0, 0.18)";
+            ctx.fill();
+            ctx.restore();
+
+            // Warm cream circular background
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(cx, cy, r, 0, Math.PI * 2);
+            ctx.fillStyle = "rgba(250, 246, 238, 0.96)";
+            ctx.fill();
+
+            // Circular clip & draw center-82% cropped Pure Hill Glow logo
+            ctx.clip();
+            const lw = logo.naturalWidth || logo.width;
+            const lh = logo.naturalHeight || logo.height;
+            const cropW = lw * 0.82;
+            const cropH = lh * 0.82;
+            const cropX = (lw - cropW) / 2;
+            const cropY = (lh - cropH) / 2;
+            ctx.drawImage(logo, cropX, cropY, cropW, cropH, x, y, badgeSize, badgeSize);
+            ctx.restore();
+
+            // Gold circular border
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(cx, cy, r, 0, Math.PI * 2);
+            ctx.lineWidth = Math.max(1.5, badgeSize * 0.022);
+            ctx.strokeStyle = "rgba(184, 145, 72, 0.78)";
+            ctx.stroke();
+            ctx.restore();
+          }
+        }
+
         resolve(canvas.toDataURL("image/jpeg", quality));
       };
       img.onerror = reject;

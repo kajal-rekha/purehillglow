@@ -9,11 +9,17 @@ import {
   Check,
   ChevronDown,
   ChevronRight,
+  Droplets,
+  FlaskConical,
+  Flower2,
+  HandHeart,
   Heart,
   Leaf,
   ShieldCheck,
   ShoppingBag,
   SlidersHorizontal,
+  Sparkles,
+  SprayCan,
   Tag,
   X,
 } from "lucide-react";
@@ -26,6 +32,124 @@ import Loading from "@/components/ui/Loading";
 const localized = (value, language) => {
   if (typeof value === "string") return value;
   return language === "bn" ? value?.bn || value?.en : value?.en || value?.bn;
+};
+
+const getCategoryIcon = (category) => {
+  const key = `${category?.slug || ""} ${category?.name?.en || ""} ${category?.name?.bn || ""}`.toLowerCase();
+  if (key.includes("makeup") || key.includes("complexion") || key.includes("মেকআপ")) {
+    return Sparkles;
+  }
+  if (key.includes("body") || key.includes("বডি")) {
+    return HandHeart;
+  }
+  if (key.includes("thanaka") || key.includes("thanakha") || key.includes("traditional") || key.includes("থানাকা")) {
+    return Leaf;
+  }
+  if (key.includes("soap") || key.includes("cleans") || key.includes("সাবান")) {
+    return Droplets;
+  }
+  if (key.includes("pain") || key.includes("relief") || key.includes("wellness") || key.includes("ব্যথা")) {
+    return FlaskConical;
+  }
+  if (key.includes("pack") || key.includes("powder") || key.includes("প্যাক") || key.includes("পাউডার")) {
+    return Flower2;
+  }
+  if (key.includes("face") || key.includes("ফেস")) {
+    return SprayCan;
+  }
+  return Leaf;
+};
+
+const getCategoryBannerTheme = (category) => {
+  const key = `${category?.slug || ""} ${category?.name?.en || ""} ${category?.name?.bn || ""}`.toLowerCase();
+
+  if (key.includes("makeup") || key.includes("complexion") || key.includes("মেকআপ")) {
+    return {
+      gradient: "linear-gradient(115deg, #fbf7ef 0%, #f7efe0 55%, #efe3cc 100%)",
+      orb: "rgba(196, 154, 76, 0.16)",
+      eyebrow: { en: "Natural Complexion & Glow", bn: "প্রাকৃতিক মেকআপ ও উজ্জ্বলতা" },
+      tagline: {
+        en: "Skin-loving traditional foundations, creams & complexion essentials for an effortless natural finish.",
+        bn: "ত্বকের যত্নে খাঁটি ঐতিহ্যবাহী ফাউন্ডেশন ও ন্যাচারাল কমপ্লেকশন কালেকশন।",
+      },
+    };
+  }
+  if (key.includes("body") || key.includes("বডি")) {
+    return {
+      gradient: "linear-gradient(115deg, #faf7ef 0%, #f1f5ea 55%, #e4edd9 100%)",
+      orb: "rgba(63, 107, 54, 0.14)",
+      eyebrow: { en: "Nourishing Body Essentials", bn: "প্রাকৃতিক বডি কেয়ার সংগ্রহ" },
+      tagline: {
+        en: "Deeply hydrating botanical lotions & herbal body care crafted for soft, radiant everyday skin.",
+        bn: "কোমল ও উজ্জ্বল ত্বকের জন্য খাঁটি ভেষজ বডি লোশন ও ন্যাচারাল বডি কেয়ার।",
+      },
+    };
+  }
+  if (key.includes("thanaka") || key.includes("thanakha") || key.includes("traditional") || key.includes("থানাকা")) {
+    return {
+      gradient: "linear-gradient(115deg, #fbf7ee 0%, #f5ebd4 55%, #ead8b3 100%)",
+      orb: "rgba(181, 134, 52, 0.16)",
+      eyebrow: { en: "Traditional Burmese Thanaka", bn: "ঐতিহ্যবাহী বার্মিজ থানাকা" },
+      tagline: {
+        en: "100% authentic Shinmataung bark Thanaka pastes, liquids & cakes sourced directly from trusted origins.",
+        bn: "১০০% খাঁটি শিনমাতাউং থানাকা পেস্ট, লিকুইড ও ঐতিহ্যবাহী কেক কালেকশন।",
+      },
+    };
+  }
+  if (key.includes("soap") || key.includes("cleans") || key.includes("সাবান")) {
+    return {
+      gradient: "linear-gradient(115deg, #fbf8f0 0%, #f8efe0 55%, #f0e2c8 100%)",
+      orb: "rgba(217, 138, 54, 0.15)",
+      eyebrow: { en: "Pure Herbal Cleansing", bn: "খাঁটি ভেষজ সাবান ও ক্লিনজিং" },
+      tagline: {
+        en: "Gentle botanical soaps, fruit bars & herbal cleansers for fresh, glowing and deeply purified skin.",
+        bn: "সতেজ ও পরিচ্ছন্ন ত্বকের জন্য খাঁটি ভেষজ সাবান ও ন্যাচারাল ক্লিনজার।",
+      },
+    };
+  }
+  if (key.includes("pain") || key.includes("relief") || key.includes("wellness") || key.includes("ব্যথা")) {
+    return {
+      gradient: "linear-gradient(115deg, #f9f7f0 0%, #edf4ec 55%, #dcead9 100%)",
+      orb: "rgba(36, 98, 54, 0.15)",
+      eyebrow: { en: "Soothing Herbal Relief", bn: "ভেষজ পেইন রিলিফ ও ওয়েলনেস" },
+      tagline: {
+        en: "Trusted traditional Burmese herbal balms & wellness remedies for fast, comforting muscle and joint relief.",
+        bn: "পেশি ও জয়েন্টের আরামের জন্য বিশ্বস্ত ঐতিহ্যবাহী বার্মিজ হারবাল বাম।",
+      },
+    };
+  }
+  if (key.includes("pack") || key.includes("powder") || key.includes("প্যাক") || key.includes("পাউডার")) {
+    return {
+      gradient: "linear-gradient(115deg, #fbf7f0 0%, #f3ecdf 55%, #e6dbc7 100%)",
+      orb: "rgba(158, 121, 68, 0.15)",
+      eyebrow: { en: "Natural Clay & Face Packs", bn: "প্রাকৃতিক ফেস প্যাক ও পাউডার" },
+      tagline: {
+        en: "Pure Multani Mati, herbal clays & traditional beauty powders to detoxify pores and brighten skin naturally.",
+        bn: "ত্বকের গভীর পরিচ্ছন্নতা ও উজ্জ্বলতার জন্য খাঁটি মুলতানি মাটি ও ভেষজ পাউডার।",
+      },
+    };
+  }
+  if (key.includes("face") || key.includes("ফেস")) {
+    return {
+      gradient: "linear-gradient(115deg, #fbf8f1 0%, #f1f5ec 55%, #e3ecdb 100%)",
+      orb: "rgba(56, 108, 60, 0.14)",
+      eyebrow: { en: "Radiant Facial Care", bn: "খাঁটি ফেস কেয়ার কালেকশন" },
+      tagline: {
+        en: "Authentic pearl creams, botanical facial creams & daily brightening essentials for healthy, luminous skin.",
+        bn: "স্বাস্থ্যোজ্জ্বল ত্বকের জন্য খাঁটি পার্ল ক্রিম, ফেসিয়াল ক্রিম ও দৈনন্দিন ফেস কেয়ার।",
+      },
+    };
+  }
+
+  return {
+    gradient: "linear-gradient(115deg, #faf6ee 0%, #f1f4ea 55%, #e5ecdc 100%)",
+    orb: "rgba(45, 92, 54, 0.14)",
+    eyebrow: { en: "Curated Category Collection", bn: "বাছাইকৃত ক্যাটাগরি সংগ্রহ" },
+    tagline: {
+      en: `Carefully curated 100% authentic hill & botanical skincare in ${category?.name?.en || "this category"}.`,
+      bn: `${category?.name?.bn || category?.name?.en || "এই"} ক্যাটাগরির ১০০% আসল ও যত্নসহকারে বাছাইকৃত পাহাড়ি স্কিনকেয়ার পণ্যসমূহ।`,
+    },
+  };
 };
 
 const SORT_OPTIONS = [
@@ -589,6 +713,7 @@ const ProductsCatalog = () => {
         <div className="max-h-72 space-y-1 overflow-y-auto pr-1">
           {categories.map((category) => {
             const name = localized(category.name, language);
+            const CategoryIcon = getCategoryIcon(category);
             const categorySubcategories = subcategories.filter(
               (subcategory) =>
                 String(subcategory.category_id?._id || subcategory.category_id) ===
@@ -614,10 +739,12 @@ const ProductsCatalog = () => {
                       if (isMobile) setFiltersOpen(false);
                     }}
                     aria-pressed={isSelected}
-                    className="flex min-w-0 flex-1 cursor-pointer items-center gap-2 px-3 py-2 text-left text-[13px]"
+                    className="flex min-w-0 flex-1 cursor-pointer items-center gap-2.5 px-3 py-2 text-left text-[13px]"
                   >
-                    <span
-                      className={`h-1.5 w-1.5 shrink-0 rounded-full ${isSelected ? "bg-[#1e3f25]" : "bg-[#b6c2ae]"
+                    <CategoryIcon
+                      size={14}
+                      strokeWidth={1.9}
+                      className={`shrink-0 ${isSelected ? "text-[#1e3f25]" : "text-[#6d8067]"
                         }`}
                     />
                     <span className="truncate">{name}</span>
@@ -789,113 +916,187 @@ const ProductsCatalog = () => {
     </div>
   );
 
+  const activeCategoryTheme = activeCategory
+    ? getCategoryBannerTheme(activeCategory)
+    : null;
+  const ActiveBannerIcon = activeCategory
+    ? getCategoryIcon(activeCategory)
+    : Leaf;
+  const dynamicBannerImage =
+    activeCategory?.image || filteredProducts?.[0]?.images?.[0] || "";
+
   return (
-    <main className="min-h-screen bg-[#faf6ee] pb-14 pt-[124px] md:pt-[132px]">
-      <div className="mx-auto max-w-[1400px] px-4 sm:px-6">
-        {/* ============ Editorial Botanical Collection Banner ============ */}
+    <main className="min-h-screen overflow-x-clip bg-[#faf6ee] pb-14 pt-[112px] sm:pt-[128px]">
+      <div className="mx-auto max-w-[1400px] px-3 min-[360px]:px-4 sm:px-6">
+        {/* ============ Dynamic Editorial Botanical Collection Banner ============ */}
         <section
-          className="relative mb-6 overflow-hidden rounded-2xl border border-[#e7ddc9] bg-[#f4efe1] bg-cover bg-center px-5 py-6 shadow-[0_14px_36px_rgba(24,52,30,0.06)] sm:rounded-3xl sm:px-9 sm:py-8 lg:min-h-[230px] lg:py-9"
-          style={{
-            backgroundImage:
-              "linear-gradient(95deg, rgba(250,246,238,0.95) 0%, rgba(250,246,238,0.82) 44%, rgba(250,246,238,0.18) 76%, rgba(250,246,238,0.04) 100%), url('/assets/purebanner.jpg')",
-            backgroundPosition: "center, right center",
-            backgroundSize: "cover, cover",
-          }}
+          className={`relative mb-5 overflow-hidden rounded-2xl border border-[#e7ddc9] bg-[#f4efe1] bg-cover bg-right px-4 py-5 shadow-[0_14px_36px_rgba(24,52,30,0.06)] transition-all duration-300 sm:mb-6 sm:rounded-3xl sm:px-9 sm:py-7 lg:min-h-[250px] ${
+            activeCategory ? "lg:py-6" : "lg:py-9"
+          }`}
+          style={
+            activeCategory
+              ? { backgroundImage: activeCategoryTheme.gradient }
+              : {
+                  backgroundImage: "url('/assets/purebanner.jpg')",
+                  backgroundPosition: "right center",
+                  backgroundSize: "cover",
+                }
+          }
         >
-          <div className="relative z-10 flex max-w-2xl flex-col items-start">
-            {/* Integrated Editorial Breadcrumb */}
-            <nav
-              aria-label={isBangla ? "ব্রেডক্রাম্ব" : "Breadcrumb"}
-              className="mb-3 flex flex-wrap items-center gap-1.5 text-[11px] font-medium text-[#5e6a59]"
-            >
-              <Link href="/" className="transition hover:text-[#1e3f25]">
-                {isBangla ? "হোম" : "Home"}
-              </Link>
-              <ChevronRight size={11} className="text-[#9ea596]" />
-              <Link
-                href="/products"
-                onClick={clearFilters}
-                className={`transition hover:text-[#1e3f25] ${!activeCategory ? "font-semibold text-[#1e3f25]" : ""
-                  }`}
+          {activeCategory ? (
+            <>
+              {/* Soft botanical radial glow behind seamless product showcase */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute -right-8 top-1/2 h-72 w-72 -translate-y-1/2 rounded-full blur-3xl sm:right-[6%]"
+                style={{ backgroundColor: activeCategoryTheme.orb }}
+              />
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute right-[10%] top-1/2 h-56 w-56 -translate-y-1/2 rounded-full bg-white/55 blur-2xl"
+              />
+            </>
+          ) : (
+            /* Responsive Scrim for default All Products photo banner */
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 bg-[linear-gradient(100deg,rgba(250,246,238,0.96)_0%,rgba(250,246,238,0.9)_62%,rgba(250,246,238,0.68)_100%)] md:bg-[linear-gradient(95deg,rgba(250,246,238,0.96)_0%,rgba(250,246,238,0.84)_46%,rgba(250,246,238,0.22)_76%,rgba(250,246,238,0.05)_100%)]"
+            />
+          )}
+
+          <div
+            className={`flex flex-col gap-4 ${
+              activeCategory && dynamicBannerImage
+                ? "sm:flex-row sm:items-center sm:justify-between sm:gap-6"
+                : "relative z-10"
+            }`}
+          >
+            <div className="relative z-10 flex max-w-2xl min-w-0 flex-1 flex-col items-start">
+              {/* Integrated Editorial Breadcrumb */}
+              <nav
+                aria-label={isBangla ? "ব্রেডক্রাম্ব" : "Breadcrumb"}
+                className="mb-2.5 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[11px] font-medium text-[#5e6a59] sm:mb-3"
               >
-                {isBangla ? "সব পণ্য" : "Products"}
-              </Link>
-              {activeCategory && (
-                <>
-                  <ChevronRight size={11} className="text-[#9ea596]" />
-                  <button
-                    type="button"
-                    onClick={() => setSubcategoryId("")}
-                    className={`cursor-pointer transition hover:text-[#1e3f25] ${!activeSubcategory ? "font-semibold text-[#1e3f25]" : ""
-                      }`}
-                  >
-                    {localized(activeCategory.name, language)}
-                  </button>
-                </>
-              )}
-              {activeSubcategory && (
-                <>
-                  <ChevronRight size={11} className="text-[#9ea596]" />
-                  <span className="font-semibold text-[#1e3f25]">
-                    {localized(activeSubcategory.name, language)}
-                  </span>
-                </>
-              )}
-            </nav>
+                <Link href="/" className="transition hover:text-[#1e3f25]">
+                  {isBangla ? "হোম" : "Home"}
+                </Link>
+                <ChevronRight size={11} className="shrink-0 text-[#9ea596]" />
+                <Link
+                  href="/products"
+                  onClick={clearFilters}
+                  className={`transition hover:text-[#1e3f25] ${!activeCategory ? "font-semibold text-[#1e3f25]" : ""
+                    }`}
+                >
+                  {isBangla ? "সব পণ্য" : "Products"}
+                </Link>
+                {activeCategory && (
+                  <>
+                    <ChevronRight size={11} className="shrink-0 text-[#9ea596]" />
+                    <button
+                      type="button"
+                      onClick={() => setSubcategoryId("")}
+                      className={`cursor-pointer break-words text-left transition hover:text-[#1e3f25] ${!activeSubcategory ? "font-semibold text-[#1e3f25]" : ""
+                        }`}
+                    >
+                      {localized(activeCategory.name, language)}
+                    </button>
+                  </>
+                )}
+                {activeSubcategory && (
+                  <>
+                    <ChevronRight size={11} className="shrink-0 text-[#9ea596]" />
+                    <span className="break-words font-semibold text-[#1e3f25]">
+                      {localized(activeSubcategory.name, language)}
+                    </span>
+                  </>
+                )}
+              </nav>
 
-            {/* Botanical Collection Eyebrow */}
-            <span className="mb-2 inline-flex items-center gap-1.5 rounded-full border border-[#24452c]/15 bg-white/80 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-[#24452c] backdrop-blur-sm">
-              <Leaf size={11} className="text-[#3d6833]" />
-              {showOffers
-                ? isBangla
-                  ? "বিশেষ অফার সংগ্রহ"
-                  : "Special Offers"
-                : isBangla
-                  ? "খাঁটি পাহাড়ি স্কিনকেয়ার সংগ্রহ"
-                  : "Authentic Botanical Collection"}
-            </span>
-
-            {/* Display Title */}
-            <h1 className="font-playfair text-2xl font-bold leading-tight tracking-[-0.015em] text-[#152e1b] sm:text-4xl">
-              {activeSubcategory
-                ? localized(activeSubcategory.name, language)
-                : activeCategory
-                  ? localized(activeCategory.name, language)
-                  : showOffers
+              {/* Dynamic Collection Eyebrow */}
+              <span className="mb-2 inline-flex max-w-full items-center gap-1.5 rounded-full border border-[#24452c]/15 bg-white/85 px-2.5 py-1 text-[9.5px] font-bold uppercase tracking-[0.1em] text-[#24452c] backdrop-blur-sm min-[360px]:px-3 min-[360px]:text-[10px] sm:tracking-[0.14em]">
+                <ActiveBannerIcon size={11} className="shrink-0 text-[#3d6833]" />
+                <span className="truncate">
+                  {activeCategory
                     ? isBangla
-                      ? "হট অফার ও ডিসকাউন্ট"
-                      : "Hot Offers & Deals"
-                    : isBangla
-                      ? "আমাদের সব স্কিনকেয়ার পণ্য"
-                      : "Our Botanical Collection"}
-            </h1>
-
-            {/* Gold Accent Divider */}
-            <div className="mt-2.5 flex items-center gap-2">
-              <span className="h-[2px] w-9 rounded-full bg-[#c49a4c]" />
-              <span className="h-1 w-1 rounded-full bg-[#24452c]/40" />
-            </div>
-
-            {/* Subtitle */}
-            <p className="mt-2.5 max-w-lg text-xs leading-relaxed text-[#465344] sm:text-sm sm:leading-6">
-              {activeCategory
-                ? isBangla
-                  ? `${localized(activeCategory.name, "bn")} ক্যাটাগরির ১০০% আসল ও যত্নসহকারে বাছাইকৃত পাহাড়ি স্কিনকেয়ার পণ্যসমূহ।`
-                  : `Carefully curated 100% authentic hill & botanical skincare in ${localized(activeCategory.name, "en")}.`
-                : isBangla
-                  ? "বান্দরবান, মিয়ানমার ও থাইল্যান্ডের খাঁটি ঐতিহ্যবাহী স্কিনকেয়ার ও ভেষজ পণ্য আবিষ্কার করুন।"
-                  : "Discover 100% authentic traditional skincare & botanical essentials from Bandarban, Myanmar & Thailand."}
-            </p>
-
-            {/* Authenticity Trust Micro-Pill */}
-            <div className="mt-4 inline-flex items-center gap-2 rounded-full bg-white/85 px-3.5 py-1.5 text-[11px] font-semibold text-[#1e3f25] shadow-xs backdrop-blur-sm">
-              <ShieldCheck size={14} className="text-[#2b6236]" />
-              <span>
-                {isBangla
-                  ? "১০০% অরিজিনাল পণ্য • সরাসরি বান্দরবান থেকে"
-                  : "100% Original Products • Direct from Bandarban"}
+                      ? activeCategoryTheme.eyebrow.bn
+                      : activeCategoryTheme.eyebrow.en
+                    : showOffers
+                      ? isBangla
+                        ? "বিশেষ অফার সংগ্রহ"
+                        : "Special Offers"
+                      : isBangla
+                        ? "খাঁটি পাহাড়ি স্কিনকেয়ার সংগ্রহ"
+                        : "Authentic Botanical Collection"}
+                </span>
               </span>
+
+              {/* Display Title */}
+              <h1 className="font-playfair break-words text-xl font-bold leading-tight tracking-[-0.015em] text-[#152e1b] min-[360px]:text-2xl sm:text-4xl">
+                {activeSubcategory
+                  ? localized(activeSubcategory.name, language)
+                  : activeCategory
+                    ? localized(activeCategory.name, language)
+                    : showOffers
+                      ? isBangla
+                        ? "হট অফার ও ডিসকাউন্ট"
+                        : "Hot Offers & Deals"
+                      : isBangla
+                        ? "আমাদের সব স্কিনকেয়ার পণ্য"
+                        : "Our Botanical Collection"}
+              </h1>
+
+              {/* Gold Accent Divider */}
+              <div className="mt-2 flex items-center gap-2 sm:mt-2.5">
+                <span className="h-[2px] w-9 rounded-full bg-[#c49a4c]" />
+                <span className="h-1 w-1 rounded-full bg-[#24452c]/40" />
+              </div>
+
+              {/* Dynamic Subtitle */}
+              <p className="mt-2 max-w-lg text-xs leading-relaxed text-[#465344] sm:mt-2.5 sm:text-sm sm:leading-6">
+                {activeCategory
+                  ? isBangla
+                    ? activeCategoryTheme.tagline.bn
+                    : activeCategoryTheme.tagline.en
+                  : isBangla
+                    ? "বান্দরবান, মিয়ানমার ও থাইল্যান্ডের খাঁটি ঐতিহ্যবাহী স্কিনকেয়ার ও ভেষজ পণ্য আবিষ্কার করুন।"
+                    : "Discover 100% authentic traditional skincare & botanical essentials from Bandarban, Myanmar & Thailand."}
+              </p>
+
+              {/* Authenticity Trust & Dynamic Count Pills */}
+              <div className="mt-3.5 flex flex-wrap items-center gap-2 sm:mt-4">
+                <div className="inline-flex max-w-full items-center gap-1.5 rounded-2xl bg-white/90 px-3 py-1.5 text-[10.5px] font-semibold leading-snug text-[#1e3f25] shadow-xs backdrop-blur-sm min-[360px]:rounded-full min-[360px]:px-3.5 min-[360px]:text-[11px] sm:gap-2">
+                  <ShieldCheck size={14} className="shrink-0 text-[#2b6236]" />
+                  <span className="break-words">
+                    {isBangla
+                      ? "১০০% অরিজিনাল পণ্য • সরাসরি বান্দরবান থেকে"
+                      : "100% Original Products • Direct from Bandarban"}
+                  </span>
+                </div>
+                {activeCategory && (
+                  <span className="inline-flex items-center rounded-full border border-[#24452c]/15 bg-[#1e3f25] px-3 py-1.5 text-[10.5px] font-semibold text-white shadow-xs min-[360px]:text-[11px]">
+                    {isBangla
+                      ? `${filteredProducts.length.toLocaleString("bn-BD")}টি পণ্য`
+                      : `${filteredProducts.length} ${
+                          filteredProducts.length === 1 ? "Product" : "Products"
+                        }`}
+                  </span>
+                )}
+              </div>
             </div>
+
+            {/* Dynamic Category Seamless Transparent-BG Hero Showcase */}
+            {activeCategory && dynamicBannerImage && (
+              <div className="relative mx-auto -mb-2 h-52 w-full max-w-[320px] shrink-0 mix-blend-multiply sm:mx-0 sm:-my-5 sm:mr-4 sm:h-60 sm:w-[320px] sm:max-w-none md:-my-6 md:mr-6 md:h-[270px] md:w-[400px] lg:-my-8 lg:mr-10 lg:h-[295px] lg:w-[480px]">
+                <Image
+                  src={dynamicBannerImage}
+                  alt={localized(activeCategory.name, language) || "Category"}
+                  fill
+                  priority
+                  sizes="(max-width: 640px) 320px, (max-width: 768px) 320px, (max-width: 1024px) 400px, 480px"
+                  className="scale-[1.22] object-contain object-center transition-transform duration-500 hover:scale-[1.26] sm:object-right"
+                />
+              </div>
+            )}
           </div>
         </section>
 
