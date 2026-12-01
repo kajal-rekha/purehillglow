@@ -107,7 +107,7 @@ npm start
 
 - GitHub: [kajal-rekha](https://github.com/kajal-rekha)
 - LinkedIn: [Kajal Rekha](https://www.linkedin.com/in/kajal-rekha/)
-- Portfolio: [kajalrekha.vercel.app](https://kajalrekha.vercel.app/)
+- Portfolio: [kajalrekha.vercel.app](https://kajalrekha1.vercel.app/)
 
 ---
 
