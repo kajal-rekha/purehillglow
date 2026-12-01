@@ -1,8 +1,14 @@
 "use client";
 
+import { motion } from "framer-motion";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import {
+  LUXURY_EASE,
+  ScrollReveal,
+  VIEWPORT_ONCE,
+} from "@/components/shared/MotionPrimitives";
 import Loading from "./ui/Loading";
 import {
   Leaf,
@@ -101,7 +107,7 @@ const Category = () => {
       ) : (
         <>
           {/* ============ SECTION HEADER ============ */}
-          <div className="mb-7 px-4 text-center sm:mb-9">
+          <ScrollReveal direction="up" distance={20} duration={0.5} className="mb-7 px-4 text-center sm:mb-9">
             <span className="mb-2.5 inline-flex items-center gap-1.5 rounded-full border border-[#406836]/20 bg-[#eef3e3] px-3.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-[#325b29]">
               <Leaf size={13} />
               <span>
@@ -118,7 +124,7 @@ const Category = () => {
                 ? "পাহাড়ি ভেষজ, থানাকা ও প্রাকৃতিক উপাদানে তৈরি প্রতিদিনের স্কিনকেয়ার যত্ন"
                 : "Pure Thanaka, herbal care & botanical essentials sourced from Bandarban"}
             </p>
-          </div>
+          </ScrollReveal>
 
           {/* ============ INFINITE LOOP CATEGORY SLIDER ============ */}
           <div className="wrapper relative px-3 sm:px-8 md:px-12">
@@ -162,43 +168,65 @@ const Category = () => {
 
                 return (
                   <SwiperSlide key={category._id} className="!h-auto py-1">
-                    <Link
-                      href={`/products?category=${category._id}`}
-                      className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-[#e6decb] bg-[#fffdf8] p-2.5 shadow-[0_4px_16px_rgba(33,59,28,0.04)] transition-all duration-300 hover:-translate-y-1.5 hover:border-[#678f56] hover:shadow-[0_12px_28px_rgba(33,59,28,0.12)] sm:p-3"
+                    <motion.div
+                      initial={{ opacity: 0, y: 28, scale: 0.94 }}
+                      whileInView={{ opacity: 1, y: 0, scale: 1 }}
+                      viewport={VIEWPORT_ONCE}
+                      transition={{
+                        duration: 0.85,
+                        delay: Math.min(i, 5) * 0.11,
+                        ease: LUXURY_EASE,
+                      }}
+                      className="h-full"
                     >
-                      {/* ============ Category Product Thumbnail with Unified Botanical Backdrop ============ */}
-                      <div className="relative aspect-square w-full overflow-hidden rounded-xl border border-[#dde6cf] bg-gradient-to-b from-[#f5f8ef] via-[#edf3e3] to-[#e3ecd5] p-2.5 sm:p-3">
-                        <div className="relative h-full w-full">
-                          <Image
-                            src={category.image}
-                            alt={catName || "Category"}
-                            fill
-                            sizes="(max-width: 640px) 45vw, (max-width: 768px) 30vw, (max-width: 1280px) 22vw, 18vw"
-                            className="object-contain object-center mix-blend-multiply transition-transform duration-500 ease-out group-hover:scale-105"
-                          />
+                      <Link
+                        href={`/products?category=${category._id}`}
+                        className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-[#e6decb] bg-[#fffdf8] p-2.5 shadow-[0_4px_16px_rgba(33,59,28,0.04)] transition-all duration-300 hover:-translate-y-1.5 hover:border-[#678f56] hover:shadow-[0_12px_28px_rgba(33,59,28,0.12)] sm:p-3"
+                      >
+                        {/* ============ Category Product Thumbnail with Unified Botanical Backdrop ============ */}
+                        <div className="relative aspect-square w-full overflow-hidden rounded-xl border border-[#dde6cf] bg-gradient-to-b from-[#f5f8ef] via-[#edf3e3] to-[#e3ecd5] p-2.5 sm:p-3">
+                          <motion.div
+                            initial={{ scale: 0.92, opacity: 0 }}
+                            whileInView={{ scale: 1, opacity: 1 }}
+                            viewport={VIEWPORT_ONCE}
+                            transition={{
+                              duration: 0.65,
+                              delay: Math.min(i, 5) * 0.07 + 0.08,
+                              ease: LUXURY_EASE,
+                            }}
+                            className="relative h-full w-full"
+                          >
+                            <Image
+                              src={category.image}
+                              alt={catName || "Category"}
+                              fill
+                              sizes="(max-width: 640px) 45vw, (max-width: 768px) 30vw, (max-width: 1280px) 22vw, 18vw"
+                              className="object-contain object-center mix-blend-multiply transition-transform duration-300 ease-out group-hover:scale-105"
+                            />
+                          </motion.div>
+
+                          {/* ============ Corner Icon Badge ============ */}
+                          <span className="absolute right-2 top-2 z-10 flex h-7 w-7 items-center justify-center rounded-full border border-[#e3ebd6] bg-white/95 text-[#2c5224] shadow-xs backdrop-blur-xs transition-transform duration-300 group-hover:scale-110">
+                            <CategoryIcon size={14} strokeWidth={2} />
+                          </span>
                         </div>
 
-                        {/* ============ Corner Icon Badge ============ */}
-                        <span className="absolute right-2 top-2 z-10 flex h-7 w-7 items-center justify-center rounded-full border border-[#e3ebd6] bg-white/95 text-[#2c5224] shadow-xs backdrop-blur-xs transition-transform duration-300 group-hover:scale-110">
-                          <CategoryIcon size={14} strokeWidth={2} />
-                        </span>
-                      </div>
+                        {/* ============ Category Title & Action ============ */}
+                        <div className="mt-3 flex flex-1 flex-col justify-between text-center">
+                          <h3 className="line-clamp-1 !text-xs !font-bold text-[#1f3823] transition-colors group-hover:text-[#285a21] sm:!text-sm">
+                            <span className="phg-underline-slide">{catName}</span>
+                          </h3>
 
-                      {/* ============ Category Title & Action ============ */}
-                      <div className="mt-3 flex flex-1 flex-col justify-between text-center">
-                        <h3 className="line-clamp-1 !text-xs !font-bold text-[#1f3823] transition-colors group-hover:text-[#285a21] sm:!text-sm">
-                          {catName}
-                        </h3>
-
-                        <div className="mt-1 flex items-center justify-center gap-1 text-[11px] font-semibold text-[#66725e] transition group-hover:text-[#285a21]">
-                          <span>{isBangla ? "কালেকশন দেখুন" : "Explore"}</span>
-                          <ArrowRight
-                            size={11}
-                            className="transition-transform group-hover:translate-x-0.5"
-                          />
+                          <div className="mt-1 flex items-center justify-center gap-1 text-[11px] font-semibold text-[#66725e] transition group-hover:text-[#285a21]">
+                            <span>{isBangla ? "কালেকশন দেখুন" : "Explore"}</span>
+                            <ArrowRight
+                              size={11}
+                              className="transition-transform duration-300 group-hover:translate-x-1.5"
+                            />
+                          </div>
                         </div>
-                      </div>
-                    </Link>
+                      </Link>
+                    </motion.div>
                   </SwiperSlide>
                 );
               })}

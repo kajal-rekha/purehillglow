@@ -1,5 +1,6 @@
 "use client";
 
+import { motion } from "framer-motion";
 import { Leaf, MessageCircle, Phone, Send, Truck } from "lucide-react";
 import Link from "next/link";
 import { useSelector } from "react-redux";
@@ -15,7 +16,12 @@ const TopNavbar = () => {
 
   return (
     <div className="fixed inset-x-0 top-0 z-[1000] h-9 border-b border-[#244c2f] bg-[#1a3822] text-[#e8f3ea] shadow-xs">
-      <div className="wrapper mx-auto flex h-full items-center justify-between px-3 sm:px-4">
+      <motion.div
+        initial={{ opacity: 0, x: -20 }}
+        animate={{ opacity: 1, x: 0 }}
+        transition={{ duration: 1.15, ease: [0.22, 0.61, 0.36, 1] }}
+        className="wrapper mx-auto flex h-full items-center justify-between px-3 sm:px-4"
+      >
         {/* ============ LEFT (TRUST HIGHLIGHTS) ============ */}
         <div className="flex items-center gap-3 sm:gap-5">
           <div className="flex items-center gap-1.5 text-[11px] font-medium sm:text-xs">
@@ -80,7 +86,7 @@ const TopNavbar = () => {
             <span>{displayPhone}</span>
           </Link>
         </div>
-      </div>
+      </motion.div>
     </div>
   );
 };

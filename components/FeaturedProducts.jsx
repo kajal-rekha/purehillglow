@@ -1,5 +1,6 @@
 "use client";
 
+import { motion } from "framer-motion";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
@@ -9,6 +10,7 @@ import {
   Check,
   ChevronLeft,
   ChevronRight,
+  Eye,
   Heart,
   Leaf,
   ShoppingBag,
@@ -16,6 +18,7 @@ import {
 import { Swiper, SwiperSlide } from "swiper/react";
 import { addToCart } from "@/redux/features/cart/cartSlice";
 import { toggleWishlist } from "@/redux/features/wishlist/wishlistSlice";
+import { LUXURY_EASE, VIEWPORT_ONCE } from "@/components/shared/MotionPrimitives";
 import "swiper/css";
 
 let cachedFeatured = null;
@@ -144,7 +147,7 @@ const FeaturedProducts = () => {
               1280: { slidesPerView: 5, spaceBetween: 20 },
             }}
           >
-            {displayed.map((product) => {
+            {displayed.map((product, index) => {
               const name = isBangla
                 ? product.name?.bn || product.name?.en
                 : product.name?.en || product.name?.bn;
@@ -171,7 +174,17 @@ const FeaturedProducts = () => {
 
               return (
                 <SwiperSlide key={product._id} className="h-auto pb-2">
-                  <article className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-[#ede7dc] bg-white p-2.5 shadow-[0_4px_16px_rgba(40,54,24,0.04)] transition-all duration-300 hover:-translate-y-1 hover:border-[#ccd9c2] hover:shadow-[0_12px_28px_rgba(45,78,53,0.12)] sm:p-3">
+                  <motion.article
+                    initial={{ opacity: 0, y: 28 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={VIEWPORT_ONCE}
+                    transition={{
+                      duration: 0.85,
+                      delay: Math.min(index, 4) * 0.11,
+                      ease: LUXURY_EASE,
+                    }}
+                    className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-[#ede7dc] bg-white p-2.5 shadow-[0_4px_16px_rgba(40,54,24,0.04)] transition-all duration-300 hover:-translate-y-1 hover:border-[#ccd9c2] hover:shadow-[0_12px_28px_rgba(45,78,53,0.12)] sm:p-3"
+                  >
                     {/* ============ Clickable Card Link for Details ============ */}
                     <Link
                       href={`/products/${product._id}`}
@@ -191,7 +204,7 @@ const FeaturedProducts = () => {
                           alt={name || "Product"}
                           fill
                           sizes="(max-width: 480px) 45vw, (max-width: 768px) 30vw, (max-width: 1200px) 22vw, 18vw"
-                          className="object-cover object-center transition-transform duration-500 ease-out group-hover:scale-105"
+                          className="object-cover object-center transition-transform duration-300 ease-out group-hover:scale-105"
                         />
                       ) : (
                         <div className="flex h-full items-center justify-center text-xs text-dark/50">
@@ -200,7 +213,13 @@ const FeaturedProducts = () => {
                       )}
 
                       {/* ============ Top Badges ============ */}
-                      <div className="absolute left-2 top-2 z-2 flex flex-col items-start gap-1">
+                      <motion.div
+                        initial={{ opacity: 0, y: -6 }}
+                        whileInView={{ opacity: 1, y: 0 }}
+                        viewport={VIEWPORT_ONCE}
+                        transition={{ duration: 0.4, delay: Math.min(index, 4) * 0.06 + 0.12 }}
+                        className="absolute left-2 top-2 z-2 flex flex-col items-start gap-1"
+                      >
                         <div className="flex flex-wrap items-center gap-1">
                           <span className="inline-flex items-center gap-1 rounded-full bg-[#2d4e35]/90 px-2 py-0.5 text-[9px] font-semibold text-white shadow-sm backdrop-blur-xs sm:text-[10px]">
                             <Award size={10} className="text-[#a2cf95]" />
@@ -218,11 +237,12 @@ const FeaturedProducts = () => {
                             {origin}
                           </span>
                         )}
-                      </div>
+                      </motion.div>
 
                       {/* ============ Wishlist Button ============ */}
-                      <button
+                      <motion.button
                         type="button"
+                        whileTap={{ scale: 0.8 }}
                         onClick={(e) => {
                           e.preventDefault();
                           dispatch(toggleWishlist(product));
@@ -243,12 +263,29 @@ const FeaturedProducts = () => {
                             : "bg-white/90 text-dark/60 backdrop-blur-xs hover:bg-white hover:text-red-500"
                         }`}
                       >
-                        <Heart
-                          size={15}
-                          fill={isFavorite ? "currentColor" : "none"}
-                          strokeWidth={2}
-                        />
-                      </button>
+                        <motion.span
+                          key={isFavorite ? "fav" : "unfav"}
+                          initial={{ scale: 0.7 }}
+                          animate={{ scale: 1 }}
+                          transition={{ type: "spring", stiffness: 450, damping: 18 }}
+                        >
+                          <Heart
+                            size={15}
+                            fill={isFavorite ? "currentColor" : "none"}
+                            strokeWidth={2}
+                          />
+                        </motion.span>
+                      </motion.button>
+
+                      {/* ============ Hover Quick View Pill ============ */}
+                      {!isOutOfStock && (
+                        <div className="pointer-events-none absolute inset-x-2 bottom-2 z-2 flex justify-center opacity-0 translate-y-2 transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100">
+                          <span className="inline-flex items-center gap-1 rounded-full bg-[#1a3420]/90 px-3 py-1 text-[10px] font-semibold text-white shadow-md backdrop-blur-xs">
+                            <Eye size={11} />
+                            {isBangla ? "দ্রুত দেখুন" : "Quick View"}
+                          </span>
+                        </div>
+                      )}
 
                       {/* ============ Out of Stock Overlay ============ */}
                       {isOutOfStock && (
@@ -334,7 +371,7 @@ const FeaturedProducts = () => {
                         </button>
                       </div>
                     </div>
-                  </article>
+                  </motion.article>
                 </SwiperSlide>
               );
             })}

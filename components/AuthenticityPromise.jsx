@@ -1,8 +1,17 @@
 "use client";
 
+import { motion, useScroll, useTransform } from "framer-motion";
 import Image from "next/image";
 import Link from "next/link";
+import { useRef } from "react";
 import { useSelector } from "react-redux";
+import {
+  LUXURY_EASE,
+  ScrollReveal,
+  StaggerContainer,
+  StaggerItem,
+  VIEWPORT_ONCE,
+} from "@/components/shared/MotionPrimitives";
 import {
   ArrowRight,
   BadgeCheck,
@@ -68,6 +77,12 @@ const AuthenticityPromise = () => {
   const language = useSelector((state) => state.language.language);
   const isBangla = language === "bn";
   const items = promiseItems[language] || promiseItems.en;
+  const storyRef = useRef(null);
+  const { scrollYProgress } = useScroll({
+    target: storyRef,
+    offset: ["start end", "end start"],
+  });
+  const parallaxY = useTransform(scrollYProgress, [0, 1], ["-6%", "6%"]);
 
   return (
     <section
@@ -96,43 +111,59 @@ const AuthenticityPromise = () => {
         </div>
 
         {/* ============ 4 PROMISE CARDS ============ */}
-        <div className="grid grid-cols-1 gap-3 min-[360px]:grid-cols-2 sm:gap-3.5 lg:grid-cols-4 lg:gap-4">
+        <StaggerContainer
+          stagger={0.14}
+          className="grid grid-cols-1 gap-3 min-[360px]:grid-cols-2 sm:gap-3.5 lg:grid-cols-4 lg:gap-4"
+        >
           {items.map(({ icon: Icon, title, description }) => (
-            <div
-              key={title}
-              className="group flex flex-col items-start gap-3 rounded-2xl border border-[#e6decb] bg-white p-4 shadow-[0_6px_22px_rgba(45,68,36,0.04)] transition duration-300 hover:-translate-y-1 hover:border-[#88a36e] hover:shadow-md sm:flex-row sm:gap-4 sm:p-5"
-            >
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#eef3e3] text-[#476634] transition duration-300 group-hover:bg-[#476634] group-hover:text-white sm:h-12 sm:w-12 sm:rounded-2xl">
-                <Icon size={20} strokeWidth={1.8} />
-              </span>
-              <div>
-                <h3 className="!text-sm !font-bold text-[#253b23] sm:!text-base">
-                  {title}
-                </h3>
-                <p className="mt-1 !text-xs leading-5 text-[#6b705d]">
-                  {description}
-                </p>
+            <StaggerItem key={title} duration={0.85} y={28} className="h-full">
+              <div className="group flex h-full flex-col items-start gap-3 rounded-2xl border border-[#e6decb] bg-white p-4 shadow-[0_6px_22px_rgba(45,68,36,0.04)] transition duration-300 hover:-translate-y-1 hover:border-[#88a36e] hover:shadow-md sm:flex-row sm:gap-4 sm:p-5">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#eef3e3] text-[#476634] transition duration-300 group-hover:rotate-6 group-hover:scale-110 group-hover:bg-[#476634] group-hover:text-white sm:h-12 sm:w-12 sm:rounded-2xl">
+                  <Icon size={20} strokeWidth={1.8} />
+                </span>
+                <div>
+                  <h3 className="!text-sm !font-bold text-[#253b23] sm:!text-base">
+                    {title}
+                  </h3>
+                  <p className="mt-1 !text-xs leading-5 text-[#6b705d]">
+                    {description}
+                  </p>
+                </div>
               </div>
-            </div>
+            </StaggerItem>
           ))}
-        </div>
+        </StaggerContainer>
 
         {/* ============ EDITORIAL STORY BANNER ============ */}
-        <div className="mt-6 overflow-hidden rounded-3xl border border-[#e5dcc8] bg-white p-3 shadow-[0_14px_38px_rgba(45,68,36,0.07)] sm:mt-8 sm:p-4">
+        <div
+          ref={storyRef}
+          className="mt-6 overflow-hidden rounded-3xl border border-[#e5dcc8] bg-white p-3 shadow-[0_14px_38px_rgba(45,68,36,0.07)] sm:mt-8 sm:p-4"
+        >
           <div className="grid items-stretch gap-4 lg:grid-cols-[1.08fr_1fr]">
-            {/* ============ Left Framed Landscape Image ============ */}
-            <div className="group relative min-h-[210px] overflow-hidden rounded-2xl sm:min-h-[280px] lg:min-h-[320px]">
-              <Image
-                src="/assets/bandarban-hills.jpg"
-                alt={
-                  isBangla
-                    ? "বান্দরবানের সবুজ পাহাড় ও প্রকৃতি"
-                    : "Bandarban misty hills at sunrise"
-                }
-                fill
-                sizes="(max-width: 1024px) 100vw, 50vw"
-                className="object-cover transition-transform duration-700 group-hover:scale-105"
-              />
+            {/* ============ Left Framed Landscape Image (1250ms Reveal + Soft Parallax) ============ */}
+            <motion.div
+              initial={{ opacity: 0, scale: 0.94 }}
+              whileInView={{ opacity: 1, scale: 1 }}
+              viewport={VIEWPORT_ONCE}
+              transition={{ duration: 1.25, ease: LUXURY_EASE }}
+              className="group relative min-h-[210px] overflow-hidden rounded-2xl sm:min-h-[280px] lg:min-h-[320px]"
+            >
+              <motion.div
+                style={{ y: parallaxY }}
+                className="absolute -bottom-[8%] -top-[8%] inset-x-0"
+              >
+                <Image
+                  src="/assets/bandarban-hills.jpg"
+                  alt={
+                    isBangla
+                      ? "বান্দরবানের সবুজ পাহাড় ও প্রকৃতি"
+                      : "Bandarban misty hills at sunrise"
+                  }
+                  fill
+                  sizes="(max-width: 1024px) 100vw, 50vw"
+                  className="object-cover transition-transform duration-700 group-hover:scale-105"
+                />
+              </motion.div>
               <div className="absolute inset-0 bg-gradient-to-t from-[#162918]/65 via-[#162918]/15 to-transparent" />
 
               <div className="absolute bottom-4 left-4 right-4 flex flex-wrap items-center justify-between gap-2">
@@ -147,16 +178,16 @@ const AuthenticityPromise = () => {
                   {isBangla ? "বান্দরবান, বাংলাদেশ" : "Bandarban, Bangladesh"}
                 </span>
               </div>
-            </div>
+            </motion.div>
 
             {/* ============ Right Story Content Panel ============ */}
             <div className="relative flex flex-col justify-center overflow-hidden rounded-2xl bg-gradient-to-br from-[#f8f4e6] via-[#eff3e3] to-[#e2ecd4] p-6 sm:p-8 lg:p-10">
               <Leaf
                 aria-hidden="true"
-                className="pointer-events-none absolute -bottom-6 -right-6 h-40 w-40 rotate-[-20deg] text-[#55713e]/10"
+                className="phg-float-slow pointer-events-none absolute -bottom-6 -right-6 h-40 w-40 rotate-[-20deg] text-[#55713e]/10"
               />
 
-              <div className="relative z-10">
+              <ScrollReveal direction="up" distance={22} duration={0.7} delay={0.12} className="relative z-10">
                 <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.16em] text-[#55713e]">
                   <Leaf size={14} />
                   <span>
@@ -190,7 +221,7 @@ const AuthenticityPromise = () => {
                 <div className="mt-6">
                   <Link
                     href="#best-sellers"
-                    className="group inline-flex items-center gap-2 rounded-xl bg-[#3d5a2b] px-5 py-3 text-xs font-semibold text-white shadow-md transition duration-300 hover:-translate-y-0.5 hover:bg-[#2c441e] hover:shadow-lg sm:text-sm"
+                    className="phg-btn-shine group inline-flex items-center gap-2 rounded-xl bg-[#3d5a2b] px-5 py-3 text-xs font-semibold text-white shadow-md transition duration-300 hover:-translate-y-0.5 hover:bg-[#2c441e] hover:shadow-lg sm:text-sm"
                   >
                     <span>
                       {isBangla
@@ -199,11 +230,11 @@ const AuthenticityPromise = () => {
                     </span>
                     <ArrowRight
                       size={15}
-                      className="transition-transform duration-300 group-hover:translate-x-1"
+                      className="transition-transform duration-300 group-hover:translate-x-1.5"
                     />
                   </Link>
                 </div>
-              </div>
+              </ScrollReveal>
             </div>
           </div>
         </div>

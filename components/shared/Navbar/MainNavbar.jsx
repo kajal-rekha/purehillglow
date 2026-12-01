@@ -1,5 +1,6 @@
 "use client";
 
+import { motion } from "framer-motion";
 import Link from "next/link";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
@@ -35,8 +36,10 @@ const Navbar = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [isAccountOpen, setIsAccountOpen] = useState(false);
   const [categories, setCategories] = useState([]);
+  const [cartBounce, setCartBounce] = useState(false);
 
   const accountDropdownRef = useRef(null);
+  const prevCartCountRef = useRef(0);
 
   const { userAndToken } = useSelector((state) => state.auth);
   const { language } = useSelector((state) => state.language);
@@ -107,6 +110,17 @@ const Navbar = () => {
 
 
   useEffect(() => {
+    if (cartCount > prevCartCountRef.current) {
+      setCartBounce(true);
+      const timer = setTimeout(() => setCartBounce(false), 600);
+      prevCartCountRef.current = cartCount;
+      return () => clearTimeout(timer);
+    }
+    prevCartCountRef.current = cartCount;
+    return undefined;
+  }, [cartCount]);
+
+  useEffect(() => {
     if (isOpen) {
       document.body.style.overflow = "hidden";
     } else {
@@ -154,7 +168,12 @@ const Navbar = () => {
   return (
     <>
       <header className="fixed inset-x-0 top-9 z-[999] h-16 border-b border-[#e7decb] bg-[#fffdf9]/95 shadow-[0_2px_14px_rgba(40,54,24,0.05)] backdrop-blur-md sm:h-20">
-        <nav className="wrapper mx-auto flex h-full items-center justify-between gap-1.5 px-2.5 min-[360px]:px-3 sm:gap-4 sm:px-4 md:px-6">
+        <motion.nav
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 1.1, delay: 0.08, ease: [0.22, 0.61, 0.36, 1] }}
+          className="wrapper mx-auto flex h-full items-center justify-between gap-1.5 px-2.5 min-[360px]:px-3 sm:gap-4 sm:px-4 md:px-6"
+        >
           {/* ============ LEFT (MENU TRIGGER + LOGO) ============ */}
           <div className="flex min-w-0 flex-1 items-center gap-1.5 min-[360px]:gap-2 sm:flex-none sm:gap-3">
             {/* ============ Mobile Hamburger Menu Button ============ */}
@@ -171,38 +190,50 @@ const Navbar = () => {
             </button>
 
             {/* ============ Brand Logo ============ */}
-            <Link
-              href="/"
-              className="group flex min-w-0 items-center gap-1 transition-opacity hover:opacity-95 sm:gap-1.5"
-              aria-label="Pure Hill Glow Home"
+            <motion.div
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 1.25, delay: 0.3, ease: [0.22, 0.61, 0.36, 1] }}
+              className="min-w-0"
             >
-              <span className="relative h-7 w-7 shrink-0 min-[360px]:h-8 min-[360px]:w-8 sm:h-11 sm:w-11">
-                <Image
-                  src="/assets/phg-monogram.png"
-                  alt="Pure Hill Glow Monogram"
-                  fill
-                  priority
-                  sizes="44px"
-                  className="object-contain"
-                />
-              </span>
-              <span className="flex min-w-0 flex-col leading-none">
-                <span className="truncate font-playfair text-[11px] font-bold tracking-[0.03em] text-[#16331b] min-[360px]:text-[13.5px] sm:text-[19px] md:text-[21px]">
-                  PURE HILL GLOW
+              <Link
+                href="/"
+                className="group flex min-w-0 items-center gap-1 transition-opacity hover:opacity-95 sm:gap-1.5"
+                aria-label="Pure Hill Glow Home"
+              >
+                <span className="relative h-7 w-7 shrink-0 min-[360px]:h-8 min-[360px]:w-8 sm:h-11 sm:w-11">
+                  <Image
+                    src="/assets/phg-monogram.png"
+                    alt="Pure Hill Glow Monogram"
+                    fill
+                    priority
+                    sizes="44px"
+                    className="object-contain"
+                  />
                 </span>
-                <span className="mt-0.5 hidden truncate text-[10px] font-medium italic tracking-[0.04em] text-[#6d7a64] sm:block">
-                  Authentic Products from Bandarban
+                <span className="flex min-w-0 flex-col leading-none">
+                  <span className="truncate font-playfair text-[11px] font-bold tracking-[0.03em] text-[#16331b] min-[360px]:text-[13.5px] sm:text-[19px] md:text-[21px]">
+                    PURE HILL GLOW
+                  </span>
+                  <span className="mt-0.5 hidden truncate text-[10px] font-medium italic tracking-[0.04em] text-[#6d7a64] sm:block">
+                    Authentic Products from Bandarban
+                  </span>
                 </span>
-              </span>
-            </Link>
+              </Link>
+            </motion.div>
           </div>
 
           {/* ============ CENTER SEARCH (DESKTOP lg+) ============ */}
-          <div className="hidden min-w-0 flex-1 justify-center px-4 lg:flex xl:px-8">
+          <motion.div
+            initial={{ opacity: 0, scale: 0.92 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 1.2, delay: 0.38, ease: [0.22, 0.61, 0.36, 1] }}
+            className="hidden min-w-0 flex-1 justify-center px-4 lg:flex xl:px-8"
+          >
             <div className="w-full max-w-lg">
               <ProductSearch />
             </div>
-          </div>
+          </motion.div>
 
           {/* ============ RIGHT (ACTIONS) ============ */}
           <div className="flex shrink-0 items-center gap-1 sm:gap-2">
@@ -256,7 +287,7 @@ const Navbar = () => {
             {/* ============ Wishlist Button (sm+, also inside mobile menu) ============ */}
             <Link
               href="/wishlist"
-              className="relative hidden h-9 w-9 items-center justify-center rounded-full text-[#344b36] transition-all hover:bg-primary/10 hover:text-primary sm:flex"
+              className="relative hidden h-9 w-9 items-center justify-center rounded-full text-[#344b36] transition-all duration-200 hover:scale-110 hover:bg-primary/10 hover:text-primary active:scale-95 sm:flex"
               aria-label={isBangla ? "পছন্দের তালিকা" : "Wishlist"}
               title={isBangla ? "পছন্দের তালিকা" : "Wishlist"}
             >
@@ -277,7 +308,9 @@ const Navbar = () => {
             {/* ============ Cart Button ============ */}
             <Link
               href="/cart"
-              className="relative flex h-7 w-7 items-center justify-center rounded-full text-[#344b36] transition-all hover:bg-primary/10 hover:text-primary min-[360px]:h-8 min-[360px]:w-8 sm:h-9 sm:w-9"
+              className={`relative flex h-7 w-7 items-center justify-center rounded-full text-[#344b36] transition-all duration-200 hover:scale-110 hover:bg-primary/10 hover:text-primary active:scale-95 min-[360px]:h-8 min-[360px]:w-8 sm:h-9 sm:w-9 ${
+                cartBounce ? "phg-cart-bounce text-primary" : ""
+              }`}
               aria-label={isBangla ? "শপিং কার্ট" : "Shopping cart"}
               title={isBangla ? "শপিং কার্ট" : "Shopping cart"}
             >
@@ -404,7 +437,7 @@ const Navbar = () => {
               </Link>
             )}
           </div>
-        </nav>
+        </motion.nav>
 
         {/* ============ MOBILE & TABLET COLLAPSIBLE SEARCH BAR ============ */}
         {isSearchOpen && (
@@ -424,9 +457,9 @@ const Navbar = () => {
         onClick={() => setIsOpen(false)}
       />
 
-      {/* ============ Slide-out Drawer Panel ============ */}
+      {/* ============ Slide-out Drawer Panel (Right Slide-In) ============ */}
       <aside
-        className={`fixed bottom-0 left-0 top-0 z-[1200] flex w-[min(340px,86vw)] flex-col bg-[#fffdf9] shadow-2xl transition-transform duration-300 ease-out md:hidden ${isOpen ? "translate-x-0" : "-translate-x-full"
+        className={`fixed bottom-0 right-0 top-0 z-[1200] flex w-[min(340px,86vw)] flex-col bg-[#fffdf9] shadow-2xl transition-transform duration-300 ease-out md:hidden ${isOpen ? "translate-x-0" : "translate-x-full"
           }`}
       >
         {/* ============ Drawer Header ============ */}

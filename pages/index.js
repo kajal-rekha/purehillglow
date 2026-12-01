@@ -8,6 +8,7 @@ import SkinConcern from "@/components/SkinConcern";
 import Testimonials from "@/components/Testimonials";
 import AuthenticityPromise from "@/components/AuthenticityPromise";
 import HomeFaq from "@/components/HomeFaq";
+import { ScrollReveal } from "@/components/shared/MotionPrimitives";
 import SeoHead from "@/components/shared/SeoHead";
 import {
   buildOrganizationSchema,
@@ -35,15 +36,33 @@ const HomePage = () => {
           jsonLd={[buildOrganizationSchema(), buildWebsiteSchema()]}
         />
         <Hero />
-        <Feature />
-        <Category />
-        <FeaturedProducts />
-        <BestSeller />
-        <NewArrivals />
-        <SkinConcern />
-        <Testimonials />
-        <AuthenticityPromise />
-        <HomeFaq />
+        <ScrollReveal direction="up" distance={32} duration={0.9}>
+          <Feature />
+        </ScrollReveal>
+        <ScrollReveal direction="up" distance={36} duration={0.95}>
+          <Category />
+        </ScrollReveal>
+        <ScrollReveal direction="up" distance={36} duration={0.95}>
+          <FeaturedProducts />
+        </ScrollReveal>
+        <ScrollReveal direction="up" distance={36} duration={0.95}>
+          <BestSeller />
+        </ScrollReveal>
+        <ScrollReveal direction="up" distance={36} duration={0.95}>
+          <NewArrivals />
+        </ScrollReveal>
+        <ScrollReveal direction="scale" duration={1.0}>
+          <SkinConcern />
+        </ScrollReveal>
+        <ScrollReveal direction="up" distance={36} duration={0.95}>
+          <Testimonials />
+        </ScrollReveal>
+        <ScrollReveal direction="scale" duration={1.0}>
+          <AuthenticityPromise />
+        </ScrollReveal>
+        <ScrollReveal direction="up" distance={34} duration={0.95}>
+          <HomeFaq />
+        </ScrollReveal>
       </div>
     </>
   );

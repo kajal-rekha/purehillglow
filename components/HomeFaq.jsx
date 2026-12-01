@@ -1,9 +1,15 @@
 "use client";
 
+import { AnimatePresence, motion } from "framer-motion";
 import Link from "next/link";
 import { useState } from "react";
 import { useSelector } from "react-redux";
 import { ArrowRight, ChevronDown, HelpCircle, Leaf } from "lucide-react";
+import {
+  LUXURY_EASE,
+  StaggerContainer,
+  StaggerItem,
+} from "@/components/shared/MotionPrimitives";
 
 const HOME_FAQS = [
   {
@@ -78,41 +84,54 @@ const HomeFaq = () => {
             </div>
           </div>
 
-          {/* ============ Accordion Cards ============ */}
-          <div className="space-y-3">
+          {/* ============ Accordion Cards (Smooth 450ms Height + Opacity) ============ */}
+          <StaggerContainer stagger={0.12} className="space-y-3">
             {HOME_FAQS.map((item, idx) => {
               const isOpen = openIndex === idx;
               return (
-                <div
-                  key={idx}
-                  className={`overflow-hidden rounded-2xl border transition-colors ${isOpen
+                <StaggerItem key={idx} duration={0.8} y={24}>
+                  <div
+                    className={`overflow-hidden rounded-2xl border transition-colors duration-300 ${isOpen
                       ? "border-[#24452c]/30 bg-[#faf7f0]"
                       : "border-[#ebe3d3] bg-white hover:border-[#cad6c1]"
-                    }`}
-                >
-                  <button
-                    type="button"
-                    onClick={() => setOpenIndex(isOpen ? -1 : idx)}
-                    className="flex w-full cursor-pointer items-center justify-between gap-4 px-5 py-4 text-left"
+                      }`}
                   >
-                    <span className="text-sm font-bold text-[#162d1b]">
-                      {isBangla ? item.q.bn : item.q.en}
-                    </span>
-                    <ChevronDown
-                      size={17}
-                      className={`shrink-0 text-[#24452c] transition-transform duration-200 ${isOpen ? "rotate-180" : ""
-                        }`}
-                    />
-                  </button>
-                  {isOpen && (
-                    <div className="border-t border-[#ece4d5] px-5 py-3.5 text-xs leading-relaxed text-[#485547] sm:text-sm">
-                      {isBangla ? item.a.bn : item.a.en}
-                    </div>
-                  )}
-                </div>
+                    <button
+                      type="button"
+                      onClick={() => setOpenIndex(isOpen ? -1 : idx)}
+                      aria-expanded={isOpen}
+                      className="flex w-full cursor-pointer items-center justify-between gap-4 px-5 py-4 text-left"
+                    >
+                      <span className="text-sm font-bold text-[#162d1b]">
+                        {isBangla ? item.q.bn : item.q.en}
+                      </span>
+                      <ChevronDown
+                        size={17}
+                        className={`shrink-0 text-[#24452c] transition-transform duration-300 ${isOpen ? "rotate-180" : ""
+                          }`}
+                      />
+                    </button>
+                    <AnimatePresence initial={false}>
+                      {isOpen && (
+                        <motion.div
+                          key="answer"
+                          initial={{ height: 0, opacity: 0 }}
+                          animate={{ height: "auto", opacity: 1 }}
+                          exit={{ height: 0, opacity: 0 }}
+                          transition={{ duration: 0.42, ease: LUXURY_EASE }}
+                          className="overflow-hidden"
+                        >
+                          <div className="border-t border-[#ece4d5] px-5 py-3.5 text-xs leading-relaxed text-[#485547] sm:text-sm">
+                            {isBangla ? item.a.bn : item.a.en}
+                          </div>
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+                  </div>
+                </StaggerItem>
               );
             })}
-          </div>
+          </StaggerContainer>
 
           {/* ============ Link to Full FAQ Page ============ */}
           <div className="mt-6 text-center">

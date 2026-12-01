@@ -1,6 +1,7 @@
 "use client";
 
 import axios from "axios";
+import { motion } from "framer-motion";
 import {
   BadgeCheck,
   ChevronLeft,
@@ -15,6 +16,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useSelector } from "react-redux";
 import { Swiper, SwiperSlide } from "swiper/react";
+import { LUXURY_EASE, VIEWPORT_ONCE } from "@/components/shared/MotionPrimitives";
 import "swiper/css";
 
 const fallbackTestimonials = {
@@ -132,7 +134,7 @@ const Testimonials = () => {
           setDbReviews(data);
         }
       })
-      .catch(() => {});
+      .catch(() => { });
     return () => {
       active = false;
     };
@@ -226,7 +228,7 @@ const Testimonials = () => {
               1024: { slidesPerView: 3, spaceBetween: 20 },
             }}
           >
-            {displayedReviews.map((review) => {
+            {displayedReviews.map((review, cardIdx) => {
               const ratingValue = Math.min(5, Math.max(1, Number(review.rating) || 5));
               const reviewDate = formatDate(review.createdAt);
               const displayTitle = getReviewField(review, "title", language);
@@ -238,12 +240,32 @@ const Testimonials = () => {
 
               return (
                 <SwiperSlide key={review._id} className="!h-auto pb-3 pt-1.5">
-                  <article className="group relative flex h-full flex-col overflow-hidden rounded-3xl border border-[#e9e0cf] bg-white p-5 shadow-[0_12px_34px_rgba(24,52,30,0.05)] transition-all duration-300 hover:-translate-y-1.5 hover:border-[#c8d5bf] hover:shadow-[0_18px_42px_rgba(24,52,30,0.1)] sm:p-6">
+                  <motion.article
+                    initial={{ opacity: 0, y: 30 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={VIEWPORT_ONCE}
+                    transition={{
+                      duration: 0.85,
+                      delay: Math.min(cardIdx, 3) * 0.13,
+                      ease: LUXURY_EASE,
+                    }}
+                    className="group relative flex h-full flex-col overflow-hidden rounded-3xl border border-[#e9e0cf] bg-white p-5 shadow-[0_12px_34px_rgba(24,52,30,0.05)] transition-all duration-300 hover:-translate-y-1.5 hover:border-[#c8d5bf] hover:shadow-[0_18px_42px_rgba(24,52,30,0.1)] sm:p-6"
+                  >
                     {/* Top Row: Quote Badge + Stars */}
                     <div className="mb-4 flex items-center justify-between gap-2">
-                      <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#f7f2e5] text-[#b8893b] transition-colors group-hover:bg-[#1e3f25] group-hover:text-[#efc477]">
+                      <motion.span
+                        initial={{ opacity: 0, scale: 0.78 }}
+                        whileInView={{ opacity: 1, scale: 1 }}
+                        viewport={VIEWPORT_ONCE}
+                        transition={{
+                          duration: 0.45,
+                          delay: Math.min(cardIdx, 3) * 0.08 + 0.1,
+                          ease: LUXURY_EASE,
+                        }}
+                        className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#f7f2e5] text-[#b8893b] transition-colors group-hover:bg-[#1e3f25] group-hover:text-[#efc477]"
+                      >
                         <Quote size={18} />
-                      </span>
+                      </motion.span>
 
                       <div
                         className="flex items-center gap-0.5 text-[#d4a03a]"
@@ -254,13 +276,24 @@ const Testimonials = () => {
                         }
                       >
                         {Array.from({ length: 5 }, (_, index) => (
-                          <Star
+                          <motion.span
                             key={index}
-                            size={13}
-                            fill={index < ratingValue ? "currentColor" : "none"}
-                            className={index < ratingValue ? "text-[#d4a03a]" : "text-[#e0d8c8]"}
-                            strokeWidth={1.3}
-                          />
+                            initial={{ opacity: 0, scale: 0.5 }}
+                            whileInView={{ opacity: 1, scale: 1 }}
+                            viewport={VIEWPORT_ONCE}
+                            transition={{
+                              duration: 0.3,
+                              delay: Math.min(cardIdx, 3) * 0.08 + 0.12 + index * 0.06,
+                              ease: LUXURY_EASE,
+                            }}
+                          >
+                            <Star
+                              size={13}
+                              fill={index < ratingValue ? "currentColor" : "none"}
+                              className={index < ratingValue ? "text-[#d4a03a]" : "text-[#e0d8c8]"}
+                              strokeWidth={1.3}
+                            />
+                          </motion.span>
                         ))}
                       </div>
                     </div>
@@ -324,7 +357,7 @@ const Testimonials = () => {
                         </span>
                       )}
                     </div>
-                  </article>
+                  </motion.article>
                 </SwiperSlide>
               );
             })}

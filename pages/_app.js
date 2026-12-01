@@ -1,4 +1,5 @@
 import Head from "next/head";
+import { MotionConfig } from "framer-motion";
 import Footer from "@/components/shared/Footer";
 import Navbar from "@/components/shared/Navbar/MainNavbar";
 import ReduxProvider from "@/providers/ReduxProvider";
@@ -19,7 +20,8 @@ export default function App({ Component, pageProps }) {
     );
 
   return (
-    <ReduxProvider>
+    <MotionConfig reducedMotion="user">
+      <ReduxProvider>
       <Head>
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <meta name="google-site-verification" content="YmrblaT2YdaDV_4g7lztm1I-Hd1Fn10aViaj8SKLEGo" />
@@ -66,6 +68,7 @@ export default function App({ Component, pageProps }) {
           },
         }}
       />
-    </ReduxProvider>
+      </ReduxProvider>
+    </MotionConfig>
   );
 }

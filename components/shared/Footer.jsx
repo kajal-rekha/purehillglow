@@ -4,6 +4,12 @@ import Image from "next/image";
 import Link from "next/link";
 import { useSelector } from "react-redux";
 import {
+    ScrollReveal,
+    StaggerContainer,
+    StaggerItem,
+} from "@/components/shared/MotionPrimitives";
+import {
+    ArrowUp,
     Facebook,
     Mail,
     MapPin,
@@ -48,10 +54,13 @@ const Footer = () => {
         "text-[11px] leading-5 text-white/75 transition-colors hover:text-white sm:text-xs";
 
     return (
-        <footer className="mt-auto bg-[#203b1c] text-white">
+        <footer className="mt-auto overflow-hidden bg-[#203b1c] text-white">
             <div className="wrapper px-5 py-9 sm:px-6 sm:py-11">
-                <div className="grid grid-cols-2 gap-x-6 gap-y-8 md:grid-cols-2 md:gap-8 lg:grid-cols-[1.2fr_0.8fr_1fr_1.15fr_0.75fr]">
-                    <div className="col-span-2 md:col-span-1">
+                <StaggerContainer
+                    stagger={0.12}
+                    className="grid grid-cols-2 gap-x-6 gap-y-8 md:grid-cols-2 md:gap-8 lg:grid-cols-[1.2fr_0.8fr_1fr_1.15fr_0.75fr]"
+                >
+                    <StaggerItem className="col-span-2 md:col-span-1">
                         <Link
                             href="/"
                             aria-label="Pure Hill Glow home"
@@ -86,7 +95,7 @@ const Footer = () => {
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 aria-label="WhatsApp"
-                                className="flex h-8 w-8 items-center justify-center rounded-full border border-white/20 text-white/80 transition hover:border-white hover:bg-white/10 hover:text-white"
+                                className="flex h-8 w-8 items-center justify-center rounded-full border border-white/20 text-white/80 transition-all duration-200 hover:scale-110 hover:border-white hover:bg-white/10 hover:text-white active:scale-95"
                             >
                                 <MessageCircle size={15} />
                             </Link>
@@ -95,21 +104,21 @@ const Footer = () => {
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 aria-label="Messenger"
-                                className="flex h-8 w-8 items-center justify-center rounded-full border border-white/20 text-white/80 transition hover:border-white hover:bg-white/10 hover:text-white"
+                                className="flex h-8 w-8 items-center justify-center rounded-full border border-white/20 text-white/80 transition-all duration-200 hover:scale-110 hover:border-white hover:bg-white/10 hover:text-white active:scale-95"
                             >
                                 <Facebook size={15} />
                             </Link>
                             <a
                                 href="mailto:hello@purehillglow.com"
                                 aria-label="Email"
-                                className="flex h-8 w-8 items-center justify-center rounded-full border border-white/20 text-white/80 transition hover:border-white hover:bg-white/10 hover:text-white"
+                                className="flex h-8 w-8 items-center justify-center rounded-full border border-white/20 text-white/80 transition-all duration-200 hover:scale-110 hover:border-white hover:bg-white/10 hover:text-white active:scale-95"
                             >
                                 <Mail size={15} />
                             </a>
                         </div>
-                    </div>
+                    </StaggerItem>
 
-                    <div>
+                    <StaggerItem>
                         <h4 className="mb-3 text-xs font-semibold text-white sm:text-sm">
                             {isBangla ? "দ্রুত লিংক" : "Quick Links"}
                         </h4>
@@ -122,9 +131,9 @@ const Footer = () => {
                                 </li>
                             ))}
                         </ul>
-                    </div>
+                    </StaggerItem>
 
-                    <div>
+                    <StaggerItem>
                         <h4 className="mb-3 text-xs font-semibold text-white sm:text-sm">
                             {isBangla ? "কাস্টমার কেয়ার" : "Customer Care"}
                         </h4>
@@ -156,9 +165,9 @@ const Footer = () => {
                                 </li>
                             ))}
                         </ul>
-                    </div>
+                    </StaggerItem>
 
-                    <div>
+                    <StaggerItem>
                         <h4 className="mb-3 text-xs font-semibold text-white sm:text-sm">
                             {isBangla ? "যোগাযোগ" : "Contact Us"}
                         </h4>
@@ -197,9 +206,9 @@ const Footer = () => {
                                 </a>
                             </li>
                         </ul>
-                    </div>
+                    </StaggerItem>
 
-                    <div className="col-span-2 md:col-span-1">
+                    <StaggerItem className="col-span-2 md:col-span-1">
                         <h4 className="mb-3 text-xs font-semibold text-white sm:text-sm">
                             {isBangla ? "পেমেন্ট পদ্ধতি" : "We Accept"}
                         </h4>
@@ -211,7 +220,7 @@ const Footer = () => {
                             ].map((method) => (
                                 <span
                                     key={method.label}
-                                    className={`rounded border border-white/20 bg-white px-2 py-1 text-[9px] ${method.className}`}
+                                    className={`rounded border border-white/20 bg-white px-2 py-1 text-[9px] transition-transform duration-200 hover:-translate-y-0.5 ${method.className}`}
                                 >
                                     {method.label}
                                 </span>
@@ -222,10 +231,16 @@ const Footer = () => {
                                 ? "নিরাপদ পেমেন্টে নিশ্চিন্ত কেনাকাটা"
                                 : "Secure and convenient checkout"}
                         </p>
-                    </div>
-                </div>
+                    </StaggerItem>
+                </StaggerContainer>
 
-                <div className="mt-8 flex flex-col gap-3 border-t border-white/15 pt-4 sm:flex-row sm:items-center sm:justify-between">
+                <ScrollReveal
+                    direction="up"
+                    distance={18}
+                    delay={0.25}
+                    duration={0.85}
+                    className="mt-8 flex flex-col gap-3 border-t border-white/15 pt-4 sm:flex-row sm:items-center sm:justify-between"
+                >
                     <p className="!text-[10px] text-white/60 sm:!text-[11px]">
                         © {currentYear} Pure Hill Glow.{" "}
                         {isBangla ? "সর্বস্বত্ব সংরক্ষিত।" : "All rights reserved."}
@@ -239,8 +254,17 @@ const Footer = () => {
                             <Truck size={13} className="text-[#c5d29a]" />
                             {isBangla ? "সারাদেশে ডেলিভারি" : "Delivery across Bangladesh"}
                         </span>
+                        <button
+                            type="button"
+                            onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+                            aria-label={isBangla ? "উপরে ফিরে যান" : "Back to top"}
+                            className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-white/25 bg-white/10 px-2.5 py-1 text-[10px] font-semibold text-white transition-all duration-200 hover:-translate-y-0.5 hover:border-white/50 hover:bg-white/20 active:scale-95"
+                        >
+                            <ArrowUp size={12} />
+                            <span>{isBangla ? "উপরে যান" : "Back to Top"}</span>
+                        </button>
                     </div>
-                </div>
+                </ScrollReveal>
             </div>
         </footer>
     );

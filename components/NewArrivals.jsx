@@ -1,5 +1,6 @@
 "use client";
 
+import { motion } from "framer-motion";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
@@ -8,6 +9,7 @@ import {
   Check,
   ChevronLeft,
   ChevronRight,
+  Eye,
   Heart,
   Leaf,
   ShoppingBag,
@@ -15,6 +17,7 @@ import {
 import { Swiper, SwiperSlide } from "swiper/react";
 import { addToCart } from "@/redux/features/cart/cartSlice";
 import { toggleWishlist } from "@/redux/features/wishlist/wishlistSlice";
+import { LUXURY_EASE, VIEWPORT_ONCE } from "@/components/shared/MotionPrimitives";
 import Error from "./ui/Error";
 import Loading from "./ui/Loading";
 import "swiper/css";
@@ -150,7 +153,7 @@ const NewArrivals = () => {
               1280: { slidesPerView: 5, spaceBetween: 20 },
             }}
           >
-            {products.map((product) => {
+            {products.map((product, index) => {
               const name =
                 isBangla
                   ? product.name?.bn || product.name?.en
@@ -180,7 +183,17 @@ const NewArrivals = () => {
 
               return (
                 <SwiperSlide key={product._id} className="h-auto pb-2">
-                  <article className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-[#ede7dc] bg-white p-2.5 shadow-[0_4px_16px_rgba(40,54,24,0.04)] transition-all duration-300 hover:-translate-y-1 hover:border-[#ccd9c2] hover:shadow-[0_12px_28px_rgba(45,78,53,0.12)] sm:p-3">
+                  <motion.article
+                    initial={{ opacity: 0, y: 28 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={VIEWPORT_ONCE}
+                    transition={{
+                      duration: 0.85,
+                      delay: Math.min(index, 4) * 0.11,
+                      ease: LUXURY_EASE,
+                    }}
+                    className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-[#ede7dc] bg-white p-2.5 shadow-[0_4px_16px_rgba(40,54,24,0.04)] transition-all duration-300 hover:-translate-y-1 hover:border-[#ccd9c2] hover:shadow-[0_12px_28px_rgba(45,78,53,0.12)] sm:p-3"
+                  >
                     {/* ============ Clickable Card Link ============ */}
                     <Link
                       href={`/products/${product._id}`}
@@ -200,7 +213,7 @@ const NewArrivals = () => {
                           alt={name || "Product"}
                           fill
                           sizes="(max-width: 480px) 45vw, (max-width: 768px) 30vw, (max-width: 1200px) 22vw, 18vw"
-                          className="object-cover object-center transition-transform duration-500 ease-out group-hover:scale-105"
+                          className="object-cover object-center transition-transform duration-300 ease-out group-hover:scale-105"
                         />
                       ) : (
                         <div className="flex h-full items-center justify-center text-xs text-dark/50">
@@ -209,7 +222,13 @@ const NewArrivals = () => {
                       )}
 
                       {/* ============ Top Badges ============ */}
-                      <div className="absolute left-2 top-2 z-2 flex flex-col items-start gap-1">
+                      <motion.div
+                        initial={{ opacity: 0, y: -6 }}
+                        whileInView={{ opacity: 1, y: 0 }}
+                        viewport={VIEWPORT_ONCE}
+                        transition={{ duration: 0.4, delay: Math.min(index, 4) * 0.06 + 0.12 }}
+                        className="absolute left-2 top-2 z-2 flex flex-col items-start gap-1"
+                      >
                         <span className="inline-flex items-center gap-1 rounded-full bg-[#3d6342] px-2 py-0.5 text-[9px] font-semibold text-white shadow-sm sm:text-[10px]">
                           <Leaf size={10} className="text-[#c7e3b8]" />
                           {isBangla ? "নতুন" : "New"}
@@ -226,11 +245,12 @@ const NewArrivals = () => {
                             {origin}
                           </span>
                         )}
-                      </div>
+                      </motion.div>
 
                       {/* ============ Wishlist Button ============ */}
-                      <button
+                      <motion.button
                         type="button"
+                        whileTap={{ scale: 0.8 }}
                         onClick={(e) => {
                           e.preventDefault();
                           dispatch(toggleWishlist(product));
@@ -245,17 +265,34 @@ const NewArrivals = () => {
                               : "Add to favorites"
                         }
                         aria-pressed={isFavorite}
-                        className={`absolute right-2 top-2 z-10 flex h-7 w-7 items-center justify-center rounded-full shadow-sm transition-all duration-200 hover:scale-110 sm:h-8 sm:w-8 ${isFavorite
-                            ? "bg-red-50 text-red-600 border border-red-200"
-                            : "bg-white/90 text-dark/60 backdrop-blur-xs hover:bg-white hover:text-red-500"
+                        className={`absolute right-2 top-2 z-10 flex h-7 w-7 cursor-pointer items-center justify-center rounded-full shadow-sm transition-all duration-200 hover:scale-110 sm:h-8 sm:w-8 ${isFavorite
+                          ? "bg-red-50 text-red-600 border border-red-200"
+                          : "bg-white/90 text-dark/60 backdrop-blur-xs hover:bg-white hover:text-red-500"
                           }`}
                       >
-                        <Heart
-                          size={15}
-                          fill={isFavorite ? "currentColor" : "none"}
-                          strokeWidth={2}
-                        />
-                      </button>
+                        <motion.span
+                          key={isFavorite ? "fav" : "unfav"}
+                          initial={{ scale: 0.7 }}
+                          animate={{ scale: 1 }}
+                          transition={{ type: "spring", stiffness: 450, damping: 18 }}
+                        >
+                          <Heart
+                            size={15}
+                            fill={isFavorite ? "currentColor" : "none"}
+                            strokeWidth={2}
+                          />
+                        </motion.span>
+                      </motion.button>
+
+                      {/* ============ Hover Quick View Pill ============ */}
+                      {!isOutOfStock && (
+                        <div className="pointer-events-none absolute inset-x-2 bottom-2 z-2 flex justify-center opacity-0 translate-y-2 transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100">
+                          <span className="inline-flex items-center gap-1 rounded-full bg-[#1a3420]/90 px-3 py-1 text-[10px] font-semibold text-white shadow-md backdrop-blur-xs">
+                            <Eye size={11} />
+                            {isBangla ? "দ্রুত দেখুন" : "Quick View"}
+                          </span>
+                        </div>
+                      )}
 
                       {/* ============ Out of Stock Overlay ============ */}
                       {isOutOfStock && (
@@ -310,8 +347,8 @@ const NewArrivals = () => {
                           }}
                           disabled={isOutOfStock}
                           className={`relative z-2 flex w-full items-center justify-center gap-1.5 rounded-xl py-2 text-xs font-semibold shadow-xs transition-all duration-200 active:scale-[0.98] disabled:cursor-not-allowed disabled:border-gray-200 disabled:bg-gray-100 disabled:text-gray-400 disabled:shadow-none ${isInCart
-                              ? "bg-[#1f542c] text-white ring-1 ring-emerald-400/40 hover:bg-[#184623]"
-                              : "bg-[#2d4e35] text-white hover:bg-[#203a27] hover:shadow-md"
+                            ? "bg-[#1f542c] text-white ring-1 ring-emerald-400/40 hover:bg-[#184623]"
+                            : "bg-[#2d4e35] text-white hover:bg-[#203a27] hover:shadow-md"
                             }`}
                         >
                           {isInCart ? (
@@ -340,7 +377,7 @@ const NewArrivals = () => {
                         </button>
                       </div>
                     </div>
-                  </article>
+                  </motion.article>
                 </SwiperSlide>
               );
             })}

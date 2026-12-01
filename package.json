@@ -16,6 +16,7 @@
     "clsx": "^2.1.1",
     "cors": "^2.8.5",
     "express": "^5.1.0",
+    "framer-motion": "^14.14.0",
     "jsonwebtoken": "^9.0.2",
     "lucide-react": "^0.555.0",
     "mongodb": "^7.2.0",
