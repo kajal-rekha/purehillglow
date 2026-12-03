@@ -1,17 +1,19 @@
 import { MoonLoader } from "react-spinners";
 
-const Loading = ({ isLoading }) => {
-    return (
-        <div className="flex justify-center">
-            <MoonLoader
-                color="gray"
-                loading={isLoading}
-                size={24}
-                aria-label="Loading Spinner"
-                data-testid="loader"
-            />
-        </div>
-    );
+const Loading = ({ isLoading = true, size = 24, color = "#24452c" }) => {
+  if (isLoading === false) return null;
+
+  return (
+    <div className="inline-flex items-center justify-center">
+      <MoonLoader
+        color={color}
+        loading={isLoading}
+        size={size}
+        aria-label="Loading Spinner"
+        data-testid="loader"
+      />
+    </div>
+  );
 };
 
 export default Loading;

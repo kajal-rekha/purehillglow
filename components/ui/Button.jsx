@@ -1,6 +1,6 @@
 import { cn } from "@/lib/utils";
 import { cva } from "class-variance-authority";
-import { Loader2 } from "lucide-react";
+import Loading from "./Loading";
 
 export const buttonVariants = cva(
     "eq inline-block whitespace-nowrap rounded-md border px-2 md:px-3.5 py-1.5 md:py-1.8 text-center lg:text-[17px] disabled:cursor-default disabled:border-accent disabled:bg-gray disabled:text-black",
@@ -57,7 +57,7 @@ const Button = ({
                 isLoading && "flex items-center justify-center gap-2.5"
             )}
         >
-            {isLoading && <Loader2 size={20} className="animate-spin" />}
+            {isLoading && <Loading isLoading={isLoading} size={16} color="currentColor" />}
             {children}
         </button>
     );

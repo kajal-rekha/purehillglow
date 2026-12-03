@@ -1,6 +1,8 @@
 "use client";
 
 import axios from "axios";
+import { AnimatePresence, motion } from "framer-motion";
+import { VIEWPORT_ONCE } from "@/components/shared/MotionPrimitives";
 import {
     Calendar,
     CheckCircle2,
@@ -24,6 +26,9 @@ import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useSelector } from "react-redux";
 import { printOrderInvoice } from "@/lib/printInvoice";
+import Loading from "@/components/ui/Loading";
+
+const SMOOTH_GLIDE = [0.22, 0.61, 0.36, 1];
 
 const STATUS_TABS = [
     { key: "all", en: "All Orders", bn: "সব অর্ডার" },
@@ -125,30 +130,40 @@ const MyOrdersPage = () => {
     }, [orders]);
 
     return (
-        <main className="min-h-screen overflow-x-clip bg-[#fbf8f2] pb-16 pt-[116px]">
+        <main className="min-h-screen overflow-x-clip bg-[#fbf8f2] pb-16 pt-[100px] sm:pt-[116px]">
             {/* ============ Hero Banner ============ */}
             <section className="relative overflow-hidden bg-[linear-gradient(110deg,#14391f_0%,#1d4929_55%,#375c37_100%)] text-white">
                 <div className="pointer-events-none absolute -right-10 -top-20 h-56 w-56 rounded-full border-[28px] border-white/5" />
                 <Leaf
                     aria-hidden="true"
-                    className="pointer-events-none absolute -bottom-8 right-[12%] h-32 w-32 rotate-[-35deg] text-white/10"
+                    className="phg-float-slow pointer-events-none absolute -bottom-8 right-[12%] h-28 w-28 rotate-[-35deg] text-white/10 sm:h-32 sm:w-32"
                 />
-                <div className="wrapper relative mx-auto flex min-h-36 flex-col justify-center px-4 py-6 sm:px-6">
-                    <nav
+                <div className="wrapper relative mx-auto flex min-h-36 flex-col justify-center px-4 pb-9 pt-5 sm:min-h-40 sm:px-6 sm:pb-11 sm:pt-6">
+                    <motion.nav
+                        initial={{ opacity: 0, y: 12 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.95, ease: SMOOTH_GLIDE }}
                         aria-label="Breadcrumb"
                         className="mb-2.5 flex items-center gap-2 text-[11px] text-white/75"
                     >
-                        <Link href="/" className="hover:text-white">
+                        <Link href="/" className="transition hover:text-white">
                             {isBangla ? "হোম" : "Home"}
                         </Link>
                         <ChevronRight size={13} />
-                        <Link href="/profile" className="hover:text-white">
+                        <Link href="/profile" className="transition hover:text-white">
                             {isBangla ? "প্রোফাইল" : "Profile"}
                         </Link>
                         <ChevronRight size={13} />
-                        <span>{isBangla ? "আমার অর্ডার" : "My Orders"}</span>
-                    </nav>
-                    <h1 className="font-playfair text-3xl font-bold sm:text-4xl">
+                        <span className="font-semibold text-[#efc477]">
+                            {isBangla ? "আমার অর্ডার" : "My Orders"}
+                        </span>
+                    </motion.nav>
+                    <motion.h1
+                        initial={{ opacity: 0, y: 22 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 1.15, delay: 0.12, ease: SMOOTH_GLIDE }}
+                        className="font-playfair text-2xl font-bold sm:text-4xl"
+                    >
                         {isBangla ? (
                             <>
                                 আমার{" "}
@@ -164,19 +179,24 @@ const MyOrdersPage = () => {
                                 </span>
                             </>
                         )}
-                    </h1>
-                    <p className="mt-1 text-xs text-white/80 sm:text-sm">
+                    </motion.h1>
+                    <motion.p
+                        initial={{ opacity: 0, y: 14 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 1.05, delay: 0.24, ease: SMOOTH_GLIDE }}
+                        className="mt-1 text-xs text-white/80 sm:text-sm"
+                    >
                         {isBangla
                             ? "আপনার সকল অর্ডারের বর্তমান অবস্থা এবং বিস্তারিত তথ্য এখানে দেখুন"
                             : "Track your current orders and review your past purchases"}
-                    </p>
+                    </motion.p>
                 </div>
             </section>
 
             <div className="wrapper mx-auto px-4 sm:px-6">
                 {!userAndToken ? (
                     <section className="mx-auto my-10 flex max-w-xl flex-col items-center rounded-2xl border border-[#eee5d6] bg-white px-6 py-10 text-center shadow-[0_8px_30px_rgba(54,58,39,0.07)]">
-                        <span className="flex h-16 w-16 items-center justify-center rounded-full bg-[#edf2e7] text-[#24452c]">
+                        <span className="phg-float-gentle flex h-16 w-16 items-center justify-center rounded-full bg-[#edf2e7] text-[#24452c]">
                             <ShieldCheck size={30} />
                         </span>
                         <h2 className="mt-4 text-xl font-bold text-dark">
@@ -189,22 +209,30 @@ const MyOrdersPage = () => {
                         </p>
                         <Link
                             href="/auth/login?redirect=/my-orders"
-                            className="mt-5 inline-flex rounded-xl bg-primary px-6 py-3 text-sm font-semibold text-white transition hover:bg-secondary"
+                            className="phg-btn-shine mt-5 inline-flex rounded-xl bg-primary px-6 py-3 text-sm font-semibold text-white transition hover:bg-secondary"
                         >
                             {isBangla ? "লগইন করুন" : "Sign In"}
                         </Link>
                     </section>
                 ) : (
-                    <div className="relative z-10 -mt-5 space-y-6">
-                        {/* ============ Filter Bar & Refresh ============ */}
+                    <div className="relative z-10 -mt-6 space-y-6">
+                        {/* ============ Filter Bar & Refresh (Static Container, Animated Inner Content) ============ */}
                         <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#eee5d6] bg-white p-3.5 shadow-[0_8px_30px_rgba(54,58,39,0.06)] sm:px-5">
                             <div className="flex flex-wrap items-center gap-2">
-                                {STATUS_TABS.map((tab) => {
+                                {STATUS_TABS.map((tab, tIdx) => {
                                     const isActive = activeTab === tab.key;
                                     return (
-                                        <button
+                                        <motion.button
                                             key={tab.key}
                                             type="button"
+                                            initial={{ opacity: 0, y: 10 }}
+                                            animate={{ opacity: 1, y: 0 }}
+                                            transition={{
+                                                duration: 0.75,
+                                                delay: 0.14 + tIdx * 0.06,
+                                                ease: SMOOTH_GLIDE,
+                                            }}
+                                            whileTap={{ scale: 0.96 }}
                                             onClick={() =>
                                                 setActiveTab(tab.key)
                                             }
@@ -226,13 +254,17 @@ const MyOrdersPage = () => {
                                             >
                                                 {counts[tab.key] || 0}
                                             </span>
-                                        </button>
+                                        </motion.button>
                                     );
                                 })}
                             </div>
 
-                            <button
+                            <motion.button
                                 type="button"
+                                initial={{ opacity: 0, x: 14 }}
+                                animate={{ opacity: 1, x: 0 }}
+                                transition={{ duration: 0.85, delay: 0.3, ease: SMOOTH_GLIDE }}
+                                whileTap={{ scale: 0.96 }}
                                 onClick={fetchOrders}
                                 disabled={isLoading}
                                 className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-primary/20 bg-green-light/40 px-3.5 py-2 text-xs font-semibold text-primary hover:bg-primary hover:text-white disabled:opacity-50 eq"
@@ -244,16 +276,13 @@ const MyOrdersPage = () => {
                                 <span>
                                     {isBangla ? "রিফ্রেশ" : "Refresh"}
                                 </span>
-                            </button>
+                            </motion.button>
                         </div>
 
                         {/* ============ Orders List ============ */}
                         {isLoading ? (
-                            <div className="rounded-2xl border border-[#eee5d6] bg-white p-12 text-center shadow-[0_8px_30px_rgba(54,58,39,0.05)]">
-                                <RefreshCw
-                                    size={28}
-                                    className="mx-auto animate-spin text-primary"
-                                />
+                            <div className="flex flex-col items-center justify-center rounded-2xl border border-[#eee5d6] bg-white p-12 text-center shadow-[0_8px_30px_rgba(54,58,39,0.05)]">
+                                <Loading />
                                 <p className="mt-3 text-sm text-black/60">
                                     {isBangla
                                         ? "আপনার অর্ডারগুলো লোড হচ্ছে..."
@@ -304,22 +333,38 @@ const MyOrdersPage = () => {
                                 </Link>
                             </section>
                         ) : (
-                            <div className="space-y-5">
-                                {filteredOrders.map((order) => {
-                                    const statusInfo = getStatusConfig(
-                                        order.orderStatus,
-                                        isBangla
-                                    );
-                                    const StatusIcon = statusInfo.Icon;
-                                    const subtotal =
-                                        (Number(order.totalAmount) || 0) -
-                                        (Number(order.deliveryCharge) || 0);
+                            <AnimatePresence mode="wait">
+                                <motion.div
+                                    key={activeTab}
+                                    initial={{ opacity: 0 }}
+                                    animate={{ opacity: 1 }}
+                                    exit={{ opacity: 0 }}
+                                    transition={{ duration: 0.3, ease: SMOOTH_GLIDE }}
+                                    className="space-y-5"
+                                >
+                                    {filteredOrders.map((order, orderIdx) => {
+                                        const statusInfo = getStatusConfig(
+                                            order.orderStatus,
+                                            isBangla
+                                        );
+                                        const StatusIcon = statusInfo.Icon;
+                                        const subtotal =
+                                            (Number(order.totalAmount) || 0) -
+                                            (Number(order.deliveryCharge) || 0);
 
-                                    return (
-                                        <article
-                                            key={order._id}
-                                            className="overflow-hidden rounded-2xl border border-[#eee5d6] bg-white shadow-[0_8px_30px_rgba(54,58,39,0.06)]"
-                                        >
+                                        return (
+                                            <motion.article
+                                                key={order._id}
+                                                initial={{ opacity: 0, y: 26 }}
+                                                whileInView={{ opacity: 1, y: 0 }}
+                                                viewport={VIEWPORT_ONCE}
+                                                transition={{
+                                                    duration: 0.9,
+                                                    delay: Math.min(orderIdx, 4) * 0.1,
+                                                    ease: SMOOTH_GLIDE,
+                                                }}
+                                                className="overflow-hidden rounded-2xl border border-[#eee5d6] bg-white shadow-[0_8px_30px_rgba(54,58,39,0.06)]"
+                                            >
                                             {/* ============ Order Card Header ============ */}
                                             <header className="flex flex-wrap items-center justify-between gap-3 border-b border-[#eee8df] bg-[#f8fbf9] px-3.5 py-3.5 sm:px-6 sm:py-4">
                                                 <div className="flex min-w-0 flex-wrap items-center gap-3 sm:gap-4">
@@ -437,18 +482,23 @@ const MyOrdersPage = () => {
                                                         return (
                                                             <div className="relative flex items-center justify-between">
                                                                 <div className="absolute left-4 right-4 top-3.5 h-0.5 bg-[#e8e3d8]" />
-                                                                <div
-                                                                    className="absolute left-4 top-3.5 h-0.5 bg-[#1e4326] transition-all duration-300"
-                                                                    style={{
+                                                                <motion.div
+                                                                    initial={{ width: "0%" }}
+                                                                    whileInView={{
                                                                         width:
-                                                                            activeStep ===
-                                                                            0
+                                                                            activeStep === 0
                                                                                 ? "0%"
-                                                                                : activeStep ===
-                                                                                  1
+                                                                                : activeStep === 1
                                                                                 ? "50%"
                                                                                 : "calc(100% - 2rem)",
                                                                     }}
+                                                                    viewport={VIEWPORT_ONCE}
+                                                                    transition={{
+                                                                        duration: 1.05,
+                                                                        delay: 0.25,
+                                                                        ease: SMOOTH_GLIDE,
+                                                                    }}
+                                                                    className="absolute left-4 top-3.5 h-0.5 bg-[#1e4326]"
                                                                 />
                                                                 {steps.map(
                                                                     (
@@ -770,10 +820,11 @@ const MyOrdersPage = () => {
                                                     </div>
                                                 </div>
                                             </div>
-                                        </article>
+                                        </motion.article>
                                     );
                                 })}
-                            </div>
+                                </motion.div>
+                            </AnimatePresence>
                         )}
                     </div>
                 )}

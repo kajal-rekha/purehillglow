@@ -1,8 +1,10 @@
 "use client";
 
 import Loading from "@/components/ui/Loading";
+import { VIEWPORT_ONCE } from "@/components/shared/MotionPrimitives";
 import { login, logout } from "@/redux/features/auth/authSlice";
 import axios from "axios";
+import { AnimatePresence, motion } from "framer-motion";
 import {
     Camera,
     CheckCircle2,
@@ -29,6 +31,8 @@ import { useRouter } from "next/router";
 import { useEffect, useRef, useState } from "react";
 import toast from "react-hot-toast";
 import { useDispatch, useSelector } from "react-redux";
+
+const SMOOTH_GLIDE = [0.22, 0.61, 0.36, 1];
 
 const ProfilePage = () => {
     const { userAndToken } = useSelector((state) => state.auth);
@@ -224,26 +228,36 @@ const ProfilePage = () => {
         "eq w-full rounded-xl border border-[#cfe0d5] bg-[#f8fbf9] py-2.5 pl-10 pr-4 text-sm text-dark outline-none focus:border-primary focus:bg-white focus:ring-2 focus:ring-primary/15";
 
     return (
-        <main className="min-h-screen bg-[#fbf8f2] pb-16 pt-[116px]">
+        <main className="min-h-screen overflow-x-clip bg-[#fbf8f2] pb-16 pt-[100px] sm:pt-[116px]">
             {/* ============ Hero Banner ============ */}
             <section className="relative overflow-hidden bg-[linear-gradient(110deg,#14391f_0%,#1d4929_55%,#375c37_100%)] text-white">
                 <div className="pointer-events-none absolute -right-10 -top-20 h-56 w-56 rounded-full border-[28px] border-white/5" />
                 <Leaf
                     aria-hidden="true"
-                    className="pointer-events-none absolute -bottom-8 right-[12%] h-32 w-32 rotate-[-35deg] text-white/10"
+                    className="phg-float-slow pointer-events-none absolute -bottom-8 right-[12%] h-28 w-28 rotate-[-35deg] text-white/10 sm:h-32 sm:w-32"
                 />
-                <div className="wrapper relative mx-auto flex min-h-36 flex-col justify-center px-4 py-6 sm:px-6">
-                    <nav
+                <div className="wrapper relative mx-auto flex min-h-36 flex-col justify-center px-4 pb-9 pt-5 sm:min-h-40 sm:px-6 sm:pb-11 sm:pt-6">
+                    <motion.nav
+                        initial={{ opacity: 0, y: 12 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.95, ease: SMOOTH_GLIDE }}
                         aria-label="Breadcrumb"
                         className="mb-2.5 flex items-center gap-2 text-[11px] text-white/75"
                     >
-                        <Link href="/" className="hover:text-white">
+                        <Link href="/" className="transition hover:text-white">
                             {isBangla ? "হোম" : "Home"}
                         </Link>
                         <ChevronRight size={13} />
-                        <span>{isBangla ? "আমার প্রোফাইল" : "My Profile"}</span>
-                    </nav>
-                    <h1 className="font-playfair text-3xl font-bold sm:text-4xl">
+                        <span className="font-semibold text-[#efc477]">
+                            {isBangla ? "আমার প্রোফাইল" : "My Profile"}
+                        </span>
+                    </motion.nav>
+                    <motion.h1
+                        initial={{ opacity: 0, y: 22 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 1.15, delay: 0.12, ease: SMOOTH_GLIDE }}
+                        className="font-playfair text-2xl font-bold sm:text-4xl"
+                    >
                         {isBangla ? (
                             <>
                                 আমার{" "}
@@ -255,42 +269,67 @@ const ProfilePage = () => {
                                 <span className="text-[#efc477]">Profile</span>
                             </>
                         )}
-                    </h1>
-                    <p className="mt-1 text-xs text-white/80 sm:text-sm">
+                    </motion.h1>
+                    <motion.p
+                        initial={{ opacity: 0, y: 14 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 1.05, delay: 0.24, ease: SMOOTH_GLIDE }}
+                        className="mt-1 text-xs text-white/80 sm:text-sm"
+                    >
                         {isBangla
                             ? "আপনার অ্যাকাউন্টের তথ্য দেখুন এবং প্রয়োজনে আপডেট করুন"
                             : "Manage your personal information and view your account activity"}
-                    </p>
+                    </motion.p>
                 </div>
             </section>
 
             <div className="wrapper mx-auto px-4 sm:px-6">
                 {!userAndToken ? (
                     <section className="mx-auto my-10 flex max-w-xl flex-col items-center rounded-2xl border border-[#eee5d6] bg-white px-6 py-10 text-center shadow-[0_8px_30px_rgba(54,58,39,0.07)]">
-                        <span className="flex h-16 w-16 items-center justify-center rounded-full bg-[#edf2e7] text-[#24452c]">
+                        <motion.span
+                            initial={{ opacity: 0, scale: 0.85 }}
+                            animate={{ opacity: 1, scale: 1 }}
+                            transition={{ duration: 0.9, ease: SMOOTH_GLIDE }}
+                            className="phg-float-gentle flex h-16 w-16 items-center justify-center rounded-full bg-[#edf2e7] text-[#24452c]"
+                        >
                             <ShieldCheck size={30} />
-                        </span>
-                        <h2 className="mt-4 text-xl font-bold text-dark">
+                        </motion.span>
+                        <motion.h2
+                            initial={{ opacity: 0, y: 14 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ duration: 0.9, delay: 0.14, ease: SMOOTH_GLIDE }}
+                            className="mt-4 text-xl font-bold text-dark"
+                        >
                             {isBangla ? "অনুগ্রহ করে লগইন করুন" : "Please Sign In"}
-                        </h2>
-                        <p className="mt-2 text-sm text-dark/70">
+                        </motion.h2>
+                        <motion.p
+                            initial={{ opacity: 0, y: 12 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ duration: 0.9, delay: 0.22, ease: SMOOTH_GLIDE }}
+                            className="mt-2 text-sm text-dark/70"
+                        >
                             {isBangla
                                 ? "আপনার প্রোফাইল দেখতে হলে আগে অ্যাকাউন্টে লগইন করতে হবে।"
                                 : "You need to be signed in to view and manage your profile."}
-                        </p>
+                        </motion.p>
                         <Link
                             href="/auth/login"
-                            className="mt-5 inline-flex rounded-xl bg-primary px-6 py-3 text-sm font-semibold text-white transition hover:bg-secondary"
+                            className="phg-btn-shine mt-5 inline-flex rounded-xl bg-primary px-6 py-3 text-sm font-semibold text-white transition hover:bg-secondary"
                         >
                             {isBangla ? "লগইন করুন" : "Sign In"}
                         </Link>
                     </section>
                 ) : (
-                    <div className="relative z-10 -mt-5 grid items-start gap-6 lg:grid-cols-[320px_1fr]">
-                        {/* ============ Left Column: User Card & Quick Navigation ============ */}
+                    <div className="relative z-10 -mt-6 grid items-start gap-6 lg:grid-cols-[320px_1fr]">
+                        {/* ============ Left Column: User Card & Quick Navigation (Static Box, Animated Content) ============ */}
                         <aside className="overflow-hidden rounded-2xl border border-[#eee5d6] bg-white shadow-[0_8px_30px_rgba(54,58,39,0.07)]">
                             <div className="flex flex-col items-center border-b border-[#eee8df] bg-green-light/40 px-6 py-7 text-center">
-                                <div className="relative">
+                                <motion.div
+                                    initial={{ opacity: 0, scale: 0.88 }}
+                                    animate={{ opacity: 1, scale: 1 }}
+                                    transition={{ duration: 0.95, delay: 0.14, ease: SMOOTH_GLIDE }}
+                                    className="relative"
+                                >
                                     { (isEditing ? formData.image : user?.image) ? (
                                         <Image
                                             src={
@@ -321,20 +360,40 @@ const ProfilePage = () => {
                                             <Camera size={15} />
                                         </button>
                                     )}
-                                </div>
+                                </motion.div>
 
-                                <h2 className="mt-3.5 text-lg font-bold text-dark">
+                                <motion.h2
+                                    initial={{ opacity: 0, y: 12 }}
+                                    animate={{ opacity: 1, y: 0 }}
+                                    transition={{ duration: 0.9, delay: 0.24, ease: SMOOTH_GLIDE }}
+                                    className="mt-3.5 text-lg font-bold text-dark"
+                                >
                                     {user?.username}
-                                </h2>
-                                <p className="text-xs text-black/55">
+                                </motion.h2>
+                                <motion.p
+                                    initial={{ opacity: 0, y: 10 }}
+                                    animate={{ opacity: 1, y: 0 }}
+                                    transition={{ duration: 0.85, delay: 0.32, ease: SMOOTH_GLIDE }}
+                                    className="text-xs text-black/55"
+                                >
                                     {user?.email}
-                                </p>
-                                <span className="mt-2 inline-flex items-center rounded-full bg-primary/15 px-3 py-0.5 text-[11px] font-semibold capitalize text-primary">
+                                </motion.p>
+                                <motion.span
+                                    initial={{ opacity: 0, scale: 0.85 }}
+                                    animate={{ opacity: 1, scale: 1 }}
+                                    transition={{ duration: 0.75, delay: 0.4, ease: SMOOTH_GLIDE }}
+                                    className="mt-2 inline-flex items-center rounded-full bg-primary/15 px-3 py-0.5 text-[11px] font-semibold capitalize text-primary"
+                                >
                                     {user?.role || "Customer"}
-                                </span>
+                                </motion.span>
                             </div>
 
-                            <div className="flex flex-col p-3">
+                            <motion.div
+                                initial={{ opacity: 0, y: 14 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                transition={{ duration: 0.95, delay: 0.3, ease: SMOOTH_GLIDE }}
+                                className="flex flex-col p-3"
+                            >
                                 <Link
                                     href="/profile"
                                     className="flex items-center gap-3 rounded-xl bg-green-light/70 px-4 py-3 text-sm font-semibold text-primary"
@@ -391,18 +450,27 @@ const ProfilePage = () => {
                                         {isBangla ? "লগআউট" : "Logout"}
                                     </span>
                                 </button>
-                            </div>
+                            </motion.div>
                         </aside>
 
                         {/* ============ Right Column: Stats, Profile Info / Edit Form, Recent Orders ============ */}
                         <div className="flex flex-col gap-6">
-                            {/* ============ Order Summary Stats ============ */}
+                            {/* ============ Order Summary Stats (Static Cards, Animated Inner Content) ============ */}
                             <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-                                <div className="flex items-center gap-4 rounded-2xl border border-[#eee5d6] bg-white p-4 shadow-[0_8px_30px_rgba(54,58,39,0.05)]">
-                                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                                <div className="flex items-center gap-4 rounded-2xl border border-[#eee5d6] bg-white p-4 shadow-[0_8px_30px_rgba(54,58,39,0.05)] transition-transform duration-300 hover:-translate-y-0.5">
+                                    <motion.div
+                                        initial={{ opacity: 0, scale: 0.8 }}
+                                        animate={{ opacity: 1, scale: 1 }}
+                                        transition={{ duration: 0.85, delay: 0.16, ease: SMOOTH_GLIDE }}
+                                        className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary"
+                                    >
                                         <Package size={22} />
-                                    </div>
-                                    <div>
+                                    </motion.div>
+                                    <motion.div
+                                        initial={{ opacity: 0, y: 12 }}
+                                        animate={{ opacity: 1, y: 0 }}
+                                        transition={{ duration: 0.9, delay: 0.22, ease: SMOOTH_GLIDE }}
+                                    >
                                         <p className="text-xs text-black/55">
                                             {isBangla
                                                 ? "মোট অর্ডার"
@@ -411,14 +479,23 @@ const ProfilePage = () => {
                                         <p className="text-xl font-bold text-dark">
                                             {ordersLoading ? "..." : totalOrders}
                                         </p>
-                                    </div>
+                                    </motion.div>
                                 </div>
 
-                                <div className="flex items-center gap-4 rounded-2xl border border-[#eee5d6] bg-white p-4 shadow-[0_8px_30px_rgba(54,58,39,0.05)]">
-                                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-orange/15 text-orange">
+                                <div className="flex items-center gap-4 rounded-2xl border border-[#eee5d6] bg-white p-4 shadow-[0_8px_30px_rgba(54,58,39,0.05)] transition-transform duration-300 hover:-translate-y-0.5">
+                                    <motion.div
+                                        initial={{ opacity: 0, scale: 0.8 }}
+                                        animate={{ opacity: 1, scale: 1 }}
+                                        transition={{ duration: 0.85, delay: 0.26, ease: SMOOTH_GLIDE }}
+                                        className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-orange/15 text-orange"
+                                    >
                                         <Clock size={22} />
-                                    </div>
-                                    <div>
+                                    </motion.div>
+                                    <motion.div
+                                        initial={{ opacity: 0, y: 12 }}
+                                        animate={{ opacity: 1, y: 0 }}
+                                        transition={{ duration: 0.9, delay: 0.32, ease: SMOOTH_GLIDE }}
+                                    >
                                         <p className="text-xs text-black/55">
                                             {isBangla
                                                 ? "চলমান অর্ডার"
@@ -429,14 +506,23 @@ const ProfilePage = () => {
                                                 ? "..."
                                                 : pendingOrders}
                                         </p>
-                                    </div>
+                                    </motion.div>
                                 </div>
 
-                                <div className="flex items-center gap-4 rounded-2xl border border-[#eee5d6] bg-white p-4 shadow-[0_8px_30px_rgba(54,58,39,0.05)]">
-                                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary/15 text-primary">
+                                <div className="flex items-center gap-4 rounded-2xl border border-[#eee5d6] bg-white p-4 shadow-[0_8px_30px_rgba(54,58,39,0.05)] transition-transform duration-300 hover:-translate-y-0.5">
+                                    <motion.div
+                                        initial={{ opacity: 0, scale: 0.8 }}
+                                        animate={{ opacity: 1, scale: 1 }}
+                                        transition={{ duration: 0.85, delay: 0.36, ease: SMOOTH_GLIDE }}
+                                        className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary/15 text-primary"
+                                    >
                                         <CheckCircle2 size={22} />
-                                    </div>
-                                    <div>
+                                    </motion.div>
+                                    <motion.div
+                                        initial={{ opacity: 0, y: 12 }}
+                                        animate={{ opacity: 1, y: 0 }}
+                                        transition={{ duration: 0.9, delay: 0.42, ease: SMOOTH_GLIDE }}
+                                    >
                                         <p className="text-xs text-black/55">
                                             {isBangla
                                                 ? "ডেলিভারি সম্পন্ন"
@@ -447,14 +533,18 @@ const ProfilePage = () => {
                                                 ? "..."
                                                 : deliveredOrders}
                                         </p>
-                                    </div>
+                                    </motion.div>
                                 </div>
                             </div>
 
-                            {/* ============ Personal Information Card ============ */}
+                            {/* ============ Personal Information Card (Static Box, Animated Inner Content) ============ */}
                             <section className="overflow-hidden rounded-2xl border border-[#eee5d6] bg-white shadow-[0_8px_30px_rgba(54,58,39,0.07)]">
                                 <header className="flex items-center justify-between border-b border-[#eee8df] px-5 py-4 sm:px-6">
-                                    <div>
+                                    <motion.div
+                                        initial={{ opacity: 0, x: -14 }}
+                                        animate={{ opacity: 1, x: 0 }}
+                                        transition={{ duration: 0.9, delay: 0.24, ease: SMOOTH_GLIDE }}
+                                    >
                                         <h2 className="text-lg font-bold text-dark">
                                             {isBangla
                                                 ? "ব্যক্তিগত তথ্য"
@@ -465,7 +555,7 @@ const ProfilePage = () => {
                                                 ? "আপনার নাম, যোগাযোগের নম্বর এবং ডেলিভারি ঠিকানা"
                                                 : "Your contact details and default delivery address"}
                                         </p>
-                                    </div>
+                                    </motion.div>
 
                                     {!isEditing ? (
                                         <button
@@ -507,8 +597,14 @@ const ProfilePage = () => {
                                     )}
                                 </header>
 
+                                <AnimatePresence mode="wait">
                                 {isEditing ? (
-                                    <form
+                                    <motion.form
+                                        key="edit-form"
+                                        initial={{ opacity: 0, y: 12 }}
+                                        animate={{ opacity: 1, y: 0 }}
+                                        exit={{ opacity: 0, y: -10 }}
+                                        transition={{ duration: 0.4, ease: SMOOTH_GLIDE }}
                                         onSubmit={handleUpdateProfile}
                                         className="space-y-4 p-5 sm:p-6"
                                     >
@@ -712,10 +808,22 @@ const ProfilePage = () => {
                                                 )}
                                             </button>
                                         </div>
-                                    </form>
+                                    </motion.form>
                                 ) : (
-                                    <div className="grid grid-cols-1 gap-5 p-5 sm:grid-cols-2 sm:p-6">
-                                        <div className="flex items-start gap-3.5 rounded-xl bg-[#f8fbf9] p-4">
+                                    <motion.div
+                                        key="view-info"
+                                        initial={{ opacity: 0 }}
+                                        animate={{ opacity: 1 }}
+                                        exit={{ opacity: 0 }}
+                                        transition={{ duration: 0.35, ease: SMOOTH_GLIDE }}
+                                        className="grid grid-cols-1 gap-5 p-5 sm:grid-cols-2 sm:p-6"
+                                    >
+                                        <motion.div
+                                            initial={{ opacity: 0, y: 16 }}
+                                            animate={{ opacity: 1, y: 0 }}
+                                            transition={{ duration: 0.85, delay: 0.24, ease: SMOOTH_GLIDE }}
+                                            className="flex items-start gap-3.5 rounded-xl bg-[#f8fbf9] p-4"
+                                        >
                                             <User
                                                 size={18}
                                                 className="mt-0.5 shrink-0 text-primary"
@@ -730,9 +838,14 @@ const ProfilePage = () => {
                                                     {user?.username || "—"}
                                                 </p>
                                             </div>
-                                        </div>
+                                        </motion.div>
 
-                                        <div className="flex items-start gap-3.5 rounded-xl bg-[#f8fbf9] p-4">
+                                        <motion.div
+                                            initial={{ opacity: 0, y: 16 }}
+                                            animate={{ opacity: 1, y: 0 }}
+                                            transition={{ duration: 0.85, delay: 0.34, ease: SMOOTH_GLIDE }}
+                                            className="flex items-start gap-3.5 rounded-xl bg-[#f8fbf9] p-4"
+                                        >
                                             <Mail
                                                 size={18}
                                                 className="mt-0.5 shrink-0 text-primary"
@@ -747,9 +860,14 @@ const ProfilePage = () => {
                                                     {user?.email || "—"}
                                                 </p>
                                             </div>
-                                        </div>
+                                        </motion.div>
 
-                                        <div className="flex items-start gap-3.5 rounded-xl bg-[#f8fbf9] p-4">
+                                        <motion.div
+                                            initial={{ opacity: 0, y: 16 }}
+                                            animate={{ opacity: 1, y: 0 }}
+                                            transition={{ duration: 0.85, delay: 0.44, ease: SMOOTH_GLIDE }}
+                                            className="flex items-start gap-3.5 rounded-xl bg-[#f8fbf9] p-4"
+                                        >
                                             <Phone
                                                 size={18}
                                                 className="mt-0.5 shrink-0 text-primary"
@@ -767,9 +885,14 @@ const ProfilePage = () => {
                                                             : "Not provided")}
                                                 </p>
                                             </div>
-                                        </div>
+                                        </motion.div>
 
-                                        <div className="flex items-start gap-3.5 rounded-xl bg-[#f8fbf9] p-4">
+                                        <motion.div
+                                            initial={{ opacity: 0, y: 16 }}
+                                            animate={{ opacity: 1, y: 0 }}
+                                            transition={{ duration: 0.85, delay: 0.54, ease: SMOOTH_GLIDE }}
+                                            className="flex items-start gap-3.5 rounded-xl bg-[#f8fbf9] p-4"
+                                        >
                                             <MapPin
                                                 size={18}
                                                 className="mt-0.5 shrink-0 text-primary"
@@ -784,9 +907,10 @@ const ProfilePage = () => {
                                                     {user?.address || "—"}
                                                 </p>
                                             </div>
-                                        </div>
-                                    </div>
+                                        </motion.div>
+                                    </motion.div>
                                 )}
+                                </AnimatePresence>
                             </section>
 
                             {/* ============ Recent Orders Preview ============ */}
@@ -812,11 +936,14 @@ const ProfilePage = () => {
 
                                 <div className="p-5 sm:p-6">
                                     {ordersLoading ? (
-                                        <p className="py-4 text-center text-sm text-black/50">
-                                            {isBangla
-                                                ? "অর্ডার লোড হচ্ছে..."
-                                                : "Loading recent orders..."}
-                                        </p>
+                                        <div className="flex flex-col items-center justify-center py-6 text-center">
+                                            <Loading />
+                                            <p className="mt-2.5 text-sm text-black/50">
+                                                {isBangla
+                                                    ? "অর্ডার লোড হচ্ছে..."
+                                                    : "Loading recent orders..."}
+                                            </p>
+                                        </div>
                                     ) : orders.length === 0 ? (
                                         <div className="flex flex-col items-center py-6 text-center">
                                             <Package
@@ -839,10 +966,18 @@ const ProfilePage = () => {
                                         </div>
                                     ) : (
                                         <div className="space-y-3">
-                                            {orders.slice(0, 3).map((order) => (
-                                                <div
+                                            {orders.slice(0, 3).map((order, oIdx) => (
+                                                <motion.div
                                                     key={order._id}
-                                                    className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#eee8df] bg-[#fdfcf9] p-4"
+                                                    initial={{ opacity: 0, y: 18 }}
+                                                    whileInView={{ opacity: 1, y: 0 }}
+                                                    viewport={VIEWPORT_ONCE}
+                                                    transition={{
+                                                        duration: 0.8,
+                                                        delay: oIdx * 0.1,
+                                                        ease: SMOOTH_GLIDE,
+                                                    }}
+                                                    className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#eee8df] bg-[#fdfcf9] p-4 transition-colors hover:border-[#cad6c1]"
                                                 >
                                                     <div>
                                                         <p className="text-xs font-bold text-dark">
@@ -890,7 +1025,7 @@ const ProfilePage = () => {
                                                             {order.orderStatus}
                                                         </span>
                                                     </div>
-                                                </div>
+                                                </motion.div>
                                             ))}
                                         </div>
                                     )}

@@ -3,7 +3,8 @@
 import axios from "axios";
 import { AnimatePresence, motion } from "framer-motion";
 import { LUXURY_EASE, VIEWPORT_ONCE } from "@/components/shared/MotionPrimitives";
-import { BadgeCheck, Loader2, MapPin, Star } from "lucide-react";
+import Loading from "@/components/ui/Loading";
+import { BadgeCheck, MapPin, Star } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import toast from "react-hot-toast";
 import { useSelector } from "react-redux";
@@ -379,7 +380,7 @@ export default function ProductReviews({ product }) {
                 disabled={submitting}
                 className="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-[#234d2c] px-6 py-2.5 text-xs font-semibold text-white shadow-xs transition hover:bg-[#193820] disabled:cursor-not-allowed disabled:opacity-60 sm:text-sm"
               >
-                {submitting && <Loader2 size={14} className="animate-spin" />}
+                {submitting && <Loading isLoading={submitting} size={14} color="#ffffff" />}
                 <span>
                   {submitting
                     ? isBangla
@@ -399,8 +400,9 @@ export default function ProductReviews({ product }) {
 
       {/* ============ Reviews List or Empty Prompt ============ */}
       {loading ? (
-        <div className="py-4 text-xs text-[#6d7769]">
-          {isBangla ? "রিভিউ লোড হচ্ছে..." : "Loading reviews..."}
+        <div className="flex items-center gap-2.5 py-4 text-xs text-[#6d7769]">
+          <Loading size={18} />
+          <span>{isBangla ? "রিভিউ লোড হচ্ছে..." : "Loading reviews..."}</span>
         </div>
       ) : reviews.length === 0 ? (
         <p className="py-2 text-sm italic text-[#637060]">
