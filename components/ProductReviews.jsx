@@ -1,6 +1,8 @@
 "use client";
 
 import axios from "axios";
+import { AnimatePresence, motion } from "framer-motion";
+import { LUXURY_EASE, VIEWPORT_ONCE } from "@/components/shared/MotionPrimitives";
 import { BadgeCheck, Loader2, MapPin, Star } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import toast from "react-hot-toast";
@@ -222,9 +224,18 @@ export default function ProductReviews({ product }) {
       {/* ============ Divider ============ */}
       <hr className="my-6 border-[#ece4d5]" />
 
-      {/* ============ Collapsible Review Form ============ */}
-      {showForm && (
-        <div className="mb-8 rounded-2xl border border-[#ebe3d3] bg-[#fdfbf7] p-5 sm:p-6">
+      {/* ============ Collapsible Review Form (Smooth Height + Opacity) ============ */}
+      <AnimatePresence initial={false}>
+        {showForm && (
+          <motion.div
+            key="review-form"
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: "auto", opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            transition={{ duration: 0.42, ease: LUXURY_EASE }}
+            className="overflow-hidden"
+          >
+            <div className="mb-8 rounded-2xl border border-[#ebe3d3] bg-[#fdfbf7] p-5 sm:p-6">
           <h3 className="text-base font-bold text-[#162d1b] sm:text-lg">
             {isBangla
               ? "আপনার অভিজ্ঞতা ও মতামত জানান"
@@ -381,8 +392,10 @@ export default function ProductReviews({ product }) {
               </button>
             </div>
           </form>
-        </div>
-      )}
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* ============ Reviews List or Empty Prompt ============ */}
       {loading ? (
@@ -398,7 +411,7 @@ export default function ProductReviews({ product }) {
       ) : (
         <div>
           <ul className="divide-y divide-[#efe7d8]">
-            {(showAll ? reviews : reviews.slice(0, 5)).map((review) => {
+            {(showAll ? reviews : reviews.slice(0, 5)).map((review, rIdx) => {
               const ratingValue = Math.min(5, Math.max(1, Number(review.rating) || 5));
               const dateStr = formatDate(review.createdAt);
               const displayTitle = getReviewField(review, "title", language);
@@ -408,7 +421,18 @@ export default function ProductReviews({ product }) {
                 (isBangla ? "বাংলাদেশ" : "Bangladesh");
 
               return (
-                <li key={review._id} className="py-5 first:pt-1 last:pb-1">
+                <motion.li
+                  key={review._id}
+                  initial={{ opacity: 0, y: 20 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={VIEWPORT_ONCE}
+                  transition={{
+                    duration: 0.75,
+                    delay: Math.min(rIdx, 4) * 0.1,
+                    ease: LUXURY_EASE,
+                  }}
+                  className="py-5 first:pt-1 last:pb-1"
+                >
                   {/* Top Row: Reviewer Info + Stars & Date */}
                   <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                     <div className="flex min-w-0 items-center gap-3">
@@ -464,7 +488,7 @@ export default function ProductReviews({ product }) {
                       {displayComment}
                     </p>
                   </div>
-                </li>
+                </motion.li>
               );
             })}
           </ul>

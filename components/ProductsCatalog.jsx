@@ -1,15 +1,18 @@
 "use client";
 
+import { AnimatePresence, motion } from "framer-motion";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
+import { VIEWPORT_ONCE } from "@/components/shared/MotionPrimitives";
 import {
   Check,
   ChevronDown,
   ChevronRight,
   Droplets,
+  Eye,
   FlaskConical,
   Flower2,
   HandHeart,
@@ -33,6 +36,8 @@ const localized = (value, language) => {
   if (typeof value === "string") return value;
   return language === "bn" ? value?.bn || value?.en : value?.en || value?.bn;
 };
+
+const SMOOTH_GLIDE = [0.22, 0.61, 0.36, 1];
 
 const getCategoryIcon = (category) => {
   const key = `${category?.slug || ""} ${category?.name?.en || ""} ${category?.name?.bn || ""}`.toLowerCase();
@@ -929,8 +934,11 @@ const ProductsCatalog = () => {
     <main className="min-h-screen overflow-x-clip bg-[#faf6ee] pb-14 pt-[112px] sm:pt-[128px]">
       <div className="mx-auto max-w-[1400px] px-3 min-[360px]:px-4 sm:px-6">
         {/* ============ Dynamic Editorial Botanical Collection Banner ============ */}
-        <section
-          className={`relative mb-5 overflow-hidden rounded-2xl border border-[#e7ddc9] bg-[#f4efe1] bg-cover bg-right px-4 py-5 shadow-[0_14px_36px_rgba(24,52,30,0.06)] transition-all duration-300 sm:mb-6 sm:rounded-3xl sm:px-9 sm:py-7 lg:min-h-[250px] ${
+        <motion.section
+          initial={{ opacity: 0, y: 20, scale: 0.99 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          transition={{ duration: 1.2, ease: SMOOTH_GLIDE }}
+          className={`relative mb-5 overflow-hidden rounded-2xl border border-[#e7ddc9] bg-[#f4efe1] bg-cover bg-right px-4 py-5 shadow-[0_14px_36px_rgba(24,52,30,0.06)] transition-all duration-700 sm:mb-6 sm:rounded-3xl sm:px-9 sm:py-7 lg:min-h-[250px] ${
             activeCategory ? "lg:py-6" : "lg:py-9"
           }`}
           style={
@@ -945,23 +953,30 @@ const ProductsCatalog = () => {
         >
           {activeCategory ? (
             <>
-              {/* Soft botanical radial glow behind seamless product showcase */}
+              {/* Soft breathing botanical radial glow behind seamless product showcase */}
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute -right-8 top-1/2 h-72 w-72 -translate-y-1/2 rounded-full blur-3xl sm:right-[6%]"
+                className="phg-orb-breathe pointer-events-none absolute -right-8 top-1/2 h-72 w-72 -translate-y-1/2 rounded-full blur-3xl sm:right-[6%]"
                 style={{ backgroundColor: activeCategoryTheme.orb }}
               />
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute right-[10%] top-1/2 h-56 w-56 -translate-y-1/2 rounded-full bg-white/55 blur-2xl"
+                className="phg-orb-breathe pointer-events-none absolute right-[10%] top-1/2 h-56 w-56 -translate-y-1/2 rounded-full bg-white/55 blur-2xl"
+                style={{ animationDelay: "1.6s" }}
               />
             </>
           ) : (
-            /* Responsive Scrim for default All Products photo banner */
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0 bg-[linear-gradient(100deg,rgba(250,246,238,0.96)_0%,rgba(250,246,238,0.9)_62%,rgba(250,246,238,0.68)_100%)] md:bg-[linear-gradient(95deg,rgba(250,246,238,0.96)_0%,rgba(250,246,238,0.84)_46%,rgba(250,246,238,0.22)_76%,rgba(250,246,238,0.05)_100%)]"
-            />
+            /* Responsive Scrim + Soft Sunlight Sheen for default All Products photo banner */
+            <>
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 bg-[linear-gradient(100deg,rgba(250,246,238,0.96)_0%,rgba(250,246,238,0.9)_62%,rgba(250,246,238,0.68)_100%)] md:bg-[linear-gradient(95deg,rgba(250,246,238,0.96)_0%,rgba(250,246,238,0.84)_46%,rgba(250,246,238,0.22)_76%,rgba(250,246,238,0.05)_100%)]"
+              />
+              <div
+                aria-hidden="true"
+                className="phg-sunlight-overlay pointer-events-none absolute -inset-y-1/2 left-1/3 right-0 hidden md:block"
+              />
+            </>
           )}
 
           <div
@@ -971,138 +986,193 @@ const ProductsCatalog = () => {
                 : "relative z-10"
             }`}
           >
-            <div className="relative z-10 flex max-w-2xl min-w-0 flex-1 flex-col items-start">
-              {/* Integrated Editorial Breadcrumb */}
-              <nav
-                aria-label={isBangla ? "ব্রেডক্রাম্ব" : "Breadcrumb"}
-                className="mb-2.5 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[11px] font-medium text-[#5e6a59] sm:mb-3"
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={activeCategory?._id || (showOffers ? "offers" : "all")}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0, y: -8 }}
+                transition={{ duration: 0.32, ease: SMOOTH_GLIDE }}
+                className="relative z-10 flex max-w-2xl min-w-0 flex-1 flex-col items-start"
               >
-                <Link href="/" className="transition hover:text-[#1e3f25]">
-                  {isBangla ? "হোম" : "Home"}
-                </Link>
-                <ChevronRight size={11} className="shrink-0 text-[#9ea596]" />
-                <Link
-                  href="/products"
-                  onClick={clearFilters}
-                  className={`transition hover:text-[#1e3f25] ${!activeCategory ? "font-semibold text-[#1e3f25]" : ""
-                    }`}
+                {/* Integrated Editorial Breadcrumb */}
+                <motion.nav
+                  initial={{ opacity: 0, y: 14 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 1.05, delay: 0.08, ease: SMOOTH_GLIDE }}
+                  aria-label={isBangla ? "ব্রেডক্রাম্ব" : "Breadcrumb"}
+                  className="mb-2.5 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[11px] font-medium text-[#5e6a59] sm:mb-3"
                 >
-                  {isBangla ? "সব পণ্য" : "Products"}
-                </Link>
-                {activeCategory && (
-                  <>
-                    <ChevronRight size={11} className="shrink-0 text-[#9ea596]" />
-                    <button
-                      type="button"
-                      onClick={() => setSubcategoryId("")}
-                      className={`cursor-pointer break-words text-left transition hover:text-[#1e3f25] ${!activeSubcategory ? "font-semibold text-[#1e3f25]" : ""
-                        }`}
-                    >
-                      {localized(activeCategory.name, language)}
-                    </button>
-                  </>
-                )}
-                {activeSubcategory && (
-                  <>
-                    <ChevronRight size={11} className="shrink-0 text-[#9ea596]" />
-                    <span className="break-words font-semibold text-[#1e3f25]">
-                      {localized(activeSubcategory.name, language)}
-                    </span>
-                  </>
-                )}
-              </nav>
+                  <Link href="/" className="transition hover:text-[#1e3f25]">
+                    {isBangla ? "হোম" : "Home"}
+                  </Link>
+                  <ChevronRight size={11} className="shrink-0 text-[#9ea596]" />
+                  <Link
+                    href="/products"
+                    onClick={clearFilters}
+                    className={`transition hover:text-[#1e3f25] ${!activeCategory ? "font-semibold text-[#1e3f25]" : ""
+                      }`}
+                  >
+                    {isBangla ? "সব পণ্য" : "Products"}
+                  </Link>
+                  {activeCategory && (
+                    <>
+                      <ChevronRight size={11} className="shrink-0 text-[#9ea596]" />
+                      <button
+                        type="button"
+                        onClick={() => setSubcategoryId("")}
+                        className={`cursor-pointer break-words text-left transition hover:text-[#1e3f25] ${!activeSubcategory ? "font-semibold text-[#1e3f25]" : ""
+                          }`}
+                      >
+                        {localized(activeCategory.name, language)}
+                      </button>
+                    </>
+                  )}
+                  {activeSubcategory && (
+                    <>
+                      <ChevronRight size={11} className="shrink-0 text-[#9ea596]" />
+                      <span className="break-words font-semibold text-[#1e3f25]">
+                        {localized(activeSubcategory.name, language)}
+                      </span>
+                    </>
+                  )}
+                </motion.nav>
 
-              {/* Dynamic Collection Eyebrow */}
-              <span className="mb-2 inline-flex max-w-full items-center gap-1.5 rounded-full border border-[#24452c]/15 bg-white/85 px-2.5 py-1 text-[9.5px] font-bold uppercase tracking-[0.1em] text-[#24452c] backdrop-blur-sm min-[360px]:px-3 min-[360px]:text-[10px] sm:tracking-[0.14em]">
-                <ActiveBannerIcon size={11} className="shrink-0 text-[#3d6833]" />
-                <span className="truncate">
+                {/* Dynamic Collection Eyebrow */}
+                <motion.span
+                  initial={{ opacity: 0, y: 16 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 1.15, delay: 0.16, ease: SMOOTH_GLIDE }}
+                  className="mb-2 inline-flex max-w-full items-center gap-1.5 rounded-full border border-[#24452c]/15 bg-white/85 px-2.5 py-1 text-[9.5px] font-bold uppercase tracking-[0.1em] text-[#24452c] backdrop-blur-sm min-[360px]:px-3 min-[360px]:text-[10px] sm:tracking-[0.14em]"
+                >
+                  <ActiveBannerIcon size={11} className="shrink-0 text-[#3d6833]" />
+                  <span className="truncate">
+                    {activeCategory
+                      ? isBangla
+                        ? activeCategoryTheme.eyebrow.bn
+                        : activeCategoryTheme.eyebrow.en
+                      : showOffers
+                        ? isBangla
+                          ? "বিশেষ অফার সংগ্রহ"
+                          : "Special Offers"
+                        : isBangla
+                          ? "খাঁটি পাহাড়ি স্কিনকেয়ার সংগ্রহ"
+                          : "Authentic Botanical Collection"}
+                  </span>
+                </motion.span>
+
+                {/* Display Title */}
+                <div className="overflow-hidden pb-0.5">
+                  <motion.h1
+                    initial={{ opacity: 0, y: 28 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 1.35, delay: 0.26, ease: SMOOTH_GLIDE }}
+                    className="font-playfair break-words text-xl font-bold leading-tight tracking-[-0.015em] text-[#152e1b] min-[360px]:text-2xl sm:text-4xl"
+                  >
+                    {activeSubcategory
+                      ? localized(activeSubcategory.name, language)
+                      : activeCategory
+                        ? localized(activeCategory.name, language)
+                        : showOffers
+                          ? isBangla
+                            ? "হট অফার ও ডিসকাউন্ট"
+                            : "Hot Offers & Deals"
+                          : isBangla
+                            ? "আমাদের সব স্কিনকেয়ার পণ্য"
+                            : "Our Botanical Collection"}
+                  </motion.h1>
+                </div>
+
+                {/* Gold Accent Divider */}
+                <motion.div
+                  initial={{ opacity: 0, scaleX: 0 }}
+                  animate={{ opacity: 1, scaleX: 1 }}
+                  transition={{ duration: 1.15, delay: 0.42, ease: SMOOTH_GLIDE }}
+                  style={{ originX: 0 }}
+                  className="mt-2 flex items-center gap-2 sm:mt-2.5"
+                >
+                  <span className="h-[2px] w-9 rounded-full bg-[#c49a4c]" />
+                  <span className="h-1 w-1 rounded-full bg-[#24452c]/40" />
+                </motion.div>
+
+                {/* Dynamic Subtitle */}
+                <motion.p
+                  initial={{ opacity: 0, y: 18 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 1.2, delay: 0.5, ease: SMOOTH_GLIDE }}
+                  className="mt-2 max-w-lg text-xs leading-relaxed text-[#465344] sm:mt-2.5 sm:text-sm sm:leading-6"
+                >
                   {activeCategory
                     ? isBangla
-                      ? activeCategoryTheme.eyebrow.bn
-                      : activeCategoryTheme.eyebrow.en
-                    : showOffers
-                      ? isBangla
-                        ? "বিশেষ অফার সংগ্রহ"
-                        : "Special Offers"
-                      : isBangla
-                        ? "খাঁটি পাহাড়ি স্কিনকেয়ার সংগ্রহ"
-                        : "Authentic Botanical Collection"}
-                </span>
-              </span>
+                      ? activeCategoryTheme.tagline.bn
+                      : activeCategoryTheme.tagline.en
+                    : isBangla
+                      ? "বান্দরবান, মিয়ানমার ও থাইল্যান্ডের খাঁটি ঐতিহ্যবাহী স্কিনকেয়ার ও ভেষজ পণ্য আবিষ্কার করুন।"
+                      : "Discover 100% authentic traditional skincare & botanical essentials from Bandarban, Myanmar & Thailand."}
+                </motion.p>
 
-              {/* Display Title */}
-              <h1 className="font-playfair break-words text-xl font-bold leading-tight tracking-[-0.015em] text-[#152e1b] min-[360px]:text-2xl sm:text-4xl">
-                {activeSubcategory
-                  ? localized(activeSubcategory.name, language)
-                  : activeCategory
-                    ? localized(activeCategory.name, language)
-                    : showOffers
-                      ? isBangla
-                        ? "হট অফার ও ডিসকাউন্ট"
-                        : "Hot Offers & Deals"
-                      : isBangla
-                        ? "আমাদের সব স্কিনকেয়ার পণ্য"
-                        : "Our Botanical Collection"}
-              </h1>
-
-              {/* Gold Accent Divider */}
-              <div className="mt-2 flex items-center gap-2 sm:mt-2.5">
-                <span className="h-[2px] w-9 rounded-full bg-[#c49a4c]" />
-                <span className="h-1 w-1 rounded-full bg-[#24452c]/40" />
-              </div>
-
-              {/* Dynamic Subtitle */}
-              <p className="mt-2 max-w-lg text-xs leading-relaxed text-[#465344] sm:mt-2.5 sm:text-sm sm:leading-6">
-                {activeCategory
-                  ? isBangla
-                    ? activeCategoryTheme.tagline.bn
-                    : activeCategoryTheme.tagline.en
-                  : isBangla
-                    ? "বান্দরবান, মিয়ানমার ও থাইল্যান্ডের খাঁটি ঐতিহ্যবাহী স্কিনকেয়ার ও ভেষজ পণ্য আবিষ্কার করুন।"
-                    : "Discover 100% authentic traditional skincare & botanical essentials from Bandarban, Myanmar & Thailand."}
-              </p>
-
-              {/* Authenticity Trust & Dynamic Count Pills */}
-              <div className="mt-3.5 flex flex-wrap items-center gap-2 sm:mt-4">
-                <div className="inline-flex max-w-full items-center gap-1.5 rounded-2xl bg-white/90 px-3 py-1.5 text-[10.5px] font-semibold leading-snug text-[#1e3f25] shadow-xs backdrop-blur-sm min-[360px]:rounded-full min-[360px]:px-3.5 min-[360px]:text-[11px] sm:gap-2">
-                  <ShieldCheck size={14} className="shrink-0 text-[#2b6236]" />
-                  <span className="break-words">
-                    {isBangla
-                      ? "১০০% অরিজিনাল পণ্য • সরাসরি বান্দরবান থেকে"
-                      : "100% Original Products • Direct from Bandarban"}
-                  </span>
-                </div>
-                {activeCategory && (
-                  <span className="inline-flex items-center rounded-full border border-[#24452c]/15 bg-[#1e3f25] px-3 py-1.5 text-[10.5px] font-semibold text-white shadow-xs min-[360px]:text-[11px]">
-                    {isBangla
-                      ? `${filteredProducts.length.toLocaleString("bn-BD")}টি পণ্য`
-                      : `${filteredProducts.length} ${
-                          filteredProducts.length === 1 ? "Product" : "Products"
-                        }`}
-                  </span>
-                )}
-              </div>
-            </div>
+                {/* Authenticity Trust & Dynamic Count Pills */}
+                <motion.div
+                  initial={{ opacity: 0, y: 18 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 1.2, delay: 0.62, ease: SMOOTH_GLIDE }}
+                  className="mt-3.5 flex flex-wrap items-center gap-2 sm:mt-4"
+                >
+                  <div className="inline-flex max-w-full items-center gap-1.5 rounded-2xl bg-white/90 px-3 py-1.5 text-[10.5px] font-semibold leading-snug text-[#1e3f25] shadow-xs backdrop-blur-sm min-[360px]:rounded-full min-[360px]:px-3.5 min-[360px]:text-[11px] sm:gap-2">
+                    <ShieldCheck size={14} className="shrink-0 text-[#2b6236]" />
+                    <span className="break-words">
+                      {isBangla
+                        ? "১০০% অরিজিনাল পণ্য • সরাসরি বান্দরবান থেকে"
+                        : "100% Original Products • Direct from Bandarban"}
+                    </span>
+                  </div>
+                  {activeCategory && (
+                    <span className="inline-flex items-center rounded-full border border-[#24452c]/15 bg-[#1e3f25] px-3 py-1.5 text-[10.5px] font-semibold text-white shadow-xs min-[360px]:text-[11px]">
+                      {isBangla
+                        ? `${filteredProducts.length.toLocaleString("bn-BD")}টি পণ্য`
+                        : `${filteredProducts.length} ${
+                            filteredProducts.length === 1 ? "Product" : "Products"
+                          }`}
+                    </span>
+                  )}
+                </motion.div>
+              </motion.div>
+            </AnimatePresence>
 
             {/* Dynamic Category Seamless Transparent-BG Hero Showcase */}
-            {activeCategory && dynamicBannerImage && (
-              <div className="relative mx-auto -mb-2 h-52 w-full max-w-[320px] shrink-0 mix-blend-multiply sm:mx-0 sm:-my-5 sm:mr-4 sm:h-60 sm:w-[320px] sm:max-w-none md:-my-6 md:mr-6 md:h-[270px] md:w-[400px] lg:-my-8 lg:mr-10 lg:h-[295px] lg:w-[480px]">
-                <Image
-                  src={dynamicBannerImage}
-                  alt={localized(activeCategory.name, language) || "Category"}
-                  fill
-                  priority
-                  sizes="(max-width: 640px) 320px, (max-width: 768px) 320px, (max-width: 1024px) 400px, 480px"
-                  className="scale-[1.22] object-contain object-center transition-transform duration-500 hover:scale-[1.26] sm:object-right"
-                />
-              </div>
-            )}
+            <AnimatePresence mode="wait">
+              {activeCategory && dynamicBannerImage && (
+                <motion.div
+                  key={`cat-img-${activeCategory._id}`}
+                  initial={{ opacity: 0, scale: 0.88, y: 24 }}
+                  animate={{ opacity: 1, scale: 1, y: 0 }}
+                  exit={{ opacity: 0, scale: 0.94, y: -10 }}
+                  transition={{ duration: 1.5, delay: 0.2, ease: SMOOTH_GLIDE }}
+                  className="phg-float-gentle relative mx-auto -mb-2 h-52 w-full max-w-[320px] shrink-0 mix-blend-multiply sm:mx-0 sm:-my-5 sm:mr-4 sm:h-60 sm:w-[320px] sm:max-w-none md:-my-6 md:mr-6 md:h-[270px] md:w-[400px] lg:-my-8 lg:mr-10 lg:h-[295px] lg:w-[480px]"
+                >
+                  <Image
+                    src={dynamicBannerImage}
+                    alt={localized(activeCategory.name, language) || "Category"}
+                    fill
+                    priority
+                    sizes="(max-width: 640px) 320px, (max-width: 768px) 320px, (max-width: 1024px) 400px, 480px"
+                    className="scale-[1.22] object-contain object-center transition-transform duration-700 hover:scale-[1.26] sm:object-right"
+                  />
+                </motion.div>
+              )}
+            </AnimatePresence>
           </div>
-        </section>
+        </motion.section>
 
         {/* ============ Subcategory Quick-Filter Pill Strip ============ */}
         {activeCategory && activeCategorySubcategories.length > 0 && (
-          <div className="no-scrollbar mb-5 flex items-center gap-2 overflow-x-auto pb-1">
+          <motion.div
+            key={`subs-${activeCategory._id}`}
+            initial={{ opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.85, delay: 0.12, ease: SMOOTH_GLIDE }}
+            className="no-scrollbar mb-5 flex items-center gap-2 overflow-x-auto pb-1"
+          >
             <button
               type="button"
               onClick={() => setSubcategoryId("")}
@@ -1131,7 +1201,7 @@ const ProductsCatalog = () => {
                 </button>
               );
             })}
-          </div>
+          </motion.div>
         )}
 
         {/* ============ Mobile Controls Bar ============ */}
@@ -1230,7 +1300,12 @@ const ProductsCatalog = () => {
         {/* ============ Main Catalog Grid ============ */}
         <div className="grid items-start gap-5 md:grid-cols-[248px_minmax(0,1fr)] xl:grid-cols-[264px_minmax(0,1fr)]">
           {/* ============ Desktop Botanical Sidebar ============ */}
-          <aside className="hidden space-y-3 md:sticky md:top-36 md:block">
+          <motion.aside
+            initial={{ opacity: 0, y: 24 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 1.05, delay: 0.16, ease: SMOOTH_GLIDE }}
+            className="hidden space-y-3 md:sticky md:top-36 md:block"
+          >
             {renderFilterSections(false)}
             {hasActiveFilters && (
               <button
@@ -1242,12 +1317,17 @@ const ProductsCatalog = () => {
                 {isBangla ? "সব ফিল্টার মুছুন" : "Clear All Filters"}
               </button>
             )}
-          </aside>
+          </motion.aside>
 
           {/* ============ Products Area ============ */}
           <section aria-label={isBangla ? "পণ্য" : "Products"}>
             {/* Unified Desktop Results & Sort Toolbar */}
-            <div className="relative z-30 mb-4 hidden items-center justify-between gap-3 rounded-2xl border border-[#ece3d2] bg-white/85 px-4 py-2.5 shadow-2xs backdrop-blur-xs md:flex">
+            <motion.div
+              initial={{ opacity: 0, y: 18 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.95, delay: 0.22, ease: SMOOTH_GLIDE }}
+              className="relative z-30 mb-4 hidden items-center justify-between gap-3 rounded-2xl border border-[#ece3d2] bg-white/85 px-4 py-2.5 shadow-2xs backdrop-blur-xs md:flex"
+            >
               <div className="flex flex-wrap items-center gap-2">
                 <p className="text-xs font-semibold text-[#4b5648] sm:text-sm">
                   {loading
@@ -1304,7 +1384,7 @@ const ProductsCatalog = () => {
                 </span>
                 <SortDropdown sort={sort} setSort={setSort} isBangla={isBangla} />
               </div>
-            </div>
+            </motion.div>
 
             {loading || (sort === "best-selling" && bestSellingLoading) ? (
               <div className="flex min-h-[40vh] items-center justify-center">
@@ -1355,7 +1435,7 @@ const ProductsCatalog = () => {
               <>
                 {/* ============ Gallery Skincare Product Grid ============ */}
                 <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 xl:grid-cols-4">
-                  {paginatedProducts.map((product) => {
+                  {paginatedProducts.map((product, index) => {
                     const name =
                       localized(product.name, language) ||
                       (isBangla ? "পণ্য" : "Product");
@@ -1384,27 +1464,43 @@ const ProductsCatalog = () => {
                     const isOutOfStock = Number(product.stock) <= 0;
 
                     return (
-                      <article
+                      <motion.article
                         key={product._id}
+                        initial={{ opacity: 0, y: 26 }}
+                        whileInView={{ opacity: 1, y: 0 }}
+                        viewport={VIEWPORT_ONCE}
+                        transition={{
+                          duration: 0.85,
+                          delay: (index % 4) * 0.1,
+                          ease: SMOOTH_GLIDE,
+                        }}
                         className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-[#ebe3d3] bg-white transition-all duration-300 hover:-translate-y-1 hover:border-[#cad6c1] hover:shadow-[0_18px_38px_rgba(24,52,30,0.09)]"
                       >
                         {/* Wishlist Button */}
-                        <button
+                        <motion.button
                           type="button"
+                          whileTap={{ scale: 0.8 }}
                           onClick={() => dispatch(toggleWishlist(product))}
                           aria-label="Toggle wishlist"
                           aria-pressed={isFavorite}
-                          className={`absolute right-2.5 top-2.5 z-10 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-white/90 shadow-xs backdrop-blur-sm transition-all duration-200 hover:scale-105 ${isFavorite
+                          className={`absolute right-2.5 top-2.5 z-10 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-white/90 shadow-xs backdrop-blur-sm transition-all duration-200 hover:scale-110 ${isFavorite
                               ? "text-[#c0483e]"
                               : "text-[#6d7669] hover:text-[#c0483e]"
                             }`}
                         >
-                          <Heart
-                            size={15}
-                            fill={isFavorite ? "currentColor" : "none"}
-                            strokeWidth={2}
-                          />
-                        </button>
+                          <motion.span
+                            key={isFavorite ? "fav" : "unfav"}
+                            initial={{ scale: 0.7 }}
+                            animate={{ scale: 1 }}
+                            transition={{ type: "spring", stiffness: 450, damping: 18 }}
+                          >
+                            <Heart
+                              size={15}
+                              fill={isFavorite ? "currentColor" : "none"}
+                              strokeWidth={2}
+                            />
+                          </motion.span>
+                        </motion.button>
 
                         {/* Product Image Stage */}
                         <Link
@@ -1422,7 +1518,7 @@ const ProductsCatalog = () => {
                               alt={name}
                               fill
                               sizes="(max-width: 640px) 48vw, (max-width: 1024px) 30vw, 22vw"
-                              className="object-cover object-center transition-transform duration-500 ease-out group-hover:scale-105"
+                              className="object-cover object-center transition-transform duration-300 ease-out group-hover:scale-105"
                             />
                           ) : (
                             <div className="flex h-full items-center justify-center text-xs text-dark/50">
@@ -1448,6 +1544,16 @@ const ProductsCatalog = () => {
                                     ? "জনপ্রিয়"
                                     : "Popular"}
                             </span>
+                          )}
+
+                          {/* Hover Quick View Pill */}
+                          {!isOutOfStock && (
+                            <div className="pointer-events-none absolute inset-x-2 bottom-2 flex justify-center translate-y-2 opacity-0 transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100">
+                              <span className="inline-flex items-center gap-1 rounded-full bg-[#1a3420]/90 px-3 py-1 text-[10px] font-semibold text-white shadow-md backdrop-blur-xs">
+                                <Eye size={11} />
+                                {isBangla ? "দ্রুত দেখুন" : "Quick View"}
+                              </span>
+                            </div>
                           )}
 
                           {isOutOfStock && (
@@ -1523,7 +1629,7 @@ const ProductsCatalog = () => {
                             )}
                           </button>
                         </div>
-                      </article>
+                      </motion.article>
                     );
                   })}
                 </div>

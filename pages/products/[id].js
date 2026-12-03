@@ -1,5 +1,6 @@
 "use client";
 
+import { AnimatePresence, motion } from "framer-motion";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/router";
@@ -7,11 +8,19 @@ import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import ProductReviews from "@/components/ProductReviews";
 import {
+  LUXURY_EASE,
+  ScrollReveal,
+  StaggerContainer,
+  StaggerItem,
+  VIEWPORT_ONCE,
+} from "@/components/shared/MotionPrimitives";
+import {
   Award,
   Check,
   ChevronRight,
   Clock,
   Droplets,
+  Eye,
   Headphones,
   Heart,
   Leaf,
@@ -41,6 +50,8 @@ const localized = (value, language) => {
   if (Array.isArray(value)) return value;
   return language === "bn" ? value?.bn || value?.en : value?.en || value?.bn;
 };
+
+const SMOOTH_GLIDE = [0.22, 0.61, 0.36, 1];
 
 const toList = (val) => {
   if (!val) return [];
@@ -272,7 +283,10 @@ const ProductDetailsPage = ({ initialProduct = null }) => {
   }
 
   return (
-    <main className="min-h-screen overflow-x-clip bg-[#fbf8f2] pb-16 pt-[100px] sm:pt-[116px]">
+    <main
+      key={product._id}
+      className="min-h-screen overflow-x-clip bg-[#fbf8f2] pb-16 pt-[100px] sm:pt-[116px]"
+    >
       <SeoHead
         title={`${product.name?.en || name} — ৳${product.price}`}
         description={(
@@ -325,10 +339,13 @@ const ProductDetailsPage = ({ initialProduct = null }) => {
         <div className="pointer-events-none absolute -right-10 -top-20 h-56 w-56 rounded-full border-[28px] border-white/5" />
         <Leaf
           aria-hidden="true"
-          className="pointer-events-none absolute -bottom-8 right-[12%] h-28 w-28 rotate-[-35deg] text-white/10 sm:h-32 sm:w-32"
+          className="phg-float-slow pointer-events-none absolute -bottom-8 right-[12%] h-28 w-28 rotate-[-35deg] text-white/10 sm:h-32 sm:w-32"
         />
         <div className="relative mx-auto flex min-h-[112px] max-w-[1300px] flex-col justify-center px-3 py-4 min-[360px]:px-4 sm:min-h-32 sm:px-6 sm:py-5">
-          <nav
+          <motion.nav
+            initial={{ opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 1.0, ease: SMOOTH_GLIDE }}
             aria-label={isBangla ? "ব্রেডক্রাম্ব" : "Breadcrumb"}
             className="mb-2 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[11px] text-white/75"
           >
@@ -361,14 +378,24 @@ const ProductDetailsPage = ({ initialProduct = null }) => {
             <span className="line-clamp-1 max-w-[140px] font-semibold text-[#efc477] min-[360px]:max-w-[200px] sm:max-w-none">
               {name}
             </span>
-          </nav>
+          </motion.nav>
 
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="min-w-0 flex-1">
-              <h1 className="font-playfair break-words text-xl font-bold leading-snug text-white min-[360px]:text-2xl sm:text-3xl">
+              <motion.h1
+                initial={{ opacity: 0, y: 24 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 1.2, delay: 0.14, ease: SMOOTH_GLIDE }}
+                className="font-playfair break-words text-xl font-bold leading-snug text-white min-[360px]:text-2xl sm:text-3xl"
+              >
                 {name}
-              </h1>
-              <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-white/80 sm:gap-x-2.5 sm:text-xs">
+              </motion.h1>
+              <motion.div
+                initial={{ opacity: 0, y: 16 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 1.1, delay: 0.3, ease: SMOOTH_GLIDE }}
+                className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-white/80 sm:gap-x-2.5 sm:text-xs"
+              >
                 {categoryName && (
                   <span className="inline-flex items-center gap-1 font-semibold text-[#efc477]">
                     <Leaf size={12} className="shrink-0" />
@@ -381,13 +408,18 @@ const ProductDetailsPage = ({ initialProduct = null }) => {
                     ? "১০০% খাঁটি ও প্রাকৃতিক পাহাড়ি স্কিনকেয়ার"
                     : "100% Authentic Hill Skincare"}
                 </span>
-              </div>
+              </motion.div>
             </div>
 
-            <div className="hidden shrink-0 items-center gap-2 rounded-xl border border-white/10 bg-white/10 px-3.5 py-2 text-xs font-semibold text-white backdrop-blur-xs sm:flex">
+            <motion.div
+              initial={{ opacity: 0, scale: 0.9 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ duration: 1.1, delay: 0.4, ease: SMOOTH_GLIDE }}
+              className="hidden shrink-0 items-center gap-2 rounded-xl border border-white/10 bg-white/10 px-3.5 py-2 text-xs font-semibold text-white backdrop-blur-xs sm:flex"
+            >
               <Leaf size={14} className="text-[#a2cf95]" />
               <span>{isBangla ? "বান্দরবান অরিজিন" : "Pure Bandarban"}</span>
-            </div>
+            </motion.div>
           </div>
         </div>
       </section>
@@ -395,27 +427,48 @@ const ProductDetailsPage = ({ initialProduct = null }) => {
       <div className="mx-auto max-w-[1300px] px-3 pt-5 min-[360px]:px-4 sm:px-6 sm:pt-6">
         {/* ============ MAIN PRODUCT HERO GRID ============ */}
         <section className="grid items-start gap-8 rounded-3xl border border-[#ede7dc] bg-white p-4 shadow-[0_4px_24px_rgba(40,54,24,0.04)] sm:p-7 lg:grid-cols-2 lg:gap-10">
-          {/* ============ LEFT GALLERY (Main Image + Bottom Thumbnails) ============ */}
-          <div className="flex flex-col gap-3">
-            {/* ============ Primary Main Image Stage (No Extra Gap) ============ */}
+          {/* ============ LEFT GALLERY (Slow Smooth Scale + Fade) ============ */}
+          <motion.div
+            initial={{ opacity: 0, scale: 0.91, y: 32 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            transition={{ duration: 1.45, delay: 0.18, ease: SMOOTH_GLIDE }}
+            className="flex flex-col gap-3"
+          >
+            {/* ============ Primary Main Image Stage (Smooth Crossfade on Thumbnail Switch) ============ */}
             <div className="relative aspect-square w-full overflow-hidden rounded-2xl border border-[#ede7dc] bg-[#f8f5ee]">
-              {product.images?.[selectedImage] ? (
-                <Image
-                  src={product.images[selectedImage]}
-                  alt={name || "Product"}
-                  fill
-                  priority
-                  sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 600px"
-                  className="object-cover transition-transform duration-500 ease-out hover:scale-105"
-                />
-              ) : (
-                <div className="flex h-full items-center justify-center text-sm text-dark/50">
-                  {isBangla ? "ছবি নেই" : "No image available"}
-                </div>
-              )}
+              <AnimatePresence mode="wait">
+                {product.images?.[selectedImage] ? (
+                  <motion.div
+                    key={`${product._id}-${selectedImage}`}
+                    initial={{ opacity: 0, scale: 0.96 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={{ opacity: 0, scale: 1.02 }}
+                    transition={{ duration: 0.65, ease: SMOOTH_GLIDE }}
+                    className="relative h-full w-full"
+                  >
+                    <Image
+                      src={product.images[selectedImage]}
+                      alt={name || "Product"}
+                      fill
+                      priority
+                      sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 600px"
+                      className="object-cover transition-transform duration-500 ease-out hover:scale-105"
+                    />
+                  </motion.div>
+                ) : (
+                  <div className="flex h-full items-center justify-center text-sm text-dark/50">
+                    {isBangla ? "ছবি নেই" : "No image available"}
+                  </div>
+                )}
+              </AnimatePresence>
 
               {/* ============ Floating Badges ============ */}
-              <div className="absolute left-3 top-3 z-10 flex flex-col items-start gap-1.5">
+              <motion.div
+                initial={{ opacity: 0, y: -12 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 1.0, delay: 0.5, ease: SMOOTH_GLIDE }}
+                className="absolute left-3 top-3 z-10 flex flex-col items-start gap-1.5"
+              >
                 {discount > 0 && (
                   <span className="rounded-full bg-[#a33d30] px-3 py-1 text-xs font-bold uppercase tracking-wider text-white shadow-sm">
                     -{discount}% {isBangla ? "ছাড়" : "OFF"}
@@ -432,11 +485,12 @@ const ProductDetailsPage = ({ initialProduct = null }) => {
                     {origin}
                   </span>
                 )}
-              </div>
+              </motion.div>
 
               {/* ============ Wishlist Button ============ */}
-              <button
+              <motion.button
                 type="button"
+                whileTap={{ scale: 0.82 }}
                 onClick={() => dispatch(toggleWishlist(product))}
                 aria-label={
                   isFavorite
@@ -447,26 +501,42 @@ const ProductDetailsPage = ({ initialProduct = null }) => {
                       ? "পছন্দের তালিকায় যোগ করুন"
                       : "Add to favorites"
                 }
-                className={`absolute right-3 top-3 z-10 flex h-10 w-10 items-center justify-center rounded-full shadow-md transition-all duration-200 hover:scale-110 active:scale-95 ${isFavorite
+                className={`absolute right-3 top-3 z-10 flex h-10 w-10 cursor-pointer items-center justify-center rounded-full shadow-md transition-all duration-200 hover:scale-110 ${isFavorite
                   ? "border border-red-200 bg-red-50 text-red-600"
                   : "bg-white/90 text-dark/60 backdrop-blur-xs hover:bg-white hover:text-red-500"
                   }`}
               >
-                <Heart
-                  size={19}
-                  fill={isFavorite ? "currentColor" : "none"}
-                  strokeWidth={2}
-                />
-              </button>
+                <motion.span
+                  key={isFavorite ? "fav" : "unfav"}
+                  initial={{ scale: 0.7 }}
+                  animate={{ scale: 1 }}
+                  transition={{ type: "spring", stiffness: 450, damping: 18 }}
+                >
+                  <Heart
+                    size={19}
+                    fill={isFavorite ? "currentColor" : "none"}
+                    strokeWidth={2}
+                  />
+                </motion.span>
+              </motion.button>
             </div>
 
             {/* ============ Extra Product Thumbnails Below Main Image ============ */}
             {product.images?.length > 1 && (
               <div className="flex items-center gap-2.5 overflow-x-auto pb-1 no-scrollbar">
                 {product.images.map((image, index) => (
-                  <button
+                  <motion.button
                     key={`${image}-${index}`}
                     type="button"
+                    initial={{ opacity: 0, y: 18 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{
+                      duration: 0.95,
+                      delay: 0.45 + index * 0.12,
+                      ease: SMOOTH_GLIDE,
+                    }}
+                    whileHover={{ y: -2 }}
+                    whileTap={{ scale: 0.95 }}
                     onClick={() => setSelectedImage(index)}
                     aria-label={`View image ${index + 1}`}
                     className={`relative h-18 w-18 shrink-0 cursor-pointer overflow-hidden rounded-xl border bg-[#f9f7f2] transition-all sm:h-20 sm:w-20 ${selectedImage === index
@@ -481,16 +551,21 @@ const ProductDetailsPage = ({ initialProduct = null }) => {
                       sizes="80px"
                       className="object-cover"
                     />
-                  </button>
+                  </motion.button>
                 ))}
               </div>
             )}
-          </div>
+          </motion.div>
 
-          {/* ============ RIGHT BUY BOX & OVERVIEW ============ */}
+          {/* ============ RIGHT BUY BOX & OVERVIEW (Slow Silky Stagger) ============ */}
           <div className="flex flex-col justify-center">
             {/* ============ Category Pill & Origin ============ */}
-            <div className="flex flex-wrap items-center gap-2">
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 1.05, delay: 0.22, ease: SMOOTH_GLIDE }}
+              className="flex flex-wrap items-center gap-2"
+            >
               {categoryName && (
                 <span className="rounded-full border border-[#55713e]/20 bg-[#55713e]/10 px-3 py-1 text-[11px] font-bold text-[#355227]">
                   {categoryName}
@@ -501,15 +576,25 @@ const ProductDetailsPage = ({ initialProduct = null }) => {
                   {unit}
                 </span>
               )}
-            </div>
+            </motion.div>
 
             {/* ============ Product Title ============ */}
-            <h1 className="mt-2.5 font-playfair text-2xl font-bold tracking-tight text-[#162a1a] sm:text-3xl lg:text-4xl">
+            <motion.h1
+              initial={{ opacity: 0, y: 26 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 1.2, delay: 0.34, ease: SMOOTH_GLIDE }}
+              className="mt-2.5 font-playfair text-2xl font-bold tracking-tight text-[#162a1a] sm:text-3xl lg:text-4xl"
+            >
               {name}
-            </h1>
+            </motion.h1>
 
             {/* ============ Authentic Origin & Quality Line ============ */}
-            <div className="mt-2.5 flex flex-wrap items-center gap-2.5 text-xs sm:text-sm">
+            <motion.div
+              initial={{ opacity: 0, y: 18 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 1.1, delay: 0.46, ease: SMOOTH_GLIDE }}
+              className="mt-2.5 flex flex-wrap items-center gap-2.5 text-xs sm:text-sm"
+            >
               <span className="inline-flex items-center gap-1.5 font-semibold text-[#1e4326]">
                 <ShieldCheck size={15} className="text-[#2b6236]" />
                 {isBangla ? "১০০% খাঁটি ও আসল পণ্য" : "100% Authentic Product"}
@@ -522,10 +607,15 @@ const ProductDetailsPage = ({ initialProduct = null }) => {
                   </span>
                 </>
               )}
-            </div>
+            </motion.div>
 
             {/* ============ Price Box ============ */}
-            <div className="mt-4 flex flex-wrap items-baseline gap-3 rounded-2xl bg-[#f7f5ed] p-3.5 sm:p-4">
+            <motion.div
+              initial={{ opacity: 0, y: 24, scale: 0.96 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              transition={{ duration: 1.15, delay: 0.56, ease: SMOOTH_GLIDE }}
+              className="mt-4 flex flex-wrap items-baseline gap-3 rounded-2xl bg-[#f7f5ed] p-3.5 sm:p-4"
+            >
               <span className="font-mono text-3xl font-extrabold text-[#234d2c] sm:text-4xl">
                 {formatPrice(totalPrice)}
               </span>
@@ -546,10 +636,15 @@ const ProductDetailsPage = ({ initialProduct = null }) => {
                   ({formatPrice(product.price)} / {unit || (isBangla ? "প্রতি পিস" : "piece")})
                 </span>
               )}
-            </div>
+            </motion.div>
 
             {/* ============ Live Stock Status ============ */}
-            <div className="mt-3.5 flex items-center gap-2 text-xs font-semibold sm:text-sm">
+            <motion.div
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 1.0, delay: 0.66, ease: SMOOTH_GLIDE }}
+              className="mt-3.5 flex items-center gap-2 text-xs font-semibold sm:text-sm"
+            >
               <span
                 className={`h-2.5 w-2.5 rounded-full ${stockCount > 0
                   ? "bg-[#2d4e35] animate-pulse"
@@ -569,17 +664,27 @@ const ProductDetailsPage = ({ initialProduct = null }) => {
                     ? "স্টকে শেষ"
                     : "Currently Out of Stock"}
               </span>
-            </div>
+            </motion.div>
 
             {/* ============ Short Description ============ */}
             {description && (
-              <p className="mt-3 text-xs leading-relaxed text-[#455447] sm:text-sm">
+              <motion.p
+                initial={{ opacity: 0, y: 18 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 1.1, delay: 0.74, ease: SMOOTH_GLIDE }}
+                className="mt-3 text-xs leading-relaxed text-[#455447] sm:text-sm"
+              >
                 {description}
-              </p>
+              </motion.p>
             )}
 
             {/* ============ Quantity Selector & Add to Cart Action ============ */}
-            <div className="mt-5 flex items-center gap-2.5">
+            <motion.div
+              initial={{ opacity: 0, y: 22 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 1.15, delay: 0.84, ease: SMOOTH_GLIDE }}
+              className="mt-5 flex items-center gap-2.5"
+            >
               {/* ============ Quantity Counter ============ */}
               <div className="flex h-12 w-28 shrink-0 items-center justify-between rounded-xl border border-[#d8cfbe] bg-white px-2 shadow-2xs sm:w-32">
                 <button
@@ -610,7 +715,7 @@ const ProductDetailsPage = ({ initialProduct = null }) => {
                 type="button"
                 onClick={() => addProductToCart()}
                 disabled={stockCount <= 0}
-                className={`flex h-12 flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl px-4 text-xs font-bold uppercase tracking-wider text-white shadow-sm transition-all duration-200 active:scale-[0.98] disabled:cursor-not-allowed disabled:border-gray-200 disabled:bg-gray-200 disabled:text-gray-400 sm:text-sm ${isMainInCart
+                className={`phg-btn-shine flex h-12 flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl px-4 text-xs font-bold uppercase tracking-wider text-white shadow-sm transition-all duration-200 active:scale-[0.98] disabled:cursor-not-allowed disabled:border-gray-200 disabled:bg-gray-200 disabled:text-gray-400 sm:text-sm ${isMainInCart
                   ? "bg-[#1f542c] ring-2 ring-emerald-400/40 hover:bg-[#184623]"
                   : "bg-[#234d2c] hover:bg-[#183920] hover:shadow-md"
                   }`}
@@ -639,27 +744,38 @@ const ProductDetailsPage = ({ initialProduct = null }) => {
                   </>
                 )}
               </button>
-            </div>
+            </motion.div>
 
             {/* ============ Direct WhatsApp Order CTA ============ */}
-            <Link
-              href={whatsappUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="mt-2.5 inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl border border-[#2d4e35]/30 bg-[#f3f9f3] px-4 text-xs font-bold text-[#234d2c] transition-all hover:bg-[#2d4e35] hover:text-white active:scale-[0.98] sm:text-sm"
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 1.15, delay: 0.94, ease: SMOOTH_GLIDE }}
             >
-              <Zap size={16} className="fill-current text-[#22c55e]" />
-              <span>
-                {isBangla
-                  ? "সরাসরি হোয়াটসঅ্যাপে অর্ডার করুন"
-                  : "Order Now via WhatsApp"}
-              </span>
-            </Link>
+              <Link
+                href={whatsappUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-2.5 inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl border border-[#2d4e35]/30 bg-[#f3f9f3] px-4 text-xs font-bold text-[#234d2c] transition-all hover:bg-[#2d4e35] hover:text-white active:scale-[0.98] sm:text-sm"
+              >
+                <Zap size={16} className="fill-current text-[#22c55e]" />
+                <span>
+                  {isBangla
+                    ? "সরাসরি হোয়াটসঅ্যাপে অর্ডার করুন"
+                    : "Order Now via WhatsApp"}
+                </span>
+              </Link>
+            </motion.div>
 
-            {/* ============ Trust Assurance Strip (Clean 2x2 Grid) ============ */}
-            <div className="mt-5 grid grid-cols-2 gap-2.5 border-t border-[#ede7dc] pt-4">
-              <div className="flex items-center gap-2.5 rounded-xl border border-[#efe9dc] bg-[#faf7f0] px-3 py-2.5">
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#eaf2e4] text-[#1e4326]">
+            {/* ============ Trust Assurance Strip (Clean 2x2 Grid Staggered) ============ */}
+            <motion.div
+              initial={{ opacity: 0, y: 22 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 1.2, delay: 1.04, ease: SMOOTH_GLIDE }}
+              className="mt-5 grid grid-cols-2 gap-2.5 border-t border-[#ede7dc] pt-4"
+            >
+              <div className="group flex items-center gap-2.5 rounded-xl border border-[#efe9dc] bg-[#faf7f0] px-3 py-2.5 transition-all duration-300 hover:-translate-y-0.5 hover:border-[#c8d6be] hover:shadow-xs">
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#eaf2e4] text-[#1e4326] transition-transform duration-300 group-hover:scale-110">
                   <Truck size={15} />
                 </span>
                 <div className="min-w-0">
@@ -672,8 +788,8 @@ const ProductDetailsPage = ({ initialProduct = null }) => {
                 </div>
               </div>
 
-              <div className="flex items-center gap-2.5 rounded-xl border border-[#efe9dc] bg-[#faf7f0] px-3 py-2.5">
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#eaf2e4] text-[#1e4326]">
+              <div className="group flex items-center gap-2.5 rounded-xl border border-[#efe9dc] bg-[#faf7f0] px-3 py-2.5 transition-all duration-300 hover:-translate-y-0.5 hover:border-[#c8d6be] hover:shadow-xs">
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#eaf2e4] text-[#1e4326] transition-transform duration-300 group-hover:scale-110">
                   <PackageCheck size={15} />
                 </span>
                 <div className="min-w-0">
@@ -686,8 +802,8 @@ const ProductDetailsPage = ({ initialProduct = null }) => {
                 </div>
               </div>
 
-              <div className="flex items-center gap-2.5 rounded-xl border border-[#efe9dc] bg-[#faf7f0] px-3 py-2.5">
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#eaf2e4] text-[#1e4326]">
+              <div className="group flex items-center gap-2.5 rounded-xl border border-[#efe9dc] bg-[#faf7f0] px-3 py-2.5 transition-all duration-300 hover:-translate-y-0.5 hover:border-[#c8d6be] hover:shadow-xs">
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#eaf2e4] text-[#1e4326] transition-transform duration-300 group-hover:scale-110">
                   <ShieldCheck size={15} />
                 </span>
                 <div className="min-w-0">
@@ -700,8 +816,8 @@ const ProductDetailsPage = ({ initialProduct = null }) => {
                 </div>
               </div>
 
-              <div className="flex items-center gap-2.5 rounded-xl border border-[#efe9dc] bg-[#faf7f0] px-3 py-2.5">
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#eaf2e4] text-[#1e4326]">
+              <div className="group flex items-center gap-2.5 rounded-xl border border-[#efe9dc] bg-[#faf7f0] px-3 py-2.5 transition-all duration-300 hover:-translate-y-0.5 hover:border-[#c8d6be] hover:shadow-xs">
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#eaf2e4] text-[#1e4326] transition-transform duration-300 group-hover:scale-110">
                   <Headphones size={15} />
                 </span>
                 <div className="min-w-0">
@@ -711,7 +827,7 @@ const ProductDetailsPage = ({ initialProduct = null }) => {
                   <p className="truncate text-[11px] text-[#667062]">01762-144200</p>
                 </div>
               </div>
-            </div>
+            </motion.div>
           </div>
         </section>
 
@@ -719,7 +835,12 @@ const ProductDetailsPage = ({ initialProduct = null }) => {
             EDITORIAL SKINCARE DOSSIER — CLEAN 2-COLUMN LAYOUT
         ========================================================= */}
         <section className="mt-12">
-          <div className="mb-7 flex flex-col items-start justify-between gap-2 sm:flex-row sm:items-end">
+          <ScrollReveal
+            direction="up"
+            distance={24}
+            duration={0.85}
+            className="mb-7 flex flex-col items-start justify-between gap-2 sm:flex-row sm:items-end"
+          >
             <div>
               <span className="inline-flex items-center gap-1.5 rounded-full border border-[#24452c]/15 bg-white px-3 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-[#24452c] shadow-2xs">
                 <Leaf size={12} className="text-[#3e6b36]" />
@@ -735,11 +856,16 @@ const ProductDetailsPage = ({ initialProduct = null }) => {
               <span className="h-[2px] w-10 rounded-full bg-[#c49a4c]" />
               <span className="h-1.5 w-1.5 rounded-full bg-[#24452c]/40" />
             </div>
-          </div>
+          </ScrollReveal>
 
           <div className="grid items-start gap-6 lg:grid-cols-12">
             {/* ============ LEFT MAIN COLUMN (7 Cols): Unified Dossier ============ */}
-            <div className="divide-y divide-[#efe8da] overflow-hidden rounded-3xl border border-[#e9e0cf] bg-white shadow-[0_12px_36px_rgba(24,52,30,0.04)] lg:col-span-7">
+            <ScrollReveal
+              direction="up"
+              distance={30}
+              duration={0.95}
+              className="divide-y divide-[#efe8da] overflow-hidden rounded-3xl border border-[#e9e0cf] bg-white shadow-[0_12px_36px_rgba(24,52,30,0.04)] lg:col-span-7"
+            >
               {/* Block 1: Key Benefits */}
               {benefitsList.length > 0 && (
                 <div className="p-5 sm:p-7">
@@ -771,8 +897,16 @@ const ProductDetailsPage = ({ initialProduct = null }) => {
                         : benefit;
 
                       return (
-                        <li
+                        <motion.li
                           key={`${benefit}-${index}`}
+                          initial={{ opacity: 0, y: 16 }}
+                          whileInView={{ opacity: 1, y: 0 }}
+                          viewport={VIEWPORT_ONCE}
+                          transition={{
+                            duration: 0.7,
+                            delay: Math.min(index, 5) * 0.09,
+                            ease: LUXURY_EASE,
+                          }}
                           className="flex items-start gap-3 rounded-2xl bg-[#faf8f3] px-4 py-3 text-xs leading-relaxed text-[#3e4b3e] sm:text-sm"
                         >
                           <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#1e3f25] text-white">
@@ -786,7 +920,7 @@ const ProductDetailsPage = ({ initialProduct = null }) => {
                             )}
                             {benefitBody}
                           </span>
-                        </li>
+                        </motion.li>
                       );
                     })}
                   </ul>
@@ -814,13 +948,21 @@ const ProductDetailsPage = ({ initialProduct = null }) => {
                 {ingredientsList.length > 0 ? (
                   <div className="flex flex-wrap gap-2">
                     {ingredientsList.map((item, idx) => (
-                      <span
+                      <motion.span
                         key={`${item}-${idx}`}
+                        initial={{ opacity: 0, scale: 0.88, y: 10 }}
+                        whileInView={{ opacity: 1, scale: 1, y: 0 }}
+                        viewport={VIEWPORT_ONCE}
+                        transition={{
+                          duration: 0.55,
+                          delay: Math.min(idx, 8) * 0.06,
+                          ease: LUXURY_EASE,
+                        }}
                         className="inline-flex items-center gap-1.5 rounded-full border border-[#dce6d5] bg-[#f4f8f1] px-3.5 py-1.5 text-xs font-semibold text-[#1e4326]"
                       >
                         <Leaf size={12} className="text-[#4a7841]" />
                         <span>{item}</span>
-                      </span>
+                      </motion.span>
                     ))}
                   </div>
                 ) : (
@@ -853,15 +995,23 @@ const ProductDetailsPage = ({ initialProduct = null }) => {
                 {usageList.length > 0 ? (
                   <ol className="space-y-3.5">
                     {usageList.map((step, idx) => (
-                      <li
+                      <motion.li
                         key={`${step}-${idx}`}
+                        initial={{ opacity: 0, x: -14 }}
+                        whileInView={{ opacity: 1, x: 0 }}
+                        viewport={VIEWPORT_ONCE}
+                        transition={{
+                          duration: 0.7,
+                          delay: Math.min(idx, 6) * 0.1,
+                          ease: LUXURY_EASE,
+                        }}
                         className="flex items-start gap-3.5 text-xs leading-relaxed text-[#3e4b3e] sm:text-sm"
                       >
                         <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-[#c49a4c]/40 bg-[#faf5e8] font-mono text-xs font-bold text-[#8a6121]">
                           {String(idx + 1).padStart(2, "0")}
                         </span>
                         <span className="pt-0.5">{step}</span>
-                      </li>
+                      </motion.li>
                     ))}
                   </ol>
                 ) : (
@@ -872,12 +1022,18 @@ const ProductDetailsPage = ({ initialProduct = null }) => {
                   </p>
                 )}
               </div>
-            </div>
+            </ScrollReveal>
 
             {/* ============ RIGHT SUMMARY COLUMN (5 Cols): Specs + Delivery ============ */}
             <div className="space-y-5 lg:sticky lg:top-36 lg:col-span-5">
               {/*================= Card A: Clean Key-Value Specifications Table ===============*/}
-              <div className="overflow-hidden rounded-3xl border border-[#e9e0cf] bg-white p-5 shadow-[0_12px_36px_rgba(24,52,30,0.04)] sm:p-6">
+              <ScrollReveal
+                direction="up"
+                distance={28}
+                delay={0.12}
+                duration={0.9}
+                className="overflow-hidden rounded-3xl border border-[#e9e0cf] bg-white p-5 shadow-[0_12px_36px_rgba(24,52,30,0.04)] sm:p-6"
+              >
                 <div className="mb-4 flex items-center gap-3">
                   <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[#f5efe0] text-[#9b6c24]">
                     <PackageCheck size={18} />
@@ -974,10 +1130,16 @@ const ProductDetailsPage = ({ initialProduct = null }) => {
                     ))}
                   </div>
                 )}
-              </div>
+              </ScrollReveal>
 
               {/*===============Card B: Delivery & Return Assurance ================*/}
-              <div className="rounded-3xl border border-[#dce6d5] bg-[#f4f8f1] p-5 sm:p-6">
+              <ScrollReveal
+                direction="up"
+                distance={28}
+                delay={0.22}
+                duration={0.9}
+                className="rounded-3xl border border-[#dce6d5] bg-[#f4f8f1] p-5 sm:p-6"
+              >
                 <div className="mb-4 flex items-center gap-3">
                   <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[#1e3f25] text-white">
                     <RotateCcw size={17} />
@@ -1026,18 +1188,25 @@ const ProductDetailsPage = ({ initialProduct = null }) => {
                     </span>
                   </li>
                 </ul>
-              </div>
+              </ScrollReveal>
             </div>
           </div>
         </section>
 
         {/* ============ CUSTOMER REVIEWS & RATINGS ============ */}
-        <ProductReviews product={product} />
+        <ScrollReveal direction="up" distance={32} duration={0.95}>
+          <ProductReviews product={product} />
+        </ScrollReveal>
 
         {/* ============ RELATED PRODUCTS ============ */}
         {relatedProducts.length > 0 && (
           <section className="mt-14">
-            <div className="mb-7 flex flex-col items-start justify-between gap-2 sm:flex-row sm:items-end">
+            <ScrollReveal
+              direction="up"
+              distance={24}
+              duration={0.85}
+              className="mb-7 flex flex-col items-start justify-between gap-2 sm:flex-row sm:items-end"
+            >
               <div>
                 <span className="inline-flex items-center gap-1.5 rounded-full border border-[#24452c]/15 bg-white px-3 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-[#24452c] shadow-2xs">
                   <Leaf size={11} className="text-[#3d6833]" />
@@ -1051,12 +1220,17 @@ const ProductDetailsPage = ({ initialProduct = null }) => {
                 href="/products"
                 className="inline-flex items-center gap-1 text-xs font-semibold text-[#1e3f25] hover:underline"
               >
-                <span>{isBangla ? "সব পণ্য দেখুন" : "View All Products"}</span>
+                <span className="phg-underline-slide">
+                  {isBangla ? "সব পণ্য দেখুন" : "View All Products"}
+                </span>
                 <ChevronRight size={14} />
               </Link>
-            </div>
+            </ScrollReveal>
 
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-2 sm:gap-4 md:grid-cols-3 lg:grid-cols-4">
+            <StaggerContainer
+              stagger={0.11}
+              className="grid grid-cols-2 gap-3 sm:grid-cols-2 sm:gap-4 md:grid-cols-3 lg:grid-cols-4"
+            >
               {relatedProducts.map((item) => {
                 const itemName = localized(item.name, language);
                 const itemUnit = localized(item.unit, language);
@@ -1072,133 +1246,150 @@ const ProductDetailsPage = ({ initialProduct = null }) => {
                 const isItemInCart = Boolean(itemCartEntry);
 
                 return (
-                  <article
-                    key={item._id}
-                    className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-[#ebe3d3] bg-white transition-all duration-300 hover:-translate-y-1 hover:border-[#cad6c1] hover:shadow-[0_18px_38px_rgba(24,52,30,0.09)]"
-                  >
-                    <Link
-                      href={`/products/${item._id}`}
-                      className="absolute inset-0 z-[1] rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-                      aria-label={`View details for ${itemName}`}
-                    />
+                  <StaggerItem key={item._id} duration={0.85} y={26} className="h-full">
+                    <article className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-[#ebe3d3] bg-white transition-all duration-300 hover:-translate-y-1 hover:border-[#cad6c1] hover:shadow-[0_18px_38px_rgba(24,52,30,0.09)]">
+                      <Link
+                        href={`/products/${item._id}`}
+                        className="absolute inset-0 z-[1] rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                        aria-label={`View details for ${itemName}`}
+                      />
 
-                    {/* ============ Image Stage ============ */}
-                    <div className="relative aspect-square w-full overflow-hidden bg-[#f7f3ea]">
-                      {item.images?.[0] ? (
-                        <Image
-                          src={item.images[0]}
-                          alt={itemName || "Product"}
-                          fill
-                          sizes="(max-width: 640px) 48vw, 25vw"
-                          className="object-cover object-center transition-transform duration-500 ease-out group-hover:scale-105"
-                        />
-                      ) : (
-                        <div className="flex h-full items-center justify-center text-xs text-dark/50">
-                          {isBangla ? "ছবি নেই" : "No image"}
-                        </div>
-                      )}
-
-                      {/* ============ Top Badge ============ */}
-                      <div className="absolute left-2.5 top-2.5 z-[2]">
-                        {itemDiscount > 0 ? (
-                          <span className="rounded-full bg-[#a84232] px-2.5 py-1 text-[10px] font-bold text-white shadow-xs">
-                            -{itemDiscount}%
-                          </span>
+                      {/* ============ Image Stage ============ */}
+                      <div className="relative aspect-square w-full overflow-hidden bg-[#f7f3ea]">
+                        {item.images?.[0] ? (
+                          <Image
+                            src={item.images[0]}
+                            alt={itemName || "Product"}
+                            fill
+                            sizes="(max-width: 640px) 48vw, 25vw"
+                            className="object-cover object-center transition-transform duration-300 ease-out group-hover:scale-105"
+                          />
                         ) : (
-                          <span className="inline-flex items-center gap-1 rounded-full border border-[#e3dac7] bg-[#fffdf8]/95 px-2.5 py-1 text-[10px] font-bold text-[#1e3f25] shadow-xs">
-                            <Leaf size={10} className="text-[#3f6b36]" />
-                            {isBangla ? "আসল পণ্য" : "Authentic"}
-                          </span>
+                          <div className="flex h-full items-center justify-center text-xs text-dark/50">
+                            {isBangla ? "ছবি নেই" : "No image"}
+                          </div>
                         )}
-                      </div>
 
-                      {/* ============ Wishlist Heart Button ============ */}
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.preventDefault();
-                          dispatch(toggleWishlist(item));
-                        }}
-                        aria-label="Wishlist"
-                        className={`absolute right-2.5 top-2.5 z-10 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-white/90 shadow-xs backdrop-blur-sm transition-all duration-200 hover:scale-105 ${itemIsFavorite
-                          ? "text-[#c0483e]"
-                          : "text-[#6d7669] hover:text-[#c0483e]"
-                          }`}
-                      >
-                        <Heart
-                          size={15}
-                          fill={itemIsFavorite ? "currentColor" : "none"}
-                          strokeWidth={2}
-                        />
-                      </button>
-                    </div>
+                        {/* ============ Top Badge ============ */}
+                        <div className="absolute left-2.5 top-2.5 z-[2]">
+                          {itemDiscount > 0 ? (
+                            <span className="rounded-full bg-[#a84232] px-2.5 py-1 text-[10px] font-bold text-white shadow-xs">
+                              -{itemDiscount}%
+                            </span>
+                          ) : (
+                            <span className="inline-flex items-center gap-1 rounded-full border border-[#e3dac7] bg-[#fffdf8]/95 px-2.5 py-1 text-[10px] font-bold text-[#1e3f25] shadow-xs">
+                              <Leaf size={10} className="text-[#3f6b36]" />
+                              {isBangla ? "আসল পণ্য" : "Authentic"}
+                            </span>
+                          )}
+                        </div>
 
-                    {/* ============ Content ============ */}
-                    <div className="flex flex-1 flex-col p-3 sm:p-3.5">
-                      {itemUnit && (
-                        <p className="truncate text-[10px] font-semibold uppercase tracking-[0.08em] text-[#7a8675]">
-                          {itemUnit}
-                        </p>
-                      )}
-
-                      <h3 className="mt-1 line-clamp-2 min-h-[2.4rem] text-[13px] font-semibold leading-snug text-[#18311d] transition-colors group-hover:text-[#2a5432] sm:text-sm">
-                        {itemName}
-                      </h3>
-
-                      <div className="mt-2 flex items-baseline gap-2">
-                        <span className="text-[15px] font-bold text-[#1e4326] sm:text-base">
-                          {formatPrice(item.price)}
-                        </span>
-                        {itemOriginalPrice && (
-                          <span className="text-xs text-[#8f958a] line-through">
-                            {formatPrice(itemOriginalPrice)}
-                          </span>
-                        )}
-                      </div>
-
-                      <div className="mt-auto pt-3">
-                        <button
+                        {/* ============ Wishlist Heart Button ============ */}
+                        <motion.button
                           type="button"
+                          whileTap={{ scale: 0.8 }}
                           onClick={(e) => {
                             e.preventDefault();
-                            addProductToCart(item, 1);
+                            dispatch(toggleWishlist(item));
                           }}
-                          disabled={item.stock <= 0}
-                          className={`relative z-[2] flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-full py-2.5 text-xs font-semibold transition-all duration-200 active:scale-[0.98] disabled:cursor-not-allowed disabled:bg-[#f5f5f5] disabled:text-[#9a9a9a] ${isItemInCart
-                            ? "bg-[#1e3f25] text-white shadow-xs hover:bg-[#142d1a]"
-                            : "border border-[#d5e1ce] bg-[#f3f7ef] text-[#1e4025] hover:border-[#1e3f25] hover:bg-[#1e3f25] hover:text-white"
+                          aria-label="Wishlist"
+                          className={`absolute right-2.5 top-2.5 z-10 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-white/90 shadow-xs backdrop-blur-sm transition-all duration-200 hover:scale-110 ${itemIsFavorite
+                            ? "text-[#c0483e]"
+                            : "text-[#6d7669] hover:text-[#c0483e]"
                             }`}
                         >
-                          {isItemInCart ? (
-                            <>
-                              <Check size={13} className="text-emerald-300" />
-                              <span>
-                                {isBangla
-                                  ? `কার্টে আছে (${itemCartEntry.cartQuantity})`
-                                  : `In Cart (${itemCartEntry.cartQuantity})`}
-                              </span>
-                            </>
-                          ) : (
-                            <>
-                              <ShoppingBag size={13} />
-                              <span>
-                                {item.stock <= 0
-                                  ? isBangla
-                                    ? "স্টকে নেই"
-                                    : "Out of Stock"
-                                  : isBangla
-                                    ? "কার্টে যোগ করুন"
-                                    : "Add to Cart"}
-                              </span>
-                            </>
-                          )}
-                        </button>
+                          <motion.span
+                            key={itemIsFavorite ? "fav" : "unfav"}
+                            initial={{ scale: 0.7 }}
+                            animate={{ scale: 1 }}
+                            transition={{ type: "spring", stiffness: 450, damping: 18 }}
+                          >
+                            <Heart
+                              size={15}
+                              fill={itemIsFavorite ? "currentColor" : "none"}
+                              strokeWidth={2}
+                            />
+                          </motion.span>
+                        </motion.button>
+
+                        {/* ============ Hover Quick View Pill ============ */}
+                        {item.stock > 0 && (
+                          <div className="pointer-events-none absolute inset-x-2 bottom-2 z-[2] flex justify-center translate-y-2 opacity-0 transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100">
+                            <span className="inline-flex items-center gap-1 rounded-full bg-[#1a3420]/90 px-3 py-1 text-[10px] font-semibold text-white shadow-md backdrop-blur-xs">
+                              <Eye size={11} />
+                              {isBangla ? "দ্রুত দেখুন" : "Quick View"}
+                            </span>
+                          </div>
+                        )}
                       </div>
-                    </div>
-                  </article>
+
+                      {/* ============ Content ============ */}
+                      <div className="flex flex-1 flex-col p-3 sm:p-3.5">
+                        {itemUnit && (
+                          <p className="truncate text-[10px] font-semibold uppercase tracking-[0.08em] text-[#7a8675]">
+                            {itemUnit}
+                          </p>
+                        )}
+
+                        <h3 className="mt-1 line-clamp-2 min-h-[2.4rem] text-[13px] font-semibold leading-snug text-[#18311d] transition-colors group-hover:text-[#2a5432] sm:text-sm">
+                          {itemName}
+                        </h3>
+
+                        <div className="mt-2 flex items-baseline gap-2">
+                          <span className="text-[15px] font-bold text-[#1e4326] sm:text-base">
+                            {formatPrice(item.price)}
+                          </span>
+                          {itemOriginalPrice && (
+                            <span className="text-xs text-[#8f958a] line-through">
+                              {formatPrice(itemOriginalPrice)}
+                            </span>
+                          )}
+                        </div>
+
+                        <div className="mt-auto pt-3">
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.preventDefault();
+                              addProductToCart(item, 1);
+                            }}
+                            disabled={item.stock <= 0}
+                            className={`relative z-[2] flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-full py-2.5 text-xs font-semibold transition-all duration-200 active:scale-[0.98] disabled:cursor-not-allowed disabled:bg-[#f5f5f5] disabled:text-[#9a9a9a] ${isItemInCart
+                              ? "bg-[#1e3f25] text-white shadow-xs hover:bg-[#142d1a]"
+                              : "border border-[#d5e1ce] bg-[#f3f7ef] text-[#1e4025] hover:border-[#1e3f25] hover:bg-[#1e3f25] hover:text-white"
+                              }`}
+                          >
+                            {isItemInCart ? (
+                              <>
+                                <Check size={13} className="text-emerald-300" />
+                                <span>
+                                  {isBangla
+                                    ? `কার্টে আছে (${itemCartEntry.cartQuantity})`
+                                    : `In Cart (${itemCartEntry.cartQuantity})`}
+                                </span>
+                              </>
+                            ) : (
+                              <>
+                                <ShoppingBag size={13} />
+                                <span>
+                                  {item.stock <= 0
+                                    ? isBangla
+                                      ? "স্টকে নেই"
+                                      : "Out of Stock"
+                                    : isBangla
+                                      ? "কার্টে যোগ করুন"
+                                      : "Add to Cart"}
+                                </span>
+                              </>
+                            )}
+                          </button>
+                        </div>
+                      </div>
+                    </article>
+                  </StaggerItem>
                 );
               })}
-            </div>
+            </StaggerContainer>
           </section>
         )}
       </div>
