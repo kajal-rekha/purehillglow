@@ -229,17 +229,19 @@ function AdminOrdersContent() {
                                                         ?.phone || "No phone"}
                                                 </p>
                                             </td>
-                                            <td className="px-4 py-3">
-                                                <div className="flex items-center gap-1.5">
-                                                    <span className="rounded-md border border-white/10 bg-white/[0.03] px-2 py-0.5 font-semibold text-slate-200">
+                                            <td className="whitespace-nowrap px-4 py-3">
+                                                <div className="flex items-center gap-2">
+                                                    <span className="shrink-0 whitespace-nowrap rounded-md border border-white/10 bg-white/[0.03] px-2 py-0.5 font-semibold text-slate-200">
                                                         {itemCount}{" "}
                                                         {isBangla
                                                             ? "টি"
+                                                            : itemCount === 1
+                                                            ? "item"
                                                             : "items"}
                                                     </span>
-                                                    <div className="flex -space-x-1.5 overflow-hidden">
+                                                    <div className="flex shrink-0 items-center -space-x-2">
                                                         {order.orderItems
-                                                            ?.slice(0, 2)
+                                                            ?.slice(0, 3)
                                                             .map((item, i) => {
                                                                 const popProd =
                                                                     typeof item.product_id ===
@@ -252,23 +254,23 @@ function AdminOrdersContent() {
                                                                 if (!thumb)
                                                                     return null;
                                                                 return (
-                                                                    <Image
+                                                                    <span
                                                                         key={
                                                                             item._id ||
                                                                             i
                                                                         }
-                                                                        src={
-                                                                            thumb
-                                                                        }
-                                                                        alt="item"
-                                                                        width={
-                                                                            22
-                                                                        }
-                                                                        height={
-                                                                            22
-                                                                        }
-                                                                        className="h-5.5 w-5.5 rounded-full border border-[#10171e] object-cover"
-                                                                    />
+                                                                        className="relative inline-block h-7 w-7 shrink-0 overflow-hidden rounded-full border-2 border-[#10171e] bg-[#1a2430]"
+                                                                    >
+                                                                        <Image
+                                                                            src={
+                                                                                thumb
+                                                                            }
+                                                                            alt="item"
+                                                                            fill
+                                                                            sizes="28px"
+                                                                            className="object-cover"
+                                                                        />
+                                                                    </span>
                                                                 );
                                                             })}
                                                     </div>

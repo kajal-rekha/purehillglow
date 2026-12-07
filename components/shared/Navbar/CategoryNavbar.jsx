@@ -24,7 +24,7 @@ const CategoryNavbar = () => {
   const navLinks = [
     { href: "/", en: "Home", bn: "হোম" },
     { href: "/products", en: "Products", bn: "সব পণ্য" },
-    { href: "/about", en: "About", bn: "আমাদের সম্পর্কে" },
+    { href: "/about", en: "About Us", bn: "আমাদের সম্পর্কে" },
     { href: "/faq", en: "FAQ", bn: "জিজ্ঞাসা" },
     { href: "/contact", en: "Contact", bn: "যোগাযোগ" },
   ];
