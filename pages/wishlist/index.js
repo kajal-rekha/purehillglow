@@ -66,7 +66,7 @@ const WishlistPage = () => {
           aria-hidden="true"
           className="phg-float-slow pointer-events-none absolute -bottom-8 right-[12%] h-28 w-28 rotate-[-35deg] text-white/10 sm:h-32 sm:w-32"
         />
-        <div className="relative mx-auto flex min-h-[136px] max-w-[1400px] flex-col justify-center px-3 pb-9 pt-5 min-[360px]:px-4 sm:min-h-40 sm:px-6 sm:pb-11 sm:pt-6">
+        <div className="wrapper relative flex min-h-[136px] flex-col justify-center px-2.5 pb-9 pt-5 min-[360px]:px-3 sm:min-h-40 sm:px-4 sm:pb-11 sm:pt-6 md:px-6">
           <motion.nav
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
@@ -113,7 +113,7 @@ const WishlistPage = () => {
         </div>
       </section>
 
-      <div className="mx-auto max-w-[1400px] px-3 min-[360px]:px-4 sm:px-6">
+      <div className="wrapper px-2.5 min-[360px]:px-3 sm:px-4 md:px-6">
         {wishlistItems.length === 0 ? (
           <motion.section
             initial={{ opacity: 0, y: 24, scale: 0.98 }}

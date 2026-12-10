@@ -932,7 +932,7 @@ const ProductsCatalog = () => {
 
   return (
     <main className="min-h-screen overflow-x-clip bg-[#faf6ee] pb-14 pt-[112px] sm:pt-[128px]">
-      <div className="mx-auto max-w-[1400px] px-3 min-[360px]:px-4 sm:px-6">
+      <div className="wrapper px-2.5 min-[360px]:px-3 sm:px-4 md:px-6">
         {/* ============ Dynamic Editorial Botanical Collection Banner ============ */}
         <motion.section
           initial={{ opacity: 0, y: 20, scale: 0.99 }}
