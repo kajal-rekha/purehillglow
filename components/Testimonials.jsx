@@ -215,6 +215,7 @@ const Testimonials = () => {
           </button>
 
           <Swiper
+            className="!py-4 -my-3"
             onSwiper={(swiper) => {
               swiperRef.current = swiper;
             }}
@@ -239,8 +240,8 @@ const Testimonials = () => {
                 (isBangla ? "বাংলাদেশ" : "Bangladesh");
 
               return (
-                <SwiperSlide key={review._id} className="!h-auto pb-3 pt-1.5">
-                  <motion.article
+                <SwiperSlide key={review._id} className="!h-auto">
+                  <motion.div
                     initial={{ opacity: 0, y: 30 }}
                     whileInView={{ opacity: 1, y: 0 }}
                     viewport={VIEWPORT_ONCE}
@@ -249,8 +250,9 @@ const Testimonials = () => {
                       delay: Math.min(cardIdx, 3) * 0.13,
                       ease: LUXURY_EASE,
                     }}
-                    className="group relative flex h-full flex-col overflow-hidden rounded-3xl border border-[#e9e0cf] bg-white p-5 shadow-[0_12px_34px_rgba(24,52,30,0.05)] transition-all duration-300 hover:-translate-y-1.5 hover:border-[#c8d5bf] hover:shadow-[0_18px_42px_rgba(24,52,30,0.1)] sm:p-6"
+                    className="h-full"
                   >
+                  <article className="group relative flex h-full flex-col overflow-hidden rounded-3xl border border-[#e9e0cf] bg-white p-5 shadow-[0_12px_34px_rgba(24,52,30,0.05)] transition-all duration-300 hover:border-[#c8d5bf] hover:shadow-[0_18px_42px_rgba(24,52,30,0.1)] sm:p-6">
                     {/* Top Row: Quote Badge + Stars */}
                     <div className="mb-4 flex items-center justify-between gap-2">
                       <motion.span
@@ -262,7 +264,7 @@ const Testimonials = () => {
                           delay: Math.min(cardIdx, 3) * 0.08 + 0.1,
                           ease: LUXURY_EASE,
                         }}
-                        className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#f7f2e5] text-[#b8893b] transition-colors group-hover:bg-[#1e3f25] group-hover:text-[#efc477]"
+                        className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#f7f2e5] text-[#b8893b] transition-all duration-300 group-hover:scale-110 group-hover:bg-[#1e3f25] group-hover:text-[#efc477]"
                       >
                         <Quote size={18} />
                       </motion.span>
@@ -357,7 +359,8 @@ const Testimonials = () => {
                         </span>
                       )}
                     </div>
-                  </motion.article>
+                  </article>
+                  </motion.div>
                 </SwiperSlide>
               );
             })}

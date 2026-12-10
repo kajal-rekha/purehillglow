@@ -117,7 +117,7 @@ const AuthenticityPromise = () => {
         >
           {items.map(({ icon: Icon, title, description }) => (
             <StaggerItem key={title} duration={0.85} y={28} className="h-full">
-              <div className="group flex h-full flex-col items-start gap-3 rounded-2xl border border-[#e6decb] bg-white p-4 shadow-[0_6px_22px_rgba(45,68,36,0.04)] transition duration-300 hover:-translate-y-1 hover:border-[#88a36e] hover:shadow-md sm:flex-row sm:gap-4 sm:p-5">
+              <div className="group flex h-full flex-col items-start gap-3 rounded-2xl border border-[#e6decb] bg-white p-4 shadow-[0_6px_22px_rgba(45,68,36,0.04)] transition duration-300 hover:border-[#88a36e] hover:shadow-md sm:flex-row sm:gap-4 sm:p-5">
                 <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#eef3e3] text-[#476634] transition duration-300 group-hover:rotate-6 group-hover:scale-110 group-hover:bg-[#476634] group-hover:text-white sm:h-12 sm:w-12 sm:rounded-2xl">
                   <Icon size={20} strokeWidth={1.8} />
                 </span>

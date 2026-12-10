@@ -1,6 +1,12 @@
 "use client";
 
-import { AnimatePresence, motion } from "framer-motion";
+import {
+  AnimatePresence,
+  motion,
+  useMotionTemplate,
+  useMotionValue,
+  useSpring,
+} from "framer-motion";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/router";
@@ -80,6 +86,44 @@ const ProductDetailsPage = ({ initialProduct = null }) => {
   const [relatedProducts, setRelatedProducts] = useState([]);
   const [selectedImage, setSelectedImage] = useState(0);
   const [quantity, setQuantity] = useState(1);
+
+  const ZOOM_LEVEL = 1.85;
+  const MAX_PAN_PCT = ((ZOOM_LEVEL - 1) / ZOOM_LEVEL) * 50; // keeps edges aligned cleanly
+  const rawZoomScale = useMotionValue(1);
+  const rawPanX = useMotionValue(0);
+  const rawPanY = useMotionValue(0);
+
+  const smoothScale = useSpring(rawZoomScale, {
+    stiffness: 95,
+    damping: 24,
+    mass: 0.8,
+  });
+  const smoothPanX = useSpring(rawPanX, {
+    stiffness: 85,
+    damping: 24,
+    mass: 0.75,
+  });
+  const smoothPanY = useSpring(rawPanY, {
+    stiffness: 85,
+    damping: 24,
+    mass: 0.75,
+  });
+  const zoomTransform = useMotionTemplate`scale(${smoothScale}) translate3d(${smoothPanX}%, ${smoothPanY}%, 0)`;
+
+  const handleImageZoomMove = (e) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const nx = Math.min(0.5, Math.max(-0.5, (e.clientX - rect.left) / rect.width - 0.5));
+    const ny = Math.min(0.5, Math.max(-0.5, (e.clientY - rect.top) / rect.height - 0.5));
+    rawZoomScale.set(ZOOM_LEVEL);
+    rawPanX.set(-nx * 2 * MAX_PAN_PCT);
+    rawPanY.set(-ny * 2 * MAX_PAN_PCT);
+  };
+
+  const handleImageZoomLeave = () => {
+    rawZoomScale.set(1);
+    rawPanX.set(0);
+    rawPanY.set(0);
+  };
   const [loading, setLoading] = useState(!initialProduct);
   const [error, setError] = useState("");
 
@@ -434,8 +478,12 @@ const ProductDetailsPage = ({ initialProduct = null }) => {
             transition={{ duration: 1.45, delay: 0.18, ease: SMOOTH_GLIDE }}
             className="flex flex-col gap-3"
           >
-            {/* ============ Primary Main Image Stage (Smooth Crossfade on Thumbnail Switch) ============ */}
-            <div className="relative aspect-square w-full overflow-hidden rounded-2xl border border-[#ede7dc] bg-[#f8f5ee]">
+            {/* ============ Primary Main Image Stage (Smooth Crossfade + Cursor-Following Zoom) ============ */}
+            <div
+              onMouseMove={handleImageZoomMove}
+              onMouseLeave={handleImageZoomLeave}
+              className="relative aspect-square w-full overflow-hidden rounded-2xl border border-[#ede7dc] bg-[#f8f5ee] [clip-path:inset(0_round_1rem)] md:cursor-zoom-in"
+            >
               <AnimatePresence mode="wait">
                 {product.images?.[selectedImage] ? (
                   <motion.div
@@ -446,14 +494,19 @@ const ProductDetailsPage = ({ initialProduct = null }) => {
                     transition={{ duration: 0.65, ease: SMOOTH_GLIDE }}
                     className="relative h-full w-full"
                   >
-                    <Image
-                      src={product.images[selectedImage]}
-                      alt={name || "Product"}
-                      fill
-                      priority
-                      sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 600px"
-                      className="object-cover transition-transform duration-500 ease-out hover:scale-105"
-                    />
+                    <motion.div
+                      style={{ transform: zoomTransform }}
+                      className="relative h-full w-full will-change-transform"
+                    >
+                      <Image
+                        src={product.images[selectedImage]}
+                        alt={name || "Product"}
+                        fill
+                        priority
+                        sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 600px"
+                        className="object-cover"
+                      />
+                    </motion.div>
                   </motion.div>
                 ) : (
                   <div className="flex h-full items-center justify-center text-sm text-dark/50">
@@ -491,6 +544,7 @@ const ProductDetailsPage = ({ initialProduct = null }) => {
               <motion.button
                 type="button"
                 whileTap={{ scale: 0.82 }}
+                onMouseEnter={handleImageZoomLeave}
                 onClick={() => dispatch(toggleWishlist(product))}
                 aria-label={
                   isFavorite
@@ -1247,7 +1301,7 @@ const ProductDetailsPage = ({ initialProduct = null }) => {
 
                 return (
                   <StaggerItem key={item._id} duration={0.85} y={26} className="h-full">
-                    <article className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-[#ebe3d3] bg-white transition-all duration-300 hover:-translate-y-1 hover:border-[#cad6c1] hover:shadow-[0_18px_38px_rgba(24,52,30,0.09)]">
+                    <article className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-[#ebe3d3] bg-white transition-all duration-300 hover:border-[#cad6c1] hover:shadow-[0_18px_38px_rgba(24,52,30,0.09)]">
                       <Link
                         href={`/products/${item._id}`}
                         className="absolute inset-0 z-[1] rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
@@ -1255,15 +1309,30 @@ const ProductDetailsPage = ({ initialProduct = null }) => {
                       />
 
                       {/* ============ Image Stage ============ */}
-                      <div className="relative aspect-square w-full overflow-hidden bg-[#f7f3ea]">
+                      <div className="relative aspect-square w-full overflow-hidden bg-[#f7f3ea] [clip-path:inset(0)]">
                         {item.images?.[0] ? (
-                          <Image
-                            src={item.images[0]}
-                            alt={itemName || "Product"}
-                            fill
-                            sizes="(max-width: 640px) 48vw, 25vw"
-                            className="object-cover object-center transition-transform duration-300 ease-out group-hover:scale-105"
-                          />
+                          <>
+                            <Image
+                              src={item.images[0]}
+                              alt={itemName || "Product"}
+                              fill
+                              sizes="(max-width: 640px) 48vw, 25vw"
+                              className={`object-cover object-center transition-all duration-1000 ease-[cubic-bezier(0.22,0.61,0.36,1)] ${
+                                item.images?.[1]
+                                  ? "opacity-100 group-hover:scale-105 group-hover:opacity-0"
+                                  : "group-hover:scale-105"
+                              }`}
+                            />
+                            {item.images?.[1] && (
+                              <Image
+                                src={item.images[1]}
+                                alt={`${itemName || "Product"} alternate view`}
+                                fill
+                                sizes="(max-width: 640px) 48vw, 25vw"
+                                className="object-cover object-center scale-[1.02] opacity-0 transition-all duration-1000 ease-[cubic-bezier(0.22,0.61,0.36,1)] group-hover:scale-105 group-hover:opacity-100"
+                              />
+                            )}
+                          </>
                         ) : (
                           <div className="flex h-full items-center justify-center text-xs text-dark/50">
                             {isBangla ? "ছবি নেই" : "No image"}

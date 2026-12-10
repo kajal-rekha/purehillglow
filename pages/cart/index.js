@@ -542,19 +542,32 @@ const CartPage = () => {
                           delay: recIdx * 0.1,
                           ease: SMOOTH_GLIDE,
                         }}
-                        className="group flex flex-col overflow-hidden rounded-2xl border border-[#ebe3d3] bg-white transition-all duration-300 hover:-translate-y-1 hover:border-[#cad6c1] hover:shadow-[0_14px_30px_rgba(24,52,30,0.08)]"
+                        className="group flex flex-col overflow-hidden rounded-2xl border border-[#ebe3d3] bg-white transition-all duration-300 hover:border-[#cad6c1] hover:shadow-[0_14px_30px_rgba(24,52,30,0.08)]"
                       >
                         <Link
                           href={`/products/${item._id}`}
-                          className="relative block aspect-square overflow-hidden bg-[#f7f3ea]"
+                          className="relative block aspect-square overflow-hidden bg-[#f7f3ea] [clip-path:inset(0)]"
                         >
                           <Image
                             src={item.images[0]}
                             alt={itemName || "Product"}
                             fill
                             sizes="(max-width: 640px) 48vw, (max-width: 1024px) 32vw, 23vw"
-                            className="object-cover object-center transition-transform duration-300 ease-out group-hover:scale-105"
+                            className={`object-cover object-center transition-all duration-1000 ease-[cubic-bezier(0.22,0.61,0.36,1)] ${
+                              item.images?.[1]
+                                ? "opacity-100 group-hover:scale-105 group-hover:opacity-0"
+                                : "group-hover:scale-105"
+                            }`}
                           />
+                          {item.images?.[1] && (
+                            <Image
+                              src={item.images[1]}
+                              alt={`${itemName || "Product"} alternate view`}
+                              fill
+                              sizes="(max-width: 640px) 48vw, (max-width: 1024px) 32vw, 23vw"
+                              className="object-cover object-center scale-[1.02] opacity-0 transition-all duration-1000 ease-[cubic-bezier(0.22,0.61,0.36,1)] group-hover:scale-105 group-hover:opacity-100"
+                            />
+                          )}
                           {itemDiscount > 0 ? (
                             <span className="absolute left-2.5 top-2.5 rounded-full bg-[#a84232] px-2.5 py-1 text-[10px] font-bold text-white shadow-xs">
                               -{itemDiscount}%

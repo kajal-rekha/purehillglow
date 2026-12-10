@@ -147,6 +147,7 @@ const Category = () => {
             </button>
 
             <Swiper
+              className="!py-4 -my-3"
               onSwiper={(swiper) => {
                 swiperRef.current = swiper;
               }}
@@ -167,7 +168,7 @@ const Category = () => {
                 const catName = localized(category.name, language);
 
                 return (
-                  <SwiperSlide key={category._id} className="!h-auto py-1">
+                  <SwiperSlide key={category._id} className="!h-auto">
                     <motion.div
                       initial={{ opacity: 0, y: 28, scale: 0.94 }}
                       whileInView={{ opacity: 1, y: 0, scale: 1 }}
@@ -181,10 +182,10 @@ const Category = () => {
                     >
                       <Link
                         href={`/products?category=${category._id}`}
-                        className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-[#e6decb] bg-[#fffdf8] p-2.5 shadow-[0_4px_16px_rgba(33,59,28,0.04)] transition-all duration-300 hover:-translate-y-1.5 hover:border-[#678f56] hover:shadow-[0_12px_28px_rgba(33,59,28,0.12)] sm:p-3"
+                        className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-[#e6decb] bg-[#fffdf8] p-2.5 shadow-[0_4px_16px_rgba(33,59,28,0.04)] transition-all duration-300 hover:border-[#678f56] hover:shadow-[0_12px_28px_rgba(33,59,28,0.12)] sm:p-3"
                       >
                         {/* ============ Category Product Thumbnail with Unified Botanical Backdrop ============ */}
-                        <div className="relative aspect-square w-full overflow-hidden rounded-xl border border-[#dde6cf] bg-gradient-to-b from-[#f5f8ef] via-[#edf3e3] to-[#e3ecd5] p-2.5 sm:p-3">
+                        <div className="relative aspect-square w-full overflow-hidden rounded-xl border border-[#dde6cf] bg-gradient-to-b from-[#f5f8ef] via-[#edf3e3] to-[#e3ecd5] p-2.5 [clip-path:inset(0_round_0.75rem)] sm:p-3">
                           <motion.div
                             initial={{ scale: 0.92, opacity: 0 }}
                             whileInView={{ scale: 1, opacity: 1 }}
@@ -194,7 +195,7 @@ const Category = () => {
                               delay: Math.min(i, 5) * 0.07 + 0.08,
                               ease: LUXURY_EASE,
                             }}
-                            className="relative h-full w-full"
+                            className="relative h-full w-full overflow-hidden rounded-lg"
                           >
                             <Image
                               src={category.image}

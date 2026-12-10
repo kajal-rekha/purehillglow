@@ -119,7 +119,7 @@ const AboutPage = () => {
             sizes="100vw"
             className="object-cover object-[72%_68%] sm:object-[right_72%]"
           />
-          {/* Airy Left-Side Scrim so Right Products Stay Crystal Clear */}
+          {/* ============Airy Left-Side Scrim so Right Products Stay Crystal Clear =============*/}
           <div
             aria-hidden="true"
             className="absolute inset-0 bg-[linear-gradient(100deg,rgba(247,243,232,0.95)_0%,rgba(247,243,232,0.88)_52%,rgba(247,243,232,0.52)_100%)] md:bg-[linear-gradient(92deg,rgba(247,243,232,0.92)_0%,rgba(247,243,232,0.78)_36%,rgba(247,243,232,0.18)_56%,rgba(247,243,232,0)_72%)]"
@@ -132,7 +132,7 @@ const AboutPage = () => {
 
         <div className="relative z-10 mx-auto max-w-[1280px] px-4 sm:px-6">
           <div className="max-w-[510px]">
-            {/* Breadcrumb */}
+            {/*========== Breadcrumb ===========*/}
             <motion.nav
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
@@ -149,7 +149,7 @@ const AboutPage = () => {
               </span>
             </motion.nav>
 
-            {/* About Us Pill */}
+            {/*========= About Us Pill ==========*/}
             <motion.span
               initial={{ opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
@@ -160,7 +160,7 @@ const AboutPage = () => {
               <span>{isBangla ? "আমাদের সম্পর্কে" : "About Us"}</span>
             </motion.span>
 
-            {/* Brand Display Title */}
+            {/*========== Brand Display Title ==========*/}
             <motion.h1
               initial={{ opacity: 0, y: 24 }}
               animate={{ opacity: 1, y: 0 }}
@@ -170,7 +170,7 @@ const AboutPage = () => {
               Pure Hill Glow
             </motion.h1>
 
-            {/* Italic Brand Subtitle */}
+            {/* ========Italic Brand Subtitle =========*/}
             <motion.p
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
@@ -182,7 +182,7 @@ const AboutPage = () => {
                 : "Natural Beauty, Pure You"}
             </motion.p>
 
-            {/* Delicate Centered-Leaf Divider */}
+            {/* ==========Delicate Centered-Leaf Divider ============*/}
             <motion.div
               initial={{ opacity: 0, scaleX: 0 }}
               animate={{ opacity: 1, scaleX: 1 }}
@@ -195,7 +195,7 @@ const AboutPage = () => {
               <span className="h-px w-20 bg-[#9aab8d]" />
             </motion.div>
 
-            {/* Core Brand Mission Copy */}
+            {/* ============Core Brand Mission Copy ============*/}
             <motion.p
               initial={{ opacity: 0, y: 18 }}
               animate={{ opacity: 1, y: 0 }}
@@ -233,7 +233,7 @@ const AboutPage = () => {
           </div>
         </div>
 
-        {/* Organic Curved Cream Arch Transition at Bottom of Hero */}
+        {/*======== Organic Curved Cream Arch Transition at Bottom of Hero ============*/}
         <svg
           aria-hidden="true"
           viewBox="0 0 1440 72"
@@ -271,7 +271,7 @@ const AboutPage = () => {
                   key={pillar.titleEn}
                   className="group relative flex h-full flex-col items-center rounded-[26px] border border-[#ece3d1] bg-[#fffdf8] px-6 pb-7 pt-11 text-center shadow-[0_14px_34px_rgba(24,52,30,0.06)] transition-all duration-300 hover:-translate-y-1 hover:border-[#bdd0b3] hover:shadow-[0_20px_42px_rgba(24,52,30,0.1)]"
                 >
-                  {/* Floating Circular Forest Medallion */}
+                  {/*============ Floating Circular Forest Medallion =============*/}
                   <motion.span
                     initial={{ opacity: 0, scale: 0.78 }}
                     whileInView={{ opacity: 1, scale: 1 }}
@@ -317,7 +317,7 @@ const AboutPage = () => {
           ref={storyRef}
           className="relative mt-16 grid items-center gap-10 lg:mt-20 lg:grid-cols-12 lg:gap-12"
         >
-          {/* Faint Sketched Bandarban Mountain Line-Art Accent (Top Right) */}
+          {/* ============Faint Sketched Bandarban Mountain Line-Art Accent (Top Right)=========== */}
           <svg
             aria-hidden="true"
             viewBox="0 0 320 120"
@@ -341,7 +341,7 @@ const AboutPage = () => {
             />
           </svg>
 
-          {/* Left: Bandarban Hills Polaroid / Torn-Paper Frame with Soft Parallax */}
+          {/*========== Left: Bandarban Hills Polaroid / Torn-Paper Frame with Soft Parallax ============*/}
           <motion.div
             initial={{ opacity: 0, x: -24, rotate: -2 }}
             whileInView={{ opacity: 1, x: 0, rotate: -1.6 }}
@@ -367,7 +367,7 @@ const AboutPage = () => {
                     className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
                   />
                 </motion.div>
-                {/* Torn-Paper Cream Wave Edge at Bottom of Photo */}
+                {/* ========Torn-Paper Cream Wave Edge at Bottom of Photo ===========*/}
                 <svg
                   aria-hidden="true"
                   viewBox="0 0 400 26"
@@ -399,7 +399,7 @@ const AboutPage = () => {
             </div>
           </motion.div>
 
-          {/* Right: Editorial Brand Story */}
+          {/*========== Right: Editorial Brand Story ==============*/}
           <ScrollReveal
             direction="up"
             distance={26}
@@ -525,9 +525,8 @@ const AboutPage = () => {
                 {WHY_ITEMS.map(({ icon: Icon, en, bn }, idx) => (
                   <div
                     key={en}
-                    className={`flex flex-col items-center px-2 text-center ${
-                      idx > 0 ? "sm:border-l sm:border-[#cad8b5]" : ""
-                    }`}
+                    className={`flex flex-col items-center px-2 text-center ${idx > 0 ? "sm:border-l sm:border-[#cad8b5]" : ""
+                      }`}
                   >
                     <Icon
                       size={23}

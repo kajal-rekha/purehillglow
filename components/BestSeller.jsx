@@ -139,6 +139,7 @@ const BestSeller = () => {
           </button>
 
           <Swiper
+            className="!py-4 -my-3"
             onSwiper={(swiper) => {
               swiperRef.current = swiper;
             }}
@@ -183,8 +184,8 @@ const BestSeller = () => {
               const isInCart = Boolean(cartEntry);
 
               return (
-                <SwiperSlide key={product._id} className="h-auto pb-2">
-                  <motion.article
+                <SwiperSlide key={product._id} className="!h-auto">
+                  <motion.div
                     initial={{ opacity: 0, y: 28 }}
                     whileInView={{ opacity: 1, y: 0 }}
                     viewport={VIEWPORT_ONCE}
@@ -193,8 +194,9 @@ const BestSeller = () => {
                       delay: Math.min(index, 4) * 0.11,
                       ease: LUXURY_EASE,
                     }}
-                    className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-[#ede7dc] bg-white p-2.5 shadow-[0_4px_16px_rgba(40,54,24,0.04)] transition-all duration-300 hover:-translate-y-1 hover:border-[#ccd9c2] hover:shadow-[0_12px_28px_rgba(45,78,53,0.12)] sm:p-3"
+                    className="h-full"
                   >
+                  <article className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-[#ede7dc] bg-white p-2.5 shadow-[0_4px_16px_rgba(40,54,24,0.04)] transition-all duration-300 hover:border-[#ccd9c2] hover:shadow-[0_12px_28px_rgba(45,78,53,0.12)] sm:p-3">
                     {/* ============ Clickable Card Link for Details ============ */}
                     <Link
                       href={`/products/${product._id}`}
@@ -207,15 +209,30 @@ const BestSeller = () => {
                     />
 
                     {/* ============ Image Container with Badges ============ */}
-                    <div className="relative aspect-square w-full overflow-hidden rounded-xl bg-linear-to-b from-[#f9f7f2] via-[#f4efe5] to-[#ece5d8]">
+                    <div className="relative aspect-square w-full overflow-hidden rounded-xl bg-linear-to-b from-[#f9f7f2] via-[#f4efe5] to-[#ece5d8] [clip-path:inset(0_round_0.75rem)]">
                       {product.images?.[0] ? (
-                        <Image
-                          src={product.images[0]}
-                          alt={name || "Product"}
-                          fill
-                          sizes="(max-width: 480px) 45vw, (max-width: 768px) 30vw, (max-width: 1200px) 22vw, 18vw"
-                          className="object-cover object-center transition-transform duration-300 ease-out group-hover:scale-105"
-                        />
+                        <>
+                          <Image
+                            src={product.images[0]}
+                            alt={name || "Product"}
+                            fill
+                            sizes="(max-width: 480px) 45vw, (max-width: 768px) 30vw, (max-width: 1200px) 22vw, 18vw"
+                            className={`object-cover object-center transition-all duration-1000 ease-[cubic-bezier(0.22,0.61,0.36,1)] ${
+                              product.images?.[1]
+                                ? "opacity-100 group-hover:scale-105 group-hover:opacity-0"
+                                : "group-hover:scale-105"
+                            }`}
+                          />
+                          {product.images?.[1] && (
+                            <Image
+                              src={product.images[1]}
+                              alt={`${name || "Product"} alternate view`}
+                              fill
+                              sizes="(max-width: 480px) 45vw, (max-width: 768px) 30vw, (max-width: 1200px) 22vw, 18vw"
+                              className="object-cover object-center scale-[1.02] opacity-0 transition-all duration-1000 ease-[cubic-bezier(0.22,0.61,0.36,1)] group-hover:scale-105 group-hover:opacity-100"
+                            />
+                          )}
+                        </>
                       ) : (
                         <div className="flex h-full items-center justify-center text-xs text-dark/50">
                           {isBangla ? "ছবি নেই" : "No image"}
@@ -378,7 +395,8 @@ const BestSeller = () => {
                         </button>
                       </div>
                     </div>
-                  </motion.article>
+                  </article>
+                  </motion.div>
                 </SwiperSlide>
               );
             })}

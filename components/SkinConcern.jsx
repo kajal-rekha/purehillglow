@@ -199,7 +199,7 @@ const SkinConcern = () => {
               >
                 <Link
                   href={item.href}
-                  className="group relative flex h-full flex-col justify-between overflow-hidden rounded-2xl border border-[#e8e0cf] bg-white p-4 shadow-[0_6px_22px_rgba(24,52,30,0.04)] transition-all duration-300 hover:-translate-y-1 hover:border-[#678f56] hover:bg-[#f9fcf6] hover:shadow-[0_14px_30px_rgba(24,52,30,0.1)] sm:p-5"
+                  className="group relative flex h-full flex-col justify-between overflow-hidden rounded-2xl border border-[#e8e0cf] bg-white p-4 shadow-[0_6px_22px_rgba(24,52,30,0.04)] transition-all duration-300 hover:border-[#678f56] hover:bg-[#f9fcf6] hover:shadow-[0_14px_30px_rgba(24,52,30,0.1)] sm:p-5"
                 >
                   <div>
                     <div className="mb-4 flex items-center justify-between gap-2">

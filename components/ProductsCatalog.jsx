@@ -1474,7 +1474,7 @@ const ProductsCatalog = () => {
                           delay: (index % 4) * 0.1,
                           ease: SMOOTH_GLIDE,
                         }}
-                        className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-[#ebe3d3] bg-white transition-all duration-300 hover:-translate-y-1 hover:border-[#cad6c1] hover:shadow-[0_18px_38px_rgba(24,52,30,0.09)]"
+                        className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-[#ebe3d3] bg-white transition-all duration-300 hover:border-[#cad6c1] hover:shadow-[0_18px_38px_rgba(24,52,30,0.09)]"
                       >
                         {/* Wishlist Button */}
                         <motion.button
@@ -1510,16 +1510,31 @@ const ProductsCatalog = () => {
                               ? `${name} পণ্যের বিস্তারিত দেখুন`
                               : `View details for ${name}`
                           }
-                          className="relative block aspect-square w-full overflow-hidden bg-[#f7f3ea]"
+                          className="relative block aspect-square w-full overflow-hidden bg-[#f7f3ea] [clip-path:inset(0)]"
                         >
                           {product.images?.[0] ? (
-                            <Image
-                              src={product.images[0]}
-                              alt={name}
-                              fill
-                              sizes="(max-width: 640px) 48vw, (max-width: 1024px) 30vw, 22vw"
-                              className="object-cover object-center transition-transform duration-300 ease-out group-hover:scale-105"
-                            />
+                            <>
+                              <Image
+                                src={product.images[0]}
+                                alt={name}
+                                fill
+                                sizes="(max-width: 640px) 48vw, (max-width: 1024px) 30vw, 22vw"
+                                className={`object-cover object-center transition-all duration-1000 ease-[cubic-bezier(0.22,0.61,0.36,1)] ${
+                                  product.images?.[1]
+                                    ? "opacity-100 group-hover:scale-105 group-hover:opacity-0"
+                                    : "group-hover:scale-105"
+                                }`}
+                              />
+                              {product.images?.[1] && (
+                                <Image
+                                  src={product.images[1]}
+                                  alt={`${name} alternate view`}
+                                  fill
+                                  sizes="(max-width: 640px) 48vw, (max-width: 1024px) 30vw, 22vw"
+                                  className="object-cover object-center scale-[1.02] opacity-0 transition-all duration-1000 ease-[cubic-bezier(0.22,0.61,0.36,1)] group-hover:scale-105 group-hover:opacity-100"
+                                />
+                              )}
+                            </>
                           ) : (
                             <div className="flex h-full items-center justify-center text-xs text-dark/50">
                               {isBangla ? "ছবি নেই" : "No image"}

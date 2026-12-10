@@ -19,7 +19,7 @@ const Feature = () => {
         >
           {features.map((feature, i) => (
             <StaggerItem key={i} duration={0.85} y={28} className="h-full">
-              <div className="group flex h-full flex-col items-start gap-2.5 rounded-2xl border border-[#e6decb] bg-white/95 p-3.5 shadow-[0_8px_25px_rgba(33,59,28,0.05)] backdrop-blur-md transition-all duration-300 hover:-translate-y-1 hover:border-[#678f56] hover:shadow-lg sm:flex-row sm:items-center sm:gap-3.5 sm:p-4 lg:p-5">
+              <div className="group flex h-full flex-col items-start gap-2.5 rounded-2xl border border-[#e6decb] bg-white/95 p-3.5 shadow-[0_8px_25px_rgba(33,59,28,0.05)] backdrop-blur-md transition-all duration-300 hover:border-[#678f56] hover:shadow-lg sm:flex-row sm:items-center sm:gap-3.5 sm:p-4 lg:p-5">
                 <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#eaf2e3] to-[#d6e5cd] text-[#2c5224] shadow-xs transition-transform duration-300 group-hover:scale-110 sm:h-12 sm:w-12 sm:rounded-2xl">
                   {feature.icon}
                 </div>
